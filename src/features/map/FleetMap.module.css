@@ -1,0 +1,104 @@
+.mapSection {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-block-size: 0;
+  block-size: 100%;
+}
+
+.mapHeader {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  align-items: baseline;
+  justify-content: space-between;
+  margin-block-end: var(--space-3);
+}
+
+.mapHeader h2 {
+  margin: 0;
+  color: var(--color-text-strong);
+  font-size: var(--font-size-lg);
+}
+
+.mapMeta {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.mapFrame {
+  position: relative;
+  min-block-size: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+  box-shadow: var(--elevation-2);
+}
+
+.mapCanvas {
+  block-size: 100%;
+  inline-size: 100%;
+  min-block-size: 16rem;
+}
+
+.overlay,
+.banner,
+.transportBanner {
+  position: absolute;
+  z-index: 2;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+}
+
+.overlay {
+  inset: 50% auto auto 50%;
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  color: var(--color-text-default);
+  box-shadow: var(--elevation-1);
+  transform: translate(-50%, -50%);
+}
+
+.banner {
+  inset: var(--space-3) var(--space-3) auto var(--space-3);
+  border: 1px solid var(--color-status-warning-border);
+  background: var(--color-status-warning-surface);
+  color: var(--color-status-warning-text);
+}
+
+.transportBanner {
+  inset: auto var(--space-3) var(--space-3) var(--space-3);
+  border: 1px solid var(--color-status-offline-border);
+  background: var(--color-status-offline-surface);
+  color: var(--color-status-offline-text);
+}
+
+.mapCanvas :global(.maplibregl-map),
+.mapCanvas :global(.maplibregl-canvas-container),
+.mapCanvas :global(.maplibregl-canvas) {
+  block-size: 100%;
+  inline-size: 100%;
+}
+
+.mapCanvas :global(.maplibregl-ctrl-attrib) {
+  font-size: var(--font-size-xs);
+}
+
+.mapCanvas :global(.fleet-map-popup) {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--color-text-default);
+  font-size: var(--font-size-sm);
+}
+
+.mapCanvas :global(.fleet-map-popup p) {
+  margin: 0;
+}
+
+.mapCanvas :global(.maplibregl-popup-content) {
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+}

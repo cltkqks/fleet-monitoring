@@ -1,0 +1,41 @@
+.status {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.symbol {
+  display: grid;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+}
+
+.status[data-state='live'] .symbol {
+  color: var(--color-status-normal-text);
+  background: var(--color-status-normal-surface);
+}
+
+.status[data-state='connecting'] .symbol,
+.status[data-state='paused'] .symbol {
+  color: var(--color-status-warning-text);
+  background: var(--color-status-warning-surface);
+}
+
+.status[data-state='stopped'] .symbol,
+.status[data-state='error'] .symbol {
+  color: var(--color-status-offline-text);
+  background: var(--color-status-offline-surface);
+}
+
+.lastBatch {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}

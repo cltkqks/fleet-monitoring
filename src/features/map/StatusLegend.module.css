@@ -1,0 +1,48 @@
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  min-block-size: 1.75rem;
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.item[data-health='normal'] {
+  border: 1px solid var(--color-status-normal-border);
+  background: var(--color-status-normal-surface);
+  color: var(--color-status-normal-text);
+}
+
+.item[data-health='warning'] {
+  border: 1px solid var(--color-status-warning-border);
+  background: var(--color-status-warning-surface);
+  color: var(--color-status-warning-text);
+}
+
+.item[data-health='critical'] {
+  border: 1px solid var(--color-status-critical-border);
+  background: var(--color-status-critical-surface);
+  color: var(--color-status-critical-text);
+}
+
+.item[data-health='offline'] {
+  border: 1px solid var(--color-status-offline-border);
+  background: var(--color-status-offline-surface);
+  color: var(--color-status-offline-text);
+}
+
+.shape {
+  font-weight: var(--font-weight-semibold);
+  opacity: 0.8;
+}

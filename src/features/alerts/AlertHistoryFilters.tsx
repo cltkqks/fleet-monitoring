@@ -1,0 +1,132 @@
+import type { FormEvent, RefObject } from 'react'
+import {
+  ALERT_CATEGORY_LABELS,
+  ALERT_CATEGORY_ORDER,
+  ALERT_PRIORITY_ORDER,
+  getAlertPriorityPresentation,
+} from './alertPresentation'
+import {
+  isAlertQueryActive,
+  type AlertCategoryFilter,
+  type AlertPriorityFilter,
+  type AlertQuery,
+  type AlertStatusFilter,
+} from './alertQuery'
+import styles from './AlertHistoryFilters.module.css'
+
+interface AlertHistoryFiltersProps {
+  readonly query: AlertQuery
+  readonly visibleCount: number
+  readonly totalCount: number
+  readonly searchInputRef: RefObject<HTMLInputElement | null>
+  readonly onQueryChange: (query: AlertQuery) => void
+}
+
+const PRIORITY_FILTERS: readonly AlertPriorityFilter[] = ['all', ...ALERT_PRIORITY_ORDER]
+const CATEGORY_FILTERS: readonly AlertCategoryFilter[] = ['all', ...ALERT_CATEGORY_ORDER]
+const STATUS_FILTERS: readonly AlertStatusFilter[] = ['all', 'new', 'acknowledged']
+
+const PRIORITY_LABELS: Record<AlertPriorityFilter, string> = {
+  all: '전체 우선순위',
+  info: getAlertPriorityPresentation('info').label,
+  warning: getAlertPriorityPresentation('warning').label,
+  critical: getAlertPriorityPresentation('critical').label,
+}
+
+const CATEGORY_LABELS: Record<AlertCategoryFilter, string> = {
+  all: '전체 범주',
+  ...ALERT_CATEGORY_LABELS,
+}
+
+const STATUS_LABELS: Record<AlertStatusFilter, string> = {
+  all: '전체 상태',
+  new: '신규',
+  acknowledged: '확인됨',
+}
+
+export function AlertHistoryFilters({
+  query,
+  visibleCount,
+  totalCount,
+  searchInputRef,
+  onQueryChange,
+}: AlertHistoryFiltersProps) {
+  const active = isAlertQueryActive(query)
+
+  const handleSearch = (event: FormEvent<HTMLInputElement>) => {
+    onQueryChange({ ...query, query: event.currentTarget.value })
+  }
+
+  const reset = () => {
+    onQueryChange({ priority: 'all', category: 'all', status: 'all', query: '' })
+    searchInputRef.current?.focus()
+  }
+
+  return (
+    <div className={styles.filters}>
+      <div className={styles.searchRow}>
+        <label className={styles.searchLabel} htmlFor="alert-search">
+          알림 검색
+        </label>
+        <input
+          autoComplete="off"
+          className={styles.search}
+          id="alert-search"
+          onChange={handleSearch}
+          placeholder="메시지, 차량, 범주"
+          ref={searchInputRef}
+          type="search"
+          value={query.query}
+        />
+        <button disabled={!active} onClick={reset} type="button">
+          필터 초기화
+        </button>
+      </div>
+      <div aria-label="우선순위 필터" className={styles.chipGroup} role="group">
+        {PRIORITY_FILTERS.map((priority) => (
+          <button
+            aria-pressed={query.priority === priority}
+            data-priority={priority}
+            data-testid={`alert-priority-filter-${priority}`}
+            key={priority}
+            onClick={() => onQueryChange({ ...query, priority })}
+            type="button"
+          >
+            {PRIORITY_LABELS[priority]}
+          </button>
+        ))}
+      </div>
+      <div aria-label="범주 필터" className={styles.chipGroup} role="group">
+        {CATEGORY_FILTERS.map((category) => (
+          <button
+            aria-pressed={query.category === category}
+            data-category={category}
+            data-testid={`alert-category-filter-${category}`}
+            key={category}
+            onClick={() => onQueryChange({ ...query, category })}
+            type="button"
+          >
+            {CATEGORY_LABELS[category]}
+          </button>
+        ))}
+      </div>
+      <div aria-label="확인 상태 필터" className={styles.chipGroup} role="group">
+        {STATUS_FILTERS.map((status) => (
+          <button
+            aria-pressed={query.status === status}
+            data-status={status}
+            data-testid={`alert-status-filter-${status}`}
+            key={status}
+            onClick={() => onQueryChange({ ...query, status })}
+            type="button"
+          >
+            {STATUS_LABELS[status]}
+          </button>
+        ))}
+      </div>
+      <p aria-live="polite" className={styles.count} data-testid="alert-filter-count">
+        {totalCount}건 중 {visibleCount}건 표시
+      </p>
+    </div>
+  )
+}

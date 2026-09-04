@@ -1,0 +1,127 @@
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(22rem, 32rem);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    "overview overview"
+    "map dashboard";
+  gap: var(--space-3);
+  flex: 1;
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(23rem, 28rem);
+  grid-area: overview;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.mapColumn {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-area: map;
+  gap: var(--space-3);
+  min-block-size: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.controls button {
+  min-block-size: 2.5rem;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-default);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.controls button:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+}
+
+.controls button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-rows: auto minmax(4rem, 1fr) minmax(10rem, auto);
+  grid-area: dashboard;
+  gap: var(--space-3);
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.dashboard > * {
+  min-block-size: 0;
+}
+
+@media (max-width: 64rem) {
+  .workspace {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 24rem auto;
+    grid-template-areas:
+      "overview"
+      "map"
+      "dashboard";
+    flex: none;
+    overflow: visible;
+  }
+
+  .overview {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard {
+    grid-template-columns: minmax(0, 1.1fr) minmax(20rem, 0.9fr);
+    grid-template-rows: auto minmax(20rem, auto);
+    overflow: visible;
+  }
+
+  .dashboard > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-height: 48rem) {
+  .dashboard {
+    gap: var(--space-2);
+  }
+
+  .controls button {
+    min-block-size: 2.5rem;
+  }
+}
+
+@media (max-width: 48rem) {
+  .workspace {
+    grid-template-rows: auto 22rem auto;
+  }
+
+  .dashboard {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(18rem, auto) auto;
+  }
+
+  .dashboard > :first-child {
+    grid-column: auto;
+  }
+}

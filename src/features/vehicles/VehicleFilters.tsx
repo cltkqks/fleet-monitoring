@@ -1,0 +1,80 @@
+import type { FormEvent, RefObject } from 'react'
+import { getStatusPresentation } from '../map/statusPresentation'
+import type { HealthFilter, VehicleQuery } from './vehicleQuery'
+import { HEALTH_FILTER_ORDER, isQueryActive } from './vehicleQuery'
+import styles from './VehicleFilters.module.css'
+
+interface VehicleFiltersProps {
+  readonly query: VehicleQuery
+  readonly visibleCount: number
+  readonly totalCount: number
+  readonly searchInputRef: RefObject<HTMLInputElement | null>
+  readonly onQueryChange: (query: VehicleQuery) => void
+}
+
+const FILTER_LABELS: Record<HealthFilter, string> = {
+  all: '전체',
+  normal: getStatusPresentation('normal').label,
+  warning: getStatusPresentation('warning').label,
+  critical: getStatusPresentation('critical').label,
+  offline: getStatusPresentation('offline').label,
+}
+
+export function VehicleFilters({
+  query,
+  visibleCount,
+  totalCount,
+  searchInputRef,
+  onQueryChange,
+}: VehicleFiltersProps) {
+  const active = isQueryActive(query)
+
+  const handleSearch = (event: FormEvent<HTMLInputElement>) => {
+    onQueryChange({ ...query, query: event.currentTarget.value })
+  }
+
+  const reset = () => {
+    onQueryChange({ health: 'all', query: '' })
+    searchInputRef.current?.focus()
+  }
+
+  return (
+    <div className={styles.filters}>
+      <div className={styles.searchRow}>
+        <label className={styles.searchLabel} htmlFor="vehicle-search">
+          차량 검색
+        </label>
+        <input
+          autoComplete="off"
+          className={styles.search}
+          id="vehicle-search"
+          onChange={handleSearch}
+          placeholder="ID 또는 이름"
+          ref={searchInputRef}
+          type="search"
+          value={query.query}
+        />
+        <button disabled={!active} onClick={reset} type="button">
+          필터 초기화
+        </button>
+      </div>
+      <div aria-label="상태 필터" className={styles.healthGroup} role="group">
+        {HEALTH_FILTER_ORDER.map((health) => (
+          <button
+            aria-pressed={query.health === health}
+            data-health={health}
+            data-testid={`health-filter-${health}`}
+            key={health}
+            onClick={() => onQueryChange({ ...query, health })}
+            type="button"
+          >
+            {FILTER_LABELS[health]}
+          </button>
+        ))}
+      </div>
+      <p aria-live="polite" className={styles.count} data-testid="vehicle-filter-count">
+        {totalCount}대 중 {visibleCount}대 표시
+      </p>
+    </div>
+  )
+}
