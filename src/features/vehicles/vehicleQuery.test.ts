@@ -1,0 +1,59 @@
+import { makeVehicle } from '../../test/vehicleFactory'
+import {
+  filterVehicles,
+  isQueryActive,
+  isSelectedVehicleHidden,
+  isVehicleStale,
+  sortVehiclesById,
+  vehicleMatchesQuery,
+} from './vehicleQuery'
+
+const vehicles = [
+  makeVehicle('vehicle-01', { displayName: '해담 01', health: 'normal' }),
+  makeVehicle('vehicle-03', { displayName: '해담 03', health: 'warning' }),
+  makeVehicle('vehicle-05', { displayName: '해담 05', health: 'critical' }),
+  makeVehicle('vehicle-07', { displayName: '해담 07', health: 'offline' }),
+  makeVehicle('vehicle-09', { displayName: '해담 09', health: 'warning' }),
+]
+
+describe('vehicleQuery', () => {
+  it('sorts by stable vehicle id so telemetry ticks cannot reorder rows', () => {
+    const shuffled = [vehicles[3], vehicles[0], vehicles[4], vehicles[2], vehicles[1]]
+    expect(sortVehiclesById(shuffled).map((vehicle) => vehicle.id)).toEqual([
+      'vehicle-01',
+      'vehicle-03',
+      'vehicle-05',
+      'vehicle-07',
+      'vehicle-09',
+    ])
+  })
+
+  it('combines health filter and case-insensitive id or name search', () => {
+    const warningNamed = filterVehicles(vehicles, { health: 'warning', query: '해담 0' })
+    expect(warningNamed.map((vehicle) => vehicle.id)).toEqual(['vehicle-03', 'vehicle-09'])
+
+    const byId = filterVehicles(vehicles, { health: 'all', query: 'VEHICLE-05' })
+    expect(warningNamed).toHaveLength(2)
+    expect(byId.map((vehicle) => vehicle.id)).toEqual(['vehicle-05'])
+    expect(vehicleMatchesQuery(vehicles[0]!, { health: 'offline', query: '' })).toBe(false)
+  })
+
+  it('returns an empty collection for unmatched combined filters', () => {
+    const none = filterVehicles(vehicles, { health: 'critical', query: '해담 09' })
+    expect(none).toEqual([])
+    expect(isQueryActive({ health: 'all', query: '  ' })).toBe(false)
+    expect(isQueryActive({ health: 'warning', query: '' })).toBe(true)
+  })
+
+  it('keeps selection hidden when the selected vehicle is filtered out', () => {
+    const visible = filterVehicles(vehicles, { health: 'warning', query: '' })
+    expect(isSelectedVehicleHidden(visible, 'vehicle-05')).toBe(true)
+    expect(isSelectedVehicleHidden(visible, 'vehicle-03')).toBe(false)
+    expect(isSelectedVehicleHidden(visible, null)).toBe(false)
+  })
+
+  it('treats offline health and communication as stale', () => {
+    expect(isVehicleStale(vehicles[3]!)).toBe(true)
+    expect(isVehicleStale(vehicles[0]!)).toBe(false)
+  })
+})
