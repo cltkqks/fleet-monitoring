@@ -1,0 +1,28 @@
+# Dependencies and build output
+/node_modules/
+/dist/
+/coverage/
+
+# Playwright output
+/playwright-report/
+/test-results/
+/blob-report/
+/.playwright/
+
+# Local environment files (keep the documented template)
+.env
+.env.*
+!.env.example
+
+# Accidental local drops
+/private/
+/tmp/
+
+# OS and IDE files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
