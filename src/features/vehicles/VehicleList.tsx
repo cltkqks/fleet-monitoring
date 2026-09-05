@@ -47,7 +47,7 @@ const VehicleRow = memo(function VehicleRow({
         <VehicleStatusBadge health={vehicle.health} />
         <span className={styles.srOnly}>
           {preview.healthLabel}
-          {stale ? ', 갱신 정지' : ''}
+          {stale ? ', updates stopped' : ''}
         </span>
       </td>
       <td>{preview.speedLabel}</td>
@@ -56,7 +56,7 @@ const VehicleRow = memo(function VehicleRow({
         <time dateTime={new Date(vehicle.lastUpdatedAt).toISOString()}>
           {preview.lastUpdatedLabel}
         </time>
-        {stale ? <span className={styles.staleMark}>갱신 정지</span> : null}
+        {stale ? <span className={styles.staleMark}>Updates stopped</span> : null}
       </td>
     </tr>
   )
@@ -157,7 +157,7 @@ export function VehicleList({
   if (transportStatus === 'connecting' && vehicles.length === 0) {
     return (
       <p className={styles.empty} data-testid="vehicle-list-loading">
-        차량 목록을 불러오는 중입니다.
+        Loading the vehicle list.
       </p>
     )
   }
@@ -166,8 +166,8 @@ export function VehicleList({
     return (
       <p className={styles.empty} data-testid="vehicle-list-empty">
         {transportStatus === 'error'
-          ? '실시간 연결에 실패해 차량 목록을 표시할 수 없습니다.'
-          : '검색과 상태 필터에 맞는 차량이 없습니다.'}
+          ? 'Live connection failed, so the vehicle list cannot be shown.'
+          : 'No vehicles match the search and status filters.'}
       </p>
     )
   }
@@ -177,23 +177,23 @@ export function VehicleList({
       {vehicles.length > 0 && (transportStatus === 'paused' || transportStatus === 'error') ? (
         <p className={styles.dataNotice} data-testid="vehicle-list-transport-state" role="status">
           {transportStatus === 'paused'
-            ? '실시간 갱신 일시 중지 · 마지막 수신 목록을 표시합니다.'
-            : '연결 오류 · 마지막 수신 목록을 표시합니다.'}
+            ? 'Live updates paused · showing last received list.'
+            : 'Connection error · showing last received list.'}
         </p>
       ) : null}
       {selectedHidden ? (
         <p className={styles.hiddenNotice} data-testid="selected-hidden-notice" role="status">
-          선택한 {selectedLabel ?? '차량'}은 현재 필터에 표시되지 않습니다. 지도 선택과 상세
-          정보는 유지됩니다.{' '}
+          Selected {selectedLabel ?? 'vehicle'} is hidden by the current filters. Map selection and
+          detail stay in place.{' '}
           <button onClick={onRevealSelected} type="button">
-            필터 초기화하여 목록에서 보기
+            Reset filters to show it in the list
           </button>
         </p>
       ) : null}
       {vehicles.length === 0 ? null : (
         <div className={styles.tableWrap}>
           <table
-            aria-label="차량 목록"
+            aria-label="Vehicle list"
             className={styles.table}
             data-testid="vehicle-list"
             onKeyDown={handleKeyDown}
@@ -202,11 +202,11 @@ export function VehicleList({
           >
             <thead>
               <tr>
-                <th scope="col">차량</th>
-                <th scope="col">상태</th>
-                <th scope="col">속도</th>
-                <th scope="col">배터리</th>
-                <th scope="col">마지막 갱신</th>
+                <th scope="col">Vehicle</th>
+                <th scope="col">Status</th>
+                <th scope="col">Speed</th>
+                <th scope="col">Battery</th>
+                <th scope="col">Last update</th>
               </tr>
             </thead>
             <tbody>

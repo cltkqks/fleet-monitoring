@@ -18,7 +18,7 @@ export const DEFAULT_SCENARIO_SEED = 'fleet-monitoring-session-03'
 
 export const MOCK_SERVICE_AREA: ServiceArea = {
   id: 'haedam-test-district',
-  name: '해담 자율주행 시험 구역',
+  name: 'Haedam autonomous driving test district',
   bounds: {
     south: 37.37,
     north: 37.45,
@@ -146,7 +146,7 @@ function createVehicle(
 
   return {
     id: `vehicle-${vehicleNumber}`,
-    displayName: `해담 ${vehicleNumber}`,
+    displayName: `Haedam ${vehicleNumber}`,
     health,
     motion: speedKph > 1 ? 'moving' : 'idle',
     position: {
@@ -183,7 +183,7 @@ function initialAlert(
       vehicleId: vehicle.id,
       priority: 'info',
       code: 'status-info',
-      message: `${vehicle.displayName} 차량이 시험 구역 순찰을 시작했습니다.`,
+      message: `${vehicle.displayName} started a test-district patrol.`,
       occurredAt: now,
     }
   }
@@ -196,27 +196,27 @@ function initialAlert(
     priority: isWarning ? 'warning' : 'critical',
     code: isWarning ? 'health-warning' : isOffline ? 'vehicle-offline' : 'health-critical',
     message: isWarning
-      ? `${vehicle.displayName} 센서 신호가 저하되었습니다.`
+      ? `${vehicle.displayName} sensor signal is degraded.`
       : isOffline
-        ? `${vehicle.displayName} 통신이 끊겼습니다.`
-        : `${vehicle.displayName}에 즉시 확인이 필요한 이상이 있습니다.`,
+        ? `${vehicle.displayName} communications were lost.`
+        : `${vehicle.displayName} has a fault that needs immediate review.`,
     occurredAt: now,
   }
 }
 
 const MAINTENANCE_TITLES = [
-  'LiDAR 정기 점검',
-  '카메라 캘리브레이션',
-  '측위 안테나 점검',
-  '제동 시스템 점검',
-  '배터리 팩 점검',
-  '통신 모듈 점검',
-  '타이어 마모 점검',
-  '냉각 계통 점검',
-  '소프트웨어 업데이트',
-  '센서 클리닝',
-  '긴급 제동 점검',
-  '차고 입고 점검',
+  'LiDAR scheduled inspection',
+  'Camera calibration',
+  'Positioning antenna check',
+  'Brake system inspection',
+  'Battery pack inspection',
+  'Communications module check',
+  'Tire wear inspection',
+  'Cooling system inspection',
+  'Software update',
+  'Sensor cleaning',
+  'Emergency brake check',
+  'Depot intake inspection',
 ] as const
 
 function createOperation(vehicle: Vehicle, index: number, now: number): OperationsItem {
@@ -239,7 +239,7 @@ function createOperation(vehicle: Vehicle, index: number, now: number): Operatio
     vehicleId: vehicle.id,
     kind: 'maintenance',
     status,
-    title: MAINTENANCE_TITLES[index] ?? '센서 정기 점검',
+    title: MAINTENANCE_TITLES[index] ?? 'Scheduled sensor inspection',
     scheduledFor,
     endsAt: scheduledFor + durationMs,
     updatedAt: now,

@@ -4,7 +4,7 @@ import styles from './StatusLegend.module.css'
 
 export function StatusLegend() {
   return (
-    <ul aria-label="차량 상태 범례" className={styles.legend}>
+    <ul aria-label="Vehicle status legend" className={styles.legend}>
       {HEALTH_STATUSES.map((health) => {
         const status = getStatusPresentation(health)
         return (
@@ -26,12 +26,12 @@ export function StatusLegend() {
 function shapeLabel(shape: 'circle' | 'triangle' | 'diamond' | 'ring'): string {
   switch (shape) {
     case 'circle':
-      return '원'
+      return 'circle'
     case 'triangle':
-      return '삼각형'
+      return 'triangle'
     case 'diamond':
-      return '마름모'
+      return 'diamond'
     case 'ring':
-      return '고리'
+      return 'ring'
   }
 }

@@ -110,7 +110,7 @@ export function createFleetStore(
             transport: {
               status: 'error',
               lastBatchAt: state.transport.lastBatchAt,
-              errorMessage: error instanceof Error ? error.message : '알 수 없는 연결 오류',
+              errorMessage: error instanceof Error ? error.message : 'Unknown connection error',
             },
           }))
         }

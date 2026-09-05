@@ -30,9 +30,10 @@ export function FleetPage() {
   return (
     <section aria-labelledby="page-heading" className={styles.page}>
       <div className={styles.headingGroup}>
-        <h1 id="page-heading">함대 관제 개요</h1>
+        <h1 id="page-heading">Fleet overview</h1>
         <p>
-          해담 시험 구역의 요약, 지도, 목록, 상세는 같은 Mock 스트림과 선택 상태를 공유합니다.
+          Summary, map, list, and detail for the Haedam test district share the same mock stream
+          and selection.
         </p>
       </div>
       <FleetMonitor

@@ -8,29 +8,29 @@ export interface TransportPresentation {
 
 const TRANSPORT_PRESENTATIONS: Record<FleetTransportStatus, TransportPresentation> = {
   stopped: {
-    label: '중지됨',
+    label: 'Stopped',
     symbol: '×',
-    description: 'Mock 실시간 스트림이 시작되지 않았습니다.',
+    description: 'The mock live stream has not started.',
   },
   connecting: {
-    label: '연결 중',
+    label: 'Connecting',
     symbol: '…',
-    description: 'Mock 실시간 스트림에 연결하고 있습니다.',
+    description: 'Connecting to the mock live stream.',
   },
   live: {
-    label: '정상',
+    label: 'Live',
     symbol: '✓',
-    description: 'Mock 실시간 스트림을 정상 수신 중입니다.',
+    description: 'Receiving the mock live stream normally.',
   },
   paused: {
-    label: '일시 중지',
+    label: 'Paused',
     symbol: 'Ⅱ',
-    description: 'Mock 스트림이 일시 중지되어 마지막 수신 데이터를 표시합니다.',
+    description: 'The mock stream is paused. Last received data is shown.',
   },
   error: {
-    label: '연결 오류',
+    label: 'Connection error',
     symbol: '!',
-    description: 'Mock 실시간 스트림을 갱신할 수 없어 마지막 스냅샷을 표시합니다.',
+    description: 'The mock live stream cannot be updated. The last snapshot is shown.',
   },
 }
 

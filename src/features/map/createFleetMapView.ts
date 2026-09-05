@@ -103,6 +103,7 @@ export function createFleetMapView(options: FleetMapViewOptions): FleetMapView {
   let pendingVehicleCollection: FeatureCollection<PointFeature> | FeatureCollection =
     EMPTY_FEATURE_COLLECTION
   const animationDuration = prefersReducedMotion ? 0 : 650
+  let resizeObserver: ResizeObserver | undefined
 
   const getVehicleSource = () => {
     const source = map?.getSource(VEHICLE_SOURCE_ID)
@@ -183,8 +184,8 @@ export function createFleetMapView(options: FleetMapViewOptions): FleetMapView {
       ...[
         preview.id,
         `${preview.healthLabel} · ${preview.motionLabel}`,
-        `속도 ${preview.speedLabel}`,
-        `마지막 갱신 ${preview.lastUpdatedLabel}`,
+        `Speed ${preview.speedLabel}`,
+        `Last update ${preview.lastUpdatedLabel}`,
       ].map((line) => {
         const paragraph = document.createElement('p')
         paragraph.textContent = line
@@ -265,7 +266,7 @@ export function createFleetMapView(options: FleetMapViewOptions): FleetMapView {
       return
     }
 
-    const message = event.error?.message ?? '지도를 불러오지 못했습니다.'
+    const message = event.error?.message ?? 'The map could not be loaded.'
     if (!isStyleOrTileError(message) && !event.sourceId) {
       onBasemapStateChange('error')
       onErrorMessage(message)
@@ -276,14 +277,14 @@ export function createFleetMapView(options: FleetMapViewOptions): FleetMapView {
       fallbackApplied = true
       styleReady = false
       onBasemapStateChange('fallback')
-      onErrorMessage('배경 지도를 불러오지 못했습니다. 차량 위치는 계속 표시됩니다.')
+      onErrorMessage('The basemap could not be loaded. Vehicle positions are still shown.')
       map?.setStyle(fallbackStyle, { diff: false })
       return
     }
 
     if (event.sourceId) {
       onBasemapStateChange('degraded')
-      onErrorMessage('일부 지도 타일을 불러오지 못했습니다. 차량 위치는 계속 표시됩니다.')
+      onErrorMessage('Some map tiles could not be loaded. Vehicle positions are still shown.')
       return
     }
 
@@ -297,7 +298,7 @@ export function createFleetMapView(options: FleetMapViewOptions): FleetMapView {
       style,
       attributionControl: {
         compact: true,
-        customAttribution: '해담 자율주행 시험 구역 · Mock fleet',
+        customAttribution: 'Haedam test district · Mock fleet',
       },
       canvasContextAttributes: {
         antialias: true,
@@ -312,9 +313,17 @@ export function createFleetMapView(options: FleetMapViewOptions): FleetMapView {
       maxWidth: '18rem',
     })
     map.addControl(new NavigationControl({ showCompass: false }), 'top-right')
+    resizeObserver = new ResizeObserver(() => {
+      if (!destroyed) {
+        map?.resize()
+      }
+    })
+    resizeObserver.observe(container)
   } catch (error) {
+    resizeObserver?.disconnect()
+    resizeObserver = undefined
     onBasemapStateChange('error')
-    onErrorMessage(error instanceof Error ? error.message : 'WebGL 지도를 초기화하지 못했습니다.')
+    onErrorMessage(error instanceof Error ? error.message : 'The WebGL map could not be initialized.')
     onReady()
     return {
       setVehicles() {},
@@ -431,6 +440,8 @@ export function createFleetMapView(options: FleetMapViewOptions): FleetMapView {
     },
     destroy() {
       destroyed = true
+      resizeObserver?.disconnect()
+      resizeObserver = undefined
       popup?.remove()
       popup = undefined
       map?.remove()

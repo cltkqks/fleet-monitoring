@@ -13,7 +13,7 @@ interface VehicleFiltersProps {
 }
 
 const FILTER_LABELS: Record<HealthFilter, string> = {
-  all: '전체',
+  all: 'All',
   normal: getStatusPresentation('normal').label,
   warning: getStatusPresentation('warning').label,
   critical: getStatusPresentation('critical').label,
@@ -42,23 +42,23 @@ export function VehicleFilters({
     <div className={styles.filters}>
       <div className={styles.searchRow}>
         <label className={styles.searchLabel} htmlFor="vehicle-search">
-          차량 검색
+          Vehicle search
         </label>
         <input
           autoComplete="off"
           className={styles.search}
           id="vehicle-search"
           onChange={handleSearch}
-          placeholder="ID 또는 이름"
+          placeholder="ID or name"
           ref={searchInputRef}
           type="search"
           value={query.query}
         />
         <button disabled={!active} onClick={reset} type="button">
-          필터 초기화
+          Reset filters
         </button>
       </div>
-      <div aria-label="상태 필터" className={styles.healthGroup} role="group">
+      <div aria-label="Status filter" className={styles.healthGroup} role="group">
         {HEALTH_FILTER_ORDER.map((health) => (
           <button
             aria-pressed={query.health === health}
@@ -73,7 +73,7 @@ export function VehicleFilters({
         ))}
       </div>
       <p aria-live="polite" className={styles.count} data-testid="vehicle-filter-count">
-        {totalCount}대 중 {visibleCount}대 표시
+        Showing {visibleCount} of {totalCount}
       </p>
     </div>
   )

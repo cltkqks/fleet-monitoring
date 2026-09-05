@@ -1,4 +1,4 @@
-const DATE_TIME_FORMATTER = new Intl.DateTimeFormat('ko-KR', {
+const DATE_TIME_FORMATTER = new Intl.DateTimeFormat('en-US', {
   year: 'numeric',
   month: '2-digit',
   day: '2-digit',
@@ -9,7 +9,7 @@ const DATE_TIME_FORMATTER = new Intl.DateTimeFormat('ko-KR', {
   timeZone: 'Asia/Seoul',
 })
 
-const CLOCK_FORMATTER = new Intl.DateTimeFormat('ko-KR', {
+const CLOCK_FORMATTER = new Intl.DateTimeFormat('en-US', {
   hour: '2-digit',
   minute: '2-digit',
   second: '2-digit',
@@ -17,7 +17,7 @@ const CLOCK_FORMATTER = new Intl.DateTimeFormat('ko-KR', {
   timeZone: 'Asia/Seoul',
 })
 
-const SHORT_DATE_TIME_FORMATTER = new Intl.DateTimeFormat('ko-KR', {
+const SHORT_DATE_TIME_FORMATTER = new Intl.DateTimeFormat('en-US', {
   month: '2-digit',
   day: '2-digit',
   hour: '2-digit',
@@ -27,15 +27,15 @@ const SHORT_DATE_TIME_FORMATTER = new Intl.DateTimeFormat('ko-KR', {
 })
 
 export function formatDateTime(epochMs: number): string {
-  return Number.isFinite(epochMs) ? DATE_TIME_FORMATTER.format(epochMs) : '알 수 없음'
+  return Number.isFinite(epochMs) ? DATE_TIME_FORMATTER.format(epochMs) : 'Unknown'
 }
 
 export function formatClock(epochMs: number): string {
-  return Number.isFinite(epochMs) ? CLOCK_FORMATTER.format(epochMs) : '알 수 없음'
+  return Number.isFinite(epochMs) ? CLOCK_FORMATTER.format(epochMs) : 'Unknown'
 }
 
 export function formatShortDateTime(epochMs: number): string {
-  return Number.isFinite(epochMs) ? SHORT_DATE_TIME_FORMATTER.format(epochMs) : '알 수 없음'
+  return Number.isFinite(epochMs) ? SHORT_DATE_TIME_FORMATTER.format(epochMs) : 'Unknown'
 }
 
 export function formatDateTimeWindow(start: number, end: number): string {
@@ -43,11 +43,11 @@ export function formatDateTimeWindow(start: number, end: number): string {
 }
 
 export function formatSpeedKph(speedKph: number): string {
-  return Number.isFinite(speedKph) ? `${speedKph.toFixed(1)} km/h` : '속도 없음'
+  return Number.isFinite(speedKph) ? `${speedKph.toFixed(1)} km/h` : 'No speed'
 }
 
 export function formatBatteryPercent(batteryPercent: number, fractionDigits = 0): string {
   return Number.isFinite(batteryPercent)
     ? `${batteryPercent.toFixed(fractionDigits)}%`
-    : '배터리 없음'
+    : 'No battery'
 }

@@ -9,7 +9,7 @@ describe('VehicleCommandPanel', () => {
       <VehicleCommandPanel
         commands={[]}
         onSendCommand={onSendCommand}
-        vehicle={makeVehicle('vehicle-01', { displayName: '해담 01' })}
+        vehicle={makeVehicle('vehicle-01', { displayName: 'Haedam 01' })}
       />,
     )
 
@@ -17,7 +17,7 @@ describe('VehicleCommandPanel', () => {
     expect(onSendCommand).not.toHaveBeenCalled()
     expect(screen.getByTestId('command-confirm-dialog')).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: '취소' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(screen.queryByTestId('command-confirm-dialog')).not.toBeInTheDocument()
     expect(onSendCommand).not.toHaveBeenCalled()
     expect(screen.getByTestId('command-emergency-stop')).toHaveFocus()
@@ -64,7 +64,7 @@ describe('VehicleCommandPanel', () => {
 
     expect(screen.getByTestId('command-reroute')).toBeDisabled()
     expect(screen.getByTestId('command-transport-unavailable')).toHaveTextContent(
-      '실시간 연결이 정상일 때만',
+      'Mock commands can run only while the live connection is healthy',
     )
   })
 })

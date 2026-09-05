@@ -146,11 +146,49 @@ describe('createFleetMapView', () => {
     map?.emit('error', { error: { message: 'Failed to fetch style' } })
     expect(onBasemapStateChange).toHaveBeenCalledWith('fallback')
     expect(onErrorMessage).toHaveBeenCalledWith(
-      '배경 지도를 불러오지 못했습니다. 차량 위치는 계속 표시됩니다.',
+      'The basemap could not be loaded. Vehicle positions are still shown.',
     )
     expect(map?.setStyle).toHaveBeenCalledWith(expect.any(Object), { diff: false })
     view.setVehicles([makeVehicle('vehicle-01')], null)
     expect(map?.getSource(VEHICLE_SOURCE_ID)?.setData).toHaveBeenCalled()
+  })
+
+  it('resizes the map when the container size changes and disconnects on destroy', async () => {
+    const OriginalResizeObserver = window.ResizeObserver
+    const observers: Array<{
+      callback: ResizeObserverCallback
+      observe: ReturnType<typeof vi.fn>
+      disconnect: ReturnType<typeof vi.fn>
+    }> = []
+
+    window.ResizeObserver = class ResizeObserverSpy {
+      readonly observe = vi.fn()
+      readonly unobserve = vi.fn()
+      readonly disconnect = vi.fn()
+
+      constructor(callback: ResizeObserverCallback) {
+        observers.push({
+          callback,
+          observe: this.observe,
+          disconnect: this.disconnect,
+        })
+      }
+    } as unknown as typeof ResizeObserver
+
+    try {
+      const { container, view } = mountView()
+      await flush()
+      const map = fakeMaps[0]
+      const observer = observers[0]
+      expect(observer?.observe).toHaveBeenCalledWith(container)
+      const resizeCount = map?.resize.mock.calls.length ?? 0
+      observer?.callback([] as unknown as ResizeObserverEntry[], observer as unknown as ResizeObserver)
+      expect(map?.resize.mock.calls.length).toBe(resizeCount + 1)
+      view.destroy()
+      expect(observer?.disconnect).toHaveBeenCalledTimes(1)
+    } finally {
+      window.ResizeObserver = OriginalResizeObserver
+    }
   })
 
   it('removes the map on destroy so the adapter does not doc', async () => {

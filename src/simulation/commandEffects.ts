@@ -120,21 +120,21 @@ export function commandResultMessage(
   const label = getCommandDefinition(kind).label
   if (outcome === 'failed') {
     if (reason === 'offline') {
-      return `통신이 끊겨 ${label} Mock 명령을 전달하지 못했습니다.`
+      return `Communications were down, so the ${label} mock command was not delivered.`
     }
     if (reason === 'timeout') {
-      return `${label} Mock 명령이 시간 초과로 실패했습니다.`
+      return `The ${label} mock command failed after a timeout.`
     }
-    return `결정적 데모 시나리오에서 ${label} 명령이 실패했습니다.`
+    return `The ${label} command failed in the deterministic demo scenario.`
   }
 
   if (kind === 'emergency-stop') {
-    return 'Mock 긴급 정지가 적용되어 속도가 0입니다.'
+    return 'Mock emergency stop applied. Speed is 0.'
   }
   if (kind === 'return-to-base') {
-    return 'Mock 차량이 기지 복귀 경로로 전환되었습니다.'
+    return 'The mock vehicle switched to a return-to-base path.'
   }
-  return 'Mock 차량이 경로 변경 명령을 확인했습니다.'
+  return 'The mock vehicle confirmed the reroute command.'
 }
 
 export function createCommandAlert(
@@ -152,11 +152,11 @@ export function createCommandAlert(
     code: succeeded ? 'command-applied' : 'command-failed',
     message: succeeded
       ? command.kind === 'emergency-stop'
-        ? `${vehicle.displayName}에 긴급 정지가 적용되었습니다. 속도가 0입니다.`
+        ? `Emergency stop applied to ${vehicle.displayName}. Speed is 0.`
         : command.kind === 'return-to-base'
-          ? `${vehicle.displayName} 차량이 기지 복귀 경로로 전환되었습니다.`
-          : `${vehicle.displayName}의 경로가 변경되었습니다.`
-      : `${vehicle.displayName} ${label} Mock 명령이 실패했습니다.`,
+          ? `${vehicle.displayName} switched to a return-to-base path.`
+          : `${vehicle.displayName} was rerouted.`
+      : `${vehicle.displayName} ${label} mock command failed.`,
     occurredAt: command.completedAt ?? command.requestedAt,
   }
 }

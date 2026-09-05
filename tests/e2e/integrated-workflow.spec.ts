@@ -35,22 +35,22 @@ test.describe('integrated fleet workflow and quality', () => {
     await expect(page.getByTestId('vehicle-row-vehicle-01')).toHaveAttribute('data-health', 'normal')
     await page.getByTestId('demo-trigger-warning').click()
     await expect(page.getByTestId('vehicle-row-vehicle-01')).toHaveAttribute('data-health', 'warning')
-    await expect(page.getByTestId('live-alert-banner')).toContainText('주의')
+    await expect(page.getByTestId('live-alert-banner')).toContainText('Warning')
     await page.getByTestId('demo-trigger-critical').click()
     await expect(page.getByTestId('vehicle-row-vehicle-01')).toHaveAttribute('data-health', 'critical')
-    await expect(page.getByTestId('live-alert-banner')).toContainText('심각')
+    await expect(page.getByTestId('live-alert-banner')).toContainText('Critical')
 
-    await page.getByRole('link', { name: '4 알림·차트 확인' }).click()
+    await page.getByRole('link', { name: '4 Open alerts & charts' }).click()
     await expect(page).toHaveURL(/\/insights$/)
     const latestAlert = page.locator('[data-testid^="alert-history-row-"]').first()
     await expect(latestAlert).toHaveAttribute('data-vehicle-id', 'vehicle-01')
     await expect(latestAlert).toHaveAttribute('data-priority', 'critical')
     await expect(page.getByTestId('fleet-charts')).toHaveAttribute('data-latest-critical', /[2-9]/)
 
-    await page.getByRole('link', { name: '운영' }).click()
+    await page.getByRole('link', { name: 'Operations' }).click()
     await expect(page.getByTestId('operations-detail-vehicle')).toContainText('vehicle-01')
-    await expect(page.getByText('관제 선택과 같은 차량입니다.')).toBeVisible()
-    await page.getByRole('link', { name: '관제' }).click()
+    await expect(page.getByText('Same vehicle as the fleet selection.')).toBeVisible()
+    await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Fleet' }).click()
     await expect(page.getByTestId('selected-vehicle-panel')).toContainText('vehicle-01')
     await expect(page.locator('.maplibregl-map')).toHaveCount(1)
     await expect(page.locator('.maplibregl-canvas')).toHaveCount(1)
@@ -58,7 +58,7 @@ test.describe('integrated fleet workflow and quality', () => {
 
     await page.getByTestId('demo-stream-toggle').click()
     await expect(page.getByTestId('connection-status')).toHaveAttribute('data-state', 'paused')
-    await expect(page.getByTestId('map-transport-state')).toContainText('마지막 수신 위치')
+    await expect(page.getByTestId('map-transport-state')).toContainText('last received positions')
     await expect(page.getByTestId('command-emergency-stop')).toBeDisabled()
     expect(await readDiagnostics(page)).toMatchObject({ running: false, listenerCount: 1 })
     const updatedBeforePause = await page
@@ -78,7 +78,7 @@ test.describe('integrated fleet workflow and quality', () => {
 
     await page.getByTestId('command-emergency-stop').scrollIntoViewIfNeeded()
     await page.getByTestId('command-emergency-stop').click()
-    await page.getByRole('button', { name: '실행' }).click()
+    await page.getByRole('button', { name: 'Execute' }).click()
     await expect(page.getByTestId('command-status')).toHaveAttribute('data-status', 'succeeded', {
       timeout: 5_000,
     })
@@ -105,10 +105,10 @@ test.describe('integrated fleet workflow and quality', () => {
 
     await expect(page.locator('main')).toHaveCount(1)
     await expect(page.locator('h1')).toHaveCount(1)
-    await expect(page.getByRole('navigation', { name: '주 내비게이션' })).toBeVisible()
-    await expect(page.getByRole('region', { name: '전역 알림' })).toBeVisible()
+    await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Global alerts' })).toBeVisible()
     await page.keyboard.press('Tab')
-    await expect(page.getByRole('link', { name: '본문으로 건너뛰기' })).toBeFocused()
+    await expect(page.getByRole('link', { name: 'Skip to main content' })).toBeFocused()
     await page.keyboard.press('Enter')
     await expect(page.locator('main')).toBeFocused()
     await page.keyboard.press('Tab')
@@ -138,16 +138,16 @@ test.describe('integrated fleet workflow and quality', () => {
     }
     await expect(page.getByTestId('command-emergency-stop')).toBeFocused()
     await page.keyboard.press('Enter')
-    await expect(page.getByRole('button', { name: '취소' })).toBeFocused()
+    await expect(page.getByRole('button', { name: 'Cancel' })).toBeFocused()
     await page.keyboard.press('Shift+Tab')
-    await expect(page.getByRole('button', { name: '실행' })).toBeFocused()
+    await expect(page.getByRole('button', { name: 'Execute' })).toBeFocused()
     await page.keyboard.press('Tab')
-    await expect(page.getByRole('button', { name: '취소' })).toBeFocused()
+    await expect(page.getByRole('button', { name: 'Cancel' })).toBeFocused()
     await page.keyboard.press('Escape')
     await expect(page.getByTestId('command-emergency-stop')).toBeFocused()
 
     const transitionDuration = await page
-      .getByRole('link', { name: '본문으로 건너뛰기' })
+      .getByRole('link', { name: 'Skip to main content' })
       .evaluate((element) => getComputedStyle(element).transitionDuration)
     expect(Number.parseFloat(transitionDuration)).toBeLessThanOrEqual(0.00001)
 
@@ -222,7 +222,7 @@ test.describe('integrated fleet workflow and quality', () => {
         expect(layout.mainScrollHeight).toBeLessThanOrEqual(layout.viewportHeight * 2)
       }
       await expect(page.getByTestId('mock-demo-controls')).toBeVisible()
-      await expect(page.getByRole('button', { name: '함대에 맞추기' })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Fit to fleet' })).toBeVisible()
       expectNoPageIssues(issues)
     })
   }

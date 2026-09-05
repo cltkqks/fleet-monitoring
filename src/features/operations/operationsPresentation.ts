@@ -9,16 +9,16 @@ export const OPERATION_STATUS_ORDER: readonly OperationsStatus[] = [
 ]
 
 export const OPERATION_KIND_LABELS: Record<OperationsKind, string> = {
-  maintenance: '정비',
-  charging: '충전',
-  dispatch: '배차',
+  maintenance: 'Maintenance',
+  charging: 'Charging',
+  dispatch: 'Dispatch',
 }
 
 export const OPERATION_STATUS_LABELS: Record<OperationsStatus, string> = {
-  scheduled: '예정',
-  'in-progress': '진행 중',
-  blocked: '차단',
-  completed: '완료',
+  scheduled: 'Scheduled',
+  'in-progress': 'In progress',
+  blocked: 'Blocked',
+  completed: 'Completed',
 }
 
 export function getOperationKindLabel(kind: OperationsKind): string {

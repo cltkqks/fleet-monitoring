@@ -52,6 +52,7 @@
   border-radius: var(--radius-sm);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-normal);
+  pointer-events: none;
 }
 
 .overlay {
@@ -84,6 +85,7 @@
 }
 
 .mapCanvas :global(.maplibregl-ctrl-attrib) {
+  max-inline-size: min(16rem, calc(100% - 3.5rem));
   font-size: var(--font-size-xs);
 }
 

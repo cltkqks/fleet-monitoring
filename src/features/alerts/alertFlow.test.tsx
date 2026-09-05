@@ -49,7 +49,7 @@ describe('alert and analytics cross-feature flow', () => {
     render(<FlowHarness store={store} />)
 
     expect(screen.getByTestId('live-alert-banner')).toHaveAttribute('data-live-count', '0')
-    expect(screen.getByTestId('alert-filter-count')).toHaveTextContent(`${historyBefore}건 중 ${historyBefore}건 표시`)
+    expect(screen.getByTestId('alert-filter-count')).toHaveTextContent(`Showing ${historyBefore} of ${historyBefore}`)
 
     now += 500
     act(() => {

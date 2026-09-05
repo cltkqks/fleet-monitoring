@@ -17,7 +17,7 @@ describe('LiveAlertBanner', () => {
     )
 
     expect(screen.getByTestId('live-alert-banner')).toHaveAttribute('data-live-count', '0')
-    expect(screen.getByText(/새 실시간 알림 없음/)).toBeInTheDocument()
+    expect(screen.getByText(/No new live alerts/)).toBeInTheDocument()
 
     const next = [
       ...initial,
@@ -25,7 +25,7 @@ describe('LiveAlertBanner', () => {
         vehicleId: 'vehicle-05',
         priority: 'critical',
         code: 'health-critical',
-        message: '해담 05에서 심각 이상이 감지되었습니다.',
+        message: 'Haedam 05 reported a critical fault.',
         occurredAt: Date.UTC(2026, 7, 30, 10, 0, 1),
       }),
     ]
@@ -41,7 +41,7 @@ describe('LiveAlertBanner', () => {
 
     expect(screen.getByTestId('live-alert-banner')).toHaveAttribute('data-live-count', '1')
     expect(screen.getByTestId('live-alert-item-alert-0002')).toBeInTheDocument()
-    expect(screen.getByText('심각')).toBeInTheDocument()
+    expect(screen.getByText('Critical')).toBeInTheDocument()
     expect(screen.getAllByTestId(/live-alert-item-/)).toHaveLength(1)
 
     rerender(

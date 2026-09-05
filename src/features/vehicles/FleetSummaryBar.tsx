@@ -33,14 +33,14 @@ export function FleetSummaryBar({
       className={className ? `${styles.summary} ${className}` : styles.summary}
     >
       <div className={styles.header}>
-        <h2 id="fleet-summary-heading">함대 현황</h2>
+        <h2 id="fleet-summary-heading">Fleet status</h2>
         <p className={styles.transport} data-status={transportStatus}>
           {getTransportPresentation(transportStatus).label}
         </p>
       </div>
       <ul className={styles.metrics} data-testid="fleet-summary">
         <li className={styles.total}>
-          <span className={styles.label}>전체</span>
+          <span className={styles.label}>Total</span>
           <strong data-testid="kpi-total">{summary.total}</strong>
         </li>
         {HEALTH_FILTERS.map((health) => {

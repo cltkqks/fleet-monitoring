@@ -24,10 +24,10 @@ export function InsightsPage() {
   return (
     <section aria-labelledby="page-heading" className={styles.page}>
       <div className={styles.headingGroup}>
-        <h1 id="page-heading">알림·분석</h1>
+        <h1 id="page-heading">Alerts & analytics</h1>
         <p>
-          알림 이력과 차트는 관제 화면과 같은 Mock 이벤트 스트림에서 파생됩니다. 알림을 선택하면
-          해당 차량 상세로 이동합니다.
+          Alert history and charts are derived from the same mock event stream as the fleet
+          screen. Selecting an alert opens that vehicle’s detail.
         </p>
       </div>
       <div className={styles.workspace}>

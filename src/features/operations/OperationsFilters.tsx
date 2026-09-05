@@ -21,7 +21,7 @@ interface OperationsFiltersProps {
 const STATUS_FILTERS: readonly OperationStatusFilter[] = ['all', ...OPERATION_STATUS_ORDER]
 
 const STATUS_FILTER_LABELS: Record<OperationStatusFilter, string> = {
-  all: '전체 상태',
+  all: 'All statuses',
   ...OPERATION_STATUS_LABELS,
 }
 
@@ -47,23 +47,23 @@ export function OperationsFilters({
     <div className={styles.filters}>
       <div className={styles.searchRow}>
         <label className={styles.searchLabel} htmlFor="operations-search">
-          정비 검색
+          Maintenance search
         </label>
         <input
           autoComplete="off"
           className={styles.search}
           id="operations-search"
           onChange={handleSearch}
-          placeholder="제목, 차량, 상태"
+          placeholder="Title, vehicle, status"
           ref={searchInputRef}
           type="search"
           value={query.query}
         />
         <button disabled={!active} onClick={reset} type="button">
-          필터 초기화
+          Reset filters
         </button>
       </div>
-      <div aria-label="정비 상태 필터" className={styles.chipGroup} role="group">
+      <div aria-label="Maintenance status filter" className={styles.chipGroup} role="group">
         {STATUS_FILTERS.map((status) => (
           <button
             aria-pressed={query.status === status}
@@ -78,7 +78,7 @@ export function OperationsFilters({
         ))}
       </div>
       <p aria-live="polite" className={styles.count} data-testid="operation-filter-count">
-        {totalCount}건 중 {visibleCount}건 표시
+        Showing {visibleCount} of {totalCount}
       </p>
     </div>
   )

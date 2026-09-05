@@ -11,8 +11,8 @@ describe('FleetCharts', () => {
       />,
     )
 
-    expect(screen.getByRole('heading', { name: '함대 분석' })).toBeInTheDocument()
-    expect(screen.getByText('평균 배터리와 평균 속도 시계열')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Fleet analytics' })).toBeInTheDocument()
+    expect(screen.getByText('Average battery and average speed time series')).toBeInTheDocument()
     expect(screen.getByTestId('fleet-charts-summary')).toHaveTextContent('%')
     expect(screen.getByTestId('fleet-charts-summary')).toHaveTextContent('km/h')
     expect(screen.getByTestId('fleet-charts')).toHaveAttribute('data-sample-count', '1')

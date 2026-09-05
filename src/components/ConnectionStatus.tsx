@@ -23,8 +23,8 @@ export function ConnectionStatus({ status, lastBatchAt }: ConnectionStatusProps)
         {detail.symbol}
       </span>
       <span>
-        연결 상태: <strong>{detail.label}</strong>
-        {lastBatchAt ? <span className={styles.lastBatch}> · 마지막 수신 {formatClock(lastBatchAt)}</span> : null}
+        Connection: <strong>{detail.label}</strong>
+        {lastBatchAt ? <span className={styles.lastBatch}> · last received {formatClock(lastBatchAt)}</span> : null}
       </span>
     </p>
   )

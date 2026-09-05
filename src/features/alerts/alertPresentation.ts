@@ -18,18 +18,18 @@ export const ALERT_CATEGORY_ORDER: readonly AlertCode[] = [
 ]
 
 const priorityPresentations: Record<AlertPriority, AlertPriorityPresentation> = {
-  info: { priority: 'info', label: '안내', symbol: 'i' },
-  warning: { priority: 'warning', label: '주의', symbol: '▲' },
-  critical: { priority: 'critical', label: '심각', symbol: '◆' },
+  info: { priority: 'info', label: 'Info', symbol: 'i' },
+  warning: { priority: 'warning', label: 'Warning', symbol: '▲' },
+  critical: { priority: 'critical', label: 'Critical', symbol: '◆' },
 }
 
 export const ALERT_CATEGORY_LABELS: Record<AlertCode, string> = {
-  'status-info': '운행 안내',
-  'health-warning': '센서 주의',
-  'health-critical': '차량 이상',
-  'vehicle-offline': '통신 두절',
-  'command-applied': '명령 적용',
-  'command-failed': '명령 실패',
+  'status-info': 'Status info',
+  'health-warning': 'Sensor warning',
+  'health-critical': 'Vehicle fault',
+  'vehicle-offline': 'Comms lost',
+  'command-applied': 'Command applied',
+  'command-failed': 'Command failed',
 }
 
 export function getAlertPriorityPresentation(priority: AlertPriority): AlertPriorityPresentation {

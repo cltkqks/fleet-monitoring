@@ -37,7 +37,7 @@ export function makeVehicle(id: VehicleId, overrides: VehicleOverrides = {}): Ve
 
   return {
     id,
-    displayName: overrides.displayName ?? id.replace('vehicle-', '해담 '),
+    displayName: overrides.displayName ?? id.replace('vehicle-', 'Haedam '),
     health,
     motion: overrides.motion ?? (isOffline ? 'idle' : 'moving'),
     position: {
@@ -81,7 +81,7 @@ export function makeOperation(
     vehicleId: overrides.vehicleId ?? 'vehicle-01',
     kind: 'maintenance',
     status: overrides.status ?? 'scheduled',
-    title: overrides.title ?? 'LiDAR 정기 점검',
+    title: overrides.title ?? 'LiDAR scheduled inspection',
     scheduledFor,
     endsAt: overrides.endsAt ?? scheduledFor + 60 * 60 * 1000,
     updatedAt: START,
@@ -102,7 +102,7 @@ export function makeAlert(id: Alert['id'], overrides: AlertOverrides = {}): Aler
     vehicleId: overrides.vehicleId ?? 'vehicle-01',
     priority: overrides.priority ?? 'warning',
     code: overrides.code ?? 'health-warning',
-    message: overrides.message ?? '테스트 알림',
+    message: overrides.message ?? 'Test alert',
     occurredAt: overrides.occurredAt ?? START,
   }
 }

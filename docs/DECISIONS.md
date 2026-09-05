@@ -77,7 +77,7 @@
 - 맥락: 화면을 구현하기 전에 재현 가능하고 StrictMode/HMR에서 안전하며 이후 transport로 교체 가능한 진실의 소스가 필요하다.
 - 결정:
   - 공유 `Vehicle`, `PositionSample`, `Telemetry`, `SensorHealth`, `Alert`, `AnalyticsSample`, `VehicleCommand`, `OperationsItem`, 스냅샷, 이벤트 배치 계약을 `src/domain/` 아래에 정의한다. 기능 코드는 화면 로컬 복사본을 선언하지 않고 이 계약을 소비해야 한다.
-  - 한정된 가상 `해담 자율주행 시험 구역` 안에 가상 차량 12대를 초기화한다. 초기 스냅샷은 항상 `normal`, `warning`, `critical`, `offline`을 포함하고, 건강과 이동은 독립 차원으로 남는다.
+  - 한정된 가상 `Haedam autonomous driving test district` 안에 가상 차량 12대를 초기화한다. 초기 스냅샷은 항상 `normal`, `warning`, `critical`, `offline`을 포함하고, 건강과 이동은 독립 차원으로 남는다.
   - 시드 PRNG와 주입된 epoch-밀리초 시계를 쓴다. Mock 저장소가 PRNG 진행을 소유하고 tick마다 타입이 있는 배치 하나를 내어, store가 관련 차량과 분석 변경을 한 트랜잭션에 적용하게 한다.
   - `FleetRepository`는 실제 어댑터가 구현할 수 있는 스냅샷, 이벤트 구독, 수명주기, 주기, 명령, 운영 능력으로 한정한다. 결정적 주의, 심각, 오프라인, 강제 명령 결과 트리거는 Mock 시나리오 컨트롤러가 따로 노출한다.
   - 오프라인 차량은 `idle`, 속도 `0`, 통신 `offline`, 모든 센서 `unavailable`이 된다. 이후 `vehicle-updated` tick 이벤트를 받지 않아, 명시적 시나리오 전이까지 위치와 `lastUpdatedAt`이 stale로 남는다.
@@ -96,7 +96,7 @@
   - MapLibre GL JS `6.6.0`만 설치한다. `createFleetMapView` 어댑터와 GeoJSON 소스(`fleet-vehicles`, `fleet-vehicle-trail`)로 지도를 구동해, tick 갱신이 마커를 다시 만들지 않고 안정적인 소스 id에 `setData`를 호출하게 한다.
   - 기본은 키 없는 OpenFreeMap Positron 스타일 URL이다. 선택적 `VITE_MAP_STYLE_URL` / `VITE_MAP_TILE_URL`로 덮어쓸 수 있다. 스타일 또는 타일 실패는 Carto 래스터 스타일, 이어서 배경 전용 폴백으로 전환하고 애플리케이션을 unmount하지 않는다.
   - `normal`, `warning`, `critical`, `offline`을 색, 캔버스 도형, 범례 텍스트, 접근성 라벨로 부호화한다. 선택은 기존 Zustand `ui.selectedVehicleId`에 있어 마커 클릭, 키보드, 팝업, 상세 패널이 맞춘다.
-  - 카메라는 첫 로드에 한 번 맞추고, 이후에는 명시적 "함대에 맞추기" / "선택 차량 보기"에서만 다시 맞춘다. 개발에서 GL worker가 해석되도록 MapLibre를 Vite `optimizeDeps`에서 제외한다.
+  - 카메라는 첫 로드에 한 번 맞추고, 이후에는 명시적 "Fit to fleet" / "View selected vehicle"에서만 다시 맞춘다. 개발에서 GL worker가 해석되도록 MapLibre를 Vite `optimizeDeps`에서 제외한다.
 - 대안: `react-map-gl`은 어댑터가 안정되기 전에 또 다른 래퍼를 더한다. HTML `Marker` 객체는 키를 달기 쉽지만 다시 만들면 깜박이기 쉽다. Mapbox 토큰 스타일은 로컬 설정을 막는다.
 - 결과: Vitest는 WebGL을 호스팅할 수 없어 단위와 통합 테스트가 `maplibre-gl`을 mock한다. Playwright Chromium과 실제 브라우저 세션이 타일, 마커, 팝업, 궤적, 뷰포트를 검증한다.
 
@@ -106,7 +106,7 @@
 - 날짜: 2026-08-30
 - 맥락: 두 번째 Mock 소스나 두 번째 선택 id 없이 `/fleet`에서 KPI, 목록, 필터, 상세를 보여 줘야 한다.
 - 결정:
-  - KPI 건수는 `selectFleetSummary`에서 구동한다. 건강(`normal`, `warning`, `critical`, `offline`)과 이동(`moving` / 운행 중, `idle` / 정지)은 독립이며, 각 가족은 차량 합과 같다.
+  - KPI 건수는 `selectFleetSummary`에서 구동한다. 건강(`normal`, `warning`, `critical`, `offline`)과 이동(`moving` / Moving, `idle` / Idle)은 독립이며, 각 가족은 차량 합과 같다.
   - 접근 가능한 표의 열은 차량 신원, 건강, 속도, 배터리, 마지막 갱신이다. 행은 메모이즈되고 안정적인 차량 id로 정렬되어 tick이 목록을 뒤섞지 못하게 한다.
   - 상태와 텍스트 필터는 Zustand가 아니라 `FleetMonitor` 뷰 상태에 둔다. 지도는 전체 함대를 계속 그린다. KPI 건강 버튼과 필터 칩은 같은 질의를 공유한다.
   - `ui.selectedVehicleId`가 유일한 선택이다. 현재 질의로 선택 차량이 숨겨지면 id를 유지하고, 지도 강조와 상세 패널을 유지하고, 행을 생략하고, 초기화 동작이 있는 명시적 안내를 보여준다. 선택을 자동으로 지우지 않는다.
@@ -149,7 +149,7 @@
 - 맥락: 새 제품 축 없이 일관된 경로, 반복 가능한 사건, 라우트 간 선택, 정직한 저하 상태, 접근성/반응형 동작이 필요하다.
 - 결정:
   - `/fleet`을 KPI와 명시적 Mock 데모 제어, 이어서 실시간 지도, 차량 목록/상세, 알림, 명령 동작 순으로 둔다. 주요 동작을 보이게 두고 오버플로 메뉴를 더하지 않는다.
-  - 고정 대상 `vehicle-01`을 위한 작은 **데모 전용 · Mock** 제어 하나를 제공한다: 정상으로 리셋, 주의로 전이, 실시간 알림과 함께 심각으로 전이, 이어서 공유 알림/차트 뷰를 연다. 패널은 제품 제어가 아니라고 명시한다. 명령 확인은 데모 패널에 복제하지 않고 차량 상세에 남긴다.
+  - 고정 대상 `vehicle-01`을 위한 작은 **Demo only · Mock** 제어 하나를 제공한다: 정상으로 리셋, 주의로 전이, 실시간 알림과 함께 심각으로 전이, 이어서 공유 알림/차트 뷰를 연다. 패널은 제품 제어가 아니라고 명시한다. 명령 확인은 데모 패널에 복제하지 않고 차량 상세에 남긴다.
   - `ui.selectedVehicleId`를 유일한 라우트 간 선택 소스로 둔다. 알림과 운영이 그 ID를 쓰고 읽는다. 로컬 필터와 운영 행 폴백은 두 번째 선택 차량 store를 만들지 않는다. 안정적인 신원/디렉터리 selector와 좁은 transport selector를 써서 관련 없는 tick이 모든 라우트 면을 다시 렌더하지 않게 한다.
   - stopped, connecting, live, error 옆에 transport 수명주기에 `paused`를 더한다. 일시 중지는 리스너나 마지막 스냅샷을 지우지 않고 Mock interval을 멈춘다. 지도, 목록, 분석, 운영, 명령은 유지된 데이터가 stale이라고 하고, 변경 제어는 live까지 비활성이다.
   - 코드 enum은 영어로 두고 프레젠테이션 모듈에서만 번역한다. Asia/Seoul 시각, 속도, 배터리, 일정 창 서식을 중앙화한다.

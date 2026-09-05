@@ -85,33 +85,33 @@ export function ConfirmCommandDialog({
         ref={dialogRef}
         role="dialog"
       >
-        <h2 id={titleId}>고위험 Mock 명령 확인</h2>
+        <h2 id={titleId}>Confirm high-risk mock command</h2>
         <p className={styles.warning} id={descriptionId}>
-          실제 차량으로 전송되지 않는 시뮬레이션입니다. 대상 차량, 명령, 영향을 확인한 뒤에만
-          실행하세요.
+          This is a simulation and is not sent to a real vehicle. Confirm the target vehicle,
+          command, and impact before executing.
         </p>
         <dl className={styles.details}>
           <div>
-            <dt>대상 차량</dt>
+            <dt>Target vehicle</dt>
             <dd data-testid="command-confirm-vehicle">
               {vehicle.displayName} ({vehicle.id})
             </dd>
           </div>
           <div>
-            <dt>명령</dt>
+            <dt>Command</dt>
             <dd data-testid="command-confirm-kind">{definition.label}</dd>
           </div>
           <div>
-            <dt>영향</dt>
+            <dt>Impact</dt>
             <dd data-testid="command-confirm-impact">{definition.impact}</dd>
           </div>
         </dl>
         <div className={styles.actions}>
           <button onClick={onCancel} ref={cancelRef} type="button">
-            취소
+            Cancel
           </button>
           <button data-confirm="true" onClick={onConfirm} type="button">
-            실행
+            Execute
           </button>
         </div>
       </div>

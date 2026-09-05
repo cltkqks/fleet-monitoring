@@ -24,7 +24,7 @@ export interface StatusPresentation {
 const presentations: Record<HealthStatus, StatusPresentation> = {
   normal: {
     health: 'normal',
-    label: '정상',
+    label: 'Normal',
     shape: 'circle',
     color: '#146c43',
     surface: '#e2f5e9',
@@ -34,7 +34,7 @@ const presentations: Record<HealthStatus, StatusPresentation> = {
   },
   warning: {
     health: 'warning',
-    label: '주의',
+    label: 'Warning',
     shape: 'triangle',
     color: '#765500',
     surface: '#fff4cc',
@@ -44,7 +44,7 @@ const presentations: Record<HealthStatus, StatusPresentation> = {
   },
   critical: {
     health: 'critical',
-    label: '심각',
+    label: 'Critical',
     shape: 'diamond',
     color: '#a3292a',
     surface: '#ffe8e7',
@@ -54,7 +54,7 @@ const presentations: Record<HealthStatus, StatusPresentation> = {
   },
   offline: {
     health: 'offline',
-    label: '오프라인',
+    label: 'Offline',
     shape: 'ring',
     color: '#46545f',
     surface: '#e9edf0',
@@ -65,8 +65,8 @@ const presentations: Record<HealthStatus, StatusPresentation> = {
 }
 
 const motionLabels: Record<MotionStatus, string> = {
-  moving: '운행 중',
-  idle: '정지',
+  moving: 'Moving',
+  idle: 'Idle',
 }
 
 export function getStatusPresentation(health: HealthStatus): StatusPresentation {

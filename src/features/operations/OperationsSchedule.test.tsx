@@ -4,20 +4,20 @@ import { makeOperation, makeVehicle } from '../../test/vehicleFactory'
 import { OperationsSchedule } from './OperationsSchedule'
 
 const vehicles = [
-  makeVehicle('vehicle-01', { displayName: '해담 01' }),
-  makeVehicle('vehicle-07', { displayName: '해담 07', health: 'offline' }),
+  makeVehicle('vehicle-01', { displayName: 'Haedam 01' }),
+  makeVehicle('vehicle-07', { displayName: 'Haedam 07', health: 'offline' }),
 ]
 
 const items = [
   makeOperation('operation-01', {
     vehicleId: 'vehicle-01',
     status: 'scheduled',
-    title: 'LiDAR 정기 점검',
+    title: 'LiDAR scheduled inspection',
   }),
   makeOperation('operation-07', {
     vehicleId: 'vehicle-07',
     status: 'blocked',
-    title: '통신 모듈 점검',
+    title: 'Communications module check',
   }),
 ]
 
@@ -38,7 +38,7 @@ describe('OperationsSchedule', () => {
       </MemoryRouter>,
     )
 
-    expect(screen.getByTestId('operation-filter-count')).toHaveTextContent('2건 중 2건 표시')
+    expect(screen.getByTestId('operation-filter-count')).toHaveTextContent('Showing 2 of 2')
     screen.getByTestId('operation-row-operation-01').focus()
     fireEvent.keyDown(screen.getByTestId('operation-row-operation-01'), { key: 'Enter' })
     expect(onSelectVehicle).toHaveBeenCalledWith('vehicle-01')
@@ -49,13 +49,13 @@ describe('OperationsSchedule', () => {
     expect(screen.getByTestId('operation-row-operation-07')).toBeInTheDocument()
     expect(screen.queryByTestId('operation-row-operation-01')).not.toBeInTheDocument()
 
-    fireEvent.change(screen.getByLabelText('정비 검색'), { target: { value: '없는일정' } })
+    fireEvent.change(screen.getByLabelText('Maintenance search'), { target: { value: 'no-such-item' } })
     expect(screen.getByTestId('operations-empty')).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: '필터 초기화' }))
-    expect(screen.getByLabelText('정비 검색')).toHaveValue('')
-    expect(screen.getByLabelText('정비 검색')).toHaveFocus()
-    expect(screen.getByTestId('operation-filter-count')).toHaveTextContent('2건 중 2건 표시')
+    fireEvent.click(screen.getByRole('button', { name: 'Reset filters' }))
+    expect(screen.getByLabelText('Maintenance search')).toHaveValue('')
+    expect(screen.getByLabelText('Maintenance search')).toHaveFocus()
+    expect(screen.getByTestId('operation-filter-count')).toHaveTextContent('Showing 2 of 2')
 
     fireEvent.click(screen.getByTestId('operation-row-operation-01'))
     expect(onSelectVehicle).toHaveBeenCalledWith('vehicle-01')

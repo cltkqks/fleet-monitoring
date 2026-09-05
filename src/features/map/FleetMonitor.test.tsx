@@ -82,7 +82,7 @@ describe('FleetMonitor', () => {
 
     const panel = screen.getByTestId('selected-vehicle-panel')
     expect(within(panel).getByText('vehicle-05')).toBeInTheDocument()
-    expect(within(panel).getByText(/심각/)).toBeInTheDocument()
+    expect(within(panel).getByText(/Critical/)).toBeInTheDocument()
     expect(store.getState().ui.selectedVehicleId).toBe('vehicle-05')
 
     fireEvent.keyDown(screen.getByTestId('vehicle-list'), { key: 'ArrowDown' })
@@ -124,19 +124,19 @@ describe('FleetMonitor', () => {
     render(<MonitorHarness store={store} />)
 
     fireEvent.click(screen.getByTestId('health-filter-warning'))
-    expect(screen.getByTestId('vehicle-filter-count')).toHaveTextContent('12대 중 2대 표시')
+    expect(screen.getByTestId('vehicle-filter-count')).toHaveTextContent('Showing 2 of 12')
     expect(screen.getByTestId('vehicle-list').querySelectorAll('tbody tr')).toHaveLength(2)
 
-    fireEvent.change(screen.getByLabelText('차량 검색'), { target: { value: '해담 09' } })
+    fireEvent.change(screen.getByLabelText('Vehicle search'), { target: { value: 'Haedam 09' } })
     expect(screen.getByTestId('vehicle-row-vehicle-09')).toBeInTheDocument()
     expect(screen.queryByTestId('vehicle-row-vehicle-03')).not.toBeInTheDocument()
-    expect(screen.getByTestId('vehicle-filter-count')).toHaveTextContent('12대 중 1대 표시')
+    expect(screen.getByTestId('vehicle-filter-count')).toHaveTextContent('Showing 1 of 12')
 
-    fireEvent.change(screen.getByLabelText('차량 검색'), { target: { value: '없는차량' } })
-    expect(screen.getByTestId('vehicle-list-empty')).toHaveTextContent('검색과 상태 필터에 맞는 차량이 없습니다.')
+    fireEvent.change(screen.getByLabelText('Vehicle search'), { target: { value: 'no-such-vehicle' } })
+    expect(screen.getByTestId('vehicle-list-empty')).toHaveTextContent('No vehicles match the search and status filters.')
 
-    fireEvent.click(screen.getByRole('button', { name: '필터 초기화' }))
-    expect(screen.getByLabelText('차량 검색')).toHaveFocus()
+    fireEvent.click(screen.getByRole('button', { name: 'Reset filters' }))
+    expect(screen.getByLabelText('Vehicle search')).toHaveFocus()
     expect(screen.getByTestId('vehicle-list').querySelectorAll('tbody tr')).toHaveLength(12)
   })
 
@@ -153,13 +153,13 @@ describe('FleetMonitor', () => {
 
     expect(store.getState().ui.selectedVehicleId).toBe('vehicle-01')
     expect(screen.getByTestId('selected-vehicle-panel')).toHaveTextContent('vehicle-01')
-    expect(screen.getByTestId('selected-hidden-notice')).toHaveTextContent('해담 01')
+    expect(screen.getByTestId('selected-hidden-notice')).toHaveTextContent('Haedam 01')
     expect(screen.getByTestId('fleet-map')).toHaveAttribute('data-vehicle-count', '12')
     expect(screen.queryByTestId('vehicle-row-vehicle-01')).not.toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: '필터 초기화하여 목록에서 보기' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Reset filters to show it in the list' }))
     expect(screen.getByTestId('vehicle-row-vehicle-01')).toHaveAttribute('data-selected', 'true')
-    expect(screen.getByLabelText('차량 검색')).toHaveFocus()
+    expect(screen.getByLabelText('Vehicle search')).toHaveFocus()
   })
 
   it('updates live coordinates, last updated, and the selected trail from repository ticks', async () => {
@@ -208,12 +208,12 @@ describe('FleetMonitor', () => {
 
     expect(after).not.toBe(before)
     expect(updatedAfter).not.toBe(updatedBefore)
-    expect(screen.getByTestId('selected-last-updated')).not.toHaveTextContent('갱신 정지')
+    expect(screen.getByTestId('selected-last-updated')).not.toHaveTextContent('updates stopped')
     expect(offlineAfter).toBe(offlineBefore)
     expect(offlineUpdatedAfter).toBe(offlineUpdatedBefore)
     expect(screen.getByTestId('vehicle-row-vehicle-07')).toHaveAttribute('data-stale', 'true')
     expect(trailAfter).toBeGreaterThan(trailBefore)
-    expect(screen.getByTestId('selected-vehicle-panel')).toHaveTextContent('배터리')
+    expect(screen.getByTestId('selected-vehicle-panel')).toHaveTextContent('Battery')
     expect(screen.getByTestId('selected-vehicle-panel')).toHaveTextContent('LiDAR')
     stop()
   })
@@ -258,7 +258,7 @@ describe('FleetMonitor', () => {
       await Promise.resolve()
     })
     expect(screen.getByTestId('fleet-map')).toHaveAttribute('data-vehicle-count', '0')
-    expect(screen.getByText(/좌표 제외 1대/)).toBeInTheDocument()
+    expect(screen.getByText(/skipped invalid coordinates 1/)).toBeInTheDocument()
 
     rerender(
       <FleetMonitor

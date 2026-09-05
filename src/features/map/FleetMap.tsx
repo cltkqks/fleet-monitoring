@@ -114,23 +114,25 @@ export const FleetMap = forwardRef<FleetMapHandle, FleetMapProps>(function Fleet
   const hasInvalidCoordinates = vehicleLayer.skippedVehicleIds.length > 0
   const transportMessage =
     transportStatus === 'paused'
-      ? '실시간 갱신이 일시 중지되었습니다. 마지막 수신 위치를 표시합니다.'
+      ? 'Live updates are paused. Showing last received positions.'
       : transportStatus === 'error'
-        ? '실시간 연결 오류로 마지막 수신 위치를 표시합니다.'
+        ? 'Live connection error. Showing last received positions.'
         : null
 
   return (
     <section aria-labelledby={headingId} className={styles.mapSection}>
       <div className={styles.mapHeader}>
-        <h2 id={headingId}>실시간 지도</h2>
+        <h2 id={headingId}>Live map</h2>
         <p className={styles.mapMeta}>
-          {serviceArea.name} · 표시 {vehicleLayer.collection.features.length}대
-          {hasInvalidCoordinates ? ` · 좌표 제외 ${vehicleLayer.skippedVehicleIds.length}대` : ''}
+          {serviceArea.name} · showing {vehicleLayer.collection.features.length}
+          {hasInvalidCoordinates
+            ? ` · skipped invalid coordinates ${vehicleLayer.skippedVehicleIds.length}`
+            : ''}
         </p>
       </div>
       <div className={styles.mapFrame}>
         <div
-          aria-label="차량 위치 지도"
+          aria-label="Vehicle location map"
           className={styles.mapCanvas}
           data-basemap-state={basemapState}
           data-map-ready={String(mapReady)}
@@ -142,12 +144,12 @@ export const FleetMap = forwardRef<FleetMapHandle, FleetMapProps>(function Fleet
         />
         {isLoading ? (
           <p className={styles.overlay} data-testid="map-loading">
-            지도를 불러오는 중입니다.
+            Loading the map.
           </p>
         ) : null}
         {isEmpty ? (
           <p className={styles.overlay} data-testid="map-empty">
-            표시할 차량이 없습니다.
+            No vehicles to display.
           </p>
         ) : null}
         {errorMessage ? (

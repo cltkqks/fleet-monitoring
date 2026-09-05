@@ -5,11 +5,11 @@ describe('alertPresentation', () => {
   it('distinguishes info, warning, and critical with symbol and text', () => {
     expect(getAlertPriorityPresentation('info')).toEqual({
       priority: 'info',
-      label: '안내',
+      label: 'Info',
       symbol: 'i',
     })
-    expect(getAlertPriorityPresentation('warning')).toMatchObject({ label: '주의', symbol: '▲' })
-    expect(getAlertPriorityPresentation('critical')).toMatchObject({ label: '심각', symbol: '◆' })
+    expect(getAlertPriorityPresentation('warning')).toMatchObject({ label: 'Warning', symbol: '▲' })
+    expect(getAlertPriorityPresentation('critical')).toMatchObject({ label: 'Critical', symbol: '◆' })
   })
 
   it('ranks live alerts by the highest present priority', () => {

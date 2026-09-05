@@ -25,12 +25,13 @@ export function PagePlaceholder({
         <div className={styles.placeholderHeader}>
           <div>
             <p className={styles.placeholderEyebrow}>Placeholder</p>
-            <h2 id="placeholder-heading">이 화면의 기능은 아직 구현되지 않았습니다.</h2>
+            <h2 id="placeholder-heading">This screen’s features are not implemented yet.</h2>
           </div>
-          <span className={styles.placeholderBadge}>계획됨</span>
+          <span className={styles.placeholderBadge}>Planned</span>
         </div>
         <p>
-          현재는 라우팅, 접근성 기본값, 전역 상태 표면을 검증하기 위한 구조만 제공합니다.
+          This shell only provides routing, accessibility defaults, and a global state surface for
+          verification.
         </p>
         <ul className={styles.plannedList}>
           {plannedAreas.map((area) => (

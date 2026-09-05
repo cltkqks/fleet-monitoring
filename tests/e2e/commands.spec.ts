@@ -12,7 +12,7 @@ test.describe('vehicle command workflow', () => {
 
     await page.getByTestId('vehicle-row-vehicle-01').click()
     await expect(page.getByTestId('vehicle-command-panel')).toBeVisible()
-    await expect(page.getByTestId('command-emergency-stop')).toContainText('시뮬레이션')
+    await expect(page.getByTestId('command-emergency-stop')).toContainText('Simulation')
 
     await page.getByTestId('command-emergency-stop').click()
     await expect(page.getByTestId('command-confirm-dialog')).toBeVisible()
@@ -24,19 +24,19 @@ test.describe('vehicle command workflow', () => {
     await expect(page.getByTestId('command-emergency-stop')).toBeFocused()
 
     await page.getByTestId('command-emergency-stop').click()
-    await page.getByRole('button', { name: '취소' }).click()
+    await page.getByRole('button', { name: 'Cancel' }).click()
     await expect(page.getByTestId('command-confirm-dialog')).toHaveCount(0)
     await expect(page.getByTestId('command-status-empty')).toBeVisible()
 
     await page.getByTestId('command-emergency-stop').click()
-    await page.getByRole('button', { name: '실행' }).click()
+    await page.getByRole('button', { name: 'Execute' }).click()
     await expect(page.getByTestId('command-status')).toHaveAttribute('data-status', 'queued')
     await expect(page.getByTestId('command-emergency-stop')).toBeDisabled()
     await expect(page.getByTestId('command-status')).toHaveAttribute('data-status', 'succeeded', {
       timeout: 5_000,
     })
     await expect(page.getByTestId('selected-speed')).toContainText('0.0 km/h')
-    await expect(page.getByTestId('live-alert-banner')).toContainText('명령')
+    await expect(page.getByTestId('live-alert-banner')).toContainText('Command')
 
     await page.getByTestId('vehicle-row-vehicle-07').click()
     await page.getByTestId('command-reroute').click()

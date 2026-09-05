@@ -17,20 +17,20 @@ export const COMMAND_DEFINITIONS: readonly CommandDefinition[] = [
   {
     kind: 'emergency-stop',
     risk: 'high',
-    label: '긴급 정지',
-    impact: '대상 차량의 속도를 즉시 0으로 만들고 이후 틱에서도 이동을 멈춥니다.',
+    label: 'Emergency stop',
+    impact: 'Sets the target vehicle speed to 0 immediately and keeps it stopped on later ticks.',
   },
   {
     kind: 'return-to-base',
     risk: 'high',
-    label: '기지 복귀',
-    impact: '현재 임무를 중단하고 시험 구역 기지(서비스 영역 중심)로 복귀합니다.',
+    label: 'Return to base',
+    impact: 'Aborts the current mission and returns to the test-district depot (center of the service area).',
   },
   {
     kind: 'reroute',
     risk: 'low',
-    label: '경로 변경',
-    impact: '현재 순찰 경로를 다른 시험 경로로 바꿉니다. 정지 중이면 이동을 재개합니다.',
+    label: 'Reroute',
+    impact: 'Switches the current patrol path to another test route. If the vehicle is stopped, it resumes motion.',
   },
 ]
 

@@ -5,7 +5,7 @@ import { MockDemoControls } from './MockDemoControls'
 
 describe('MockDemoControls', () => {
   it('targets one vehicle with explicit Mock steps and exposes pause/resume', () => {
-    const target = makeVehicle('vehicle-01', { displayName: '해담 01' })
+    const target = makeVehicle('vehicle-01', { displayName: 'Haedam 01' })
     const onSelectTarget = vi.fn()
     const onTriggerScenario = vi.fn()
     const onPauseSimulation = vi.fn()
@@ -23,9 +23,9 @@ describe('MockDemoControls', () => {
       </MemoryRouter>,
     )
 
-    expect(screen.getByText('데모 전용 · Mock')).toBeInTheDocument()
-    expect(screen.getByText('실서비스 아님')).toBeInTheDocument()
-    expect(screen.getByTestId('demo-target-status')).toHaveTextContent('해담 01 (vehicle-01)')
+    expect(screen.getByText('Demo only · Mock')).toBeInTheDocument()
+    expect(screen.getByText('Not a live service')).toBeInTheDocument()
+    expect(screen.getByTestId('demo-target-status')).toHaveTextContent('Haedam 01 (vehicle-01)')
     fireEvent.click(screen.getByTestId('demo-prepare-normal'))
     fireEvent.click(screen.getByTestId('demo-trigger-warning'))
     fireEvent.click(screen.getByTestId('demo-trigger-critical'))
@@ -36,7 +36,7 @@ describe('MockDemoControls', () => {
       type: 'critical-alert',
       vehicleId: 'vehicle-01',
     })
-    expect(screen.getByRole('link', { name: '4 알림·차트 확인' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: '4 Open alerts & charts' })).toHaveAttribute(
       'href',
       '/insights',
     )

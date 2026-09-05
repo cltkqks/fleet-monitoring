@@ -19,10 +19,10 @@ export function OperationsPage() {
   return (
     <section aria-labelledby="page-heading" className={styles.page}>
       <div className={styles.headingGroup}>
-        <h1 id="page-heading">운영</h1>
+        <h1 id="page-heading">Operations</h1>
         <p>
-          정비 일정은 관제·분석과 같은 Mock 함대를 참조합니다. 상태 변경은 어댑터를 거치며 실제
-          정비소나 차량으로 전달되지 않습니다.
+          The maintenance schedule references the same mock fleet as fleet and insights. Status
+          changes go through the adapter and are not sent to a real shop or vehicle.
         </p>
       </div>
       <OperationsSchedule

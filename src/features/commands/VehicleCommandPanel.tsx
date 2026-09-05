@@ -43,7 +43,7 @@ export function VehicleCommandPanel({
         onSendCommand({ vehicleId: vehicle.id, kind })
         setSendError(null)
       } catch (error) {
-        setSendError(error instanceof Error ? error.message : 'Mock 명령을 시작하지 못했습니다.')
+        setSendError(error instanceof Error ? error.message : 'Could not start the mock command.')
       }
     },
     [onSendCommand, vehicle.id],
@@ -82,14 +82,14 @@ export function VehicleCommandPanel({
       data-testid="vehicle-command-panel"
     >
       <div className={styles.header}>
-        <h3 id="vehicle-command-heading">원격 명령 · 시뮬레이션</h3>
+        <h3 id="vehicle-command-heading">Remote commands · simulation</h3>
       </div>
       <p className={styles.notice}>
-        실제 차량으로 전송되지 않습니다. 대상: {vehicle.displayName} ({vehicle.id})
+        Not sent to a real vehicle. Target: {vehicle.displayName} ({vehicle.id})
       </p>
       {transportUnavailable ? (
         <p className={styles.unavailable} data-testid="command-transport-unavailable">
-          실시간 연결이 정상일 때만 Mock 명령을 실행할 수 있습니다.
+          Mock commands can run only while the live connection is healthy.
         </p>
       ) : null}
       <div className={styles.actions}>
@@ -105,7 +105,7 @@ export function VehicleCommandPanel({
             type="button"
           >
             {definition.label}
-            <span className={styles.simulation}>시뮬레이션</span>
+            <span className={styles.simulation}>Simulation</span>
           </button>
         ))}
       </div>
@@ -121,12 +121,12 @@ export function VehicleCommandPanel({
         </p>
       ) : (
         <p className={styles.status} data-testid="command-status-empty">
-          아직 전송한 Mock 명령이 없습니다.
+          No mock command has been sent yet.
         </p>
       )}
       {latest?.status === 'failed' && !inFlight ? (
         <p className={styles.retry} data-testid="command-retry-hint">
-          실패한 Mock 명령입니다. 버튼을 다시 눌러 재시도할 수 있습니다.
+          This mock command failed. Press a button again to retry.
         </p>
       ) : null}
       {sendError ? (

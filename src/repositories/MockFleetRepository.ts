@@ -574,10 +574,10 @@ export class MockFleetRepository implements FleetRepository, FleetScenarioContro
       priority: isWarning ? 'warning' : 'critical',
       code: isWarning ? 'health-warning' : isOffline ? 'vehicle-offline' : 'health-critical',
       message: isWarning
-        ? `${vehicle.displayName} 차량이 주의 상태로 전환되었습니다.`
+        ? `${vehicle.displayName} switched to a warning state.`
         : isOffline
-          ? `${vehicle.displayName}의 통신이 끊겼습니다.`
-          : `${vehicle.displayName}에서 심각 이상이 감지되었습니다.`,
+          ? `${vehicle.displayName} communications were lost.`
+          : `${vehicle.displayName} reported a critical fault.`,
       occurredAt,
     }
   }

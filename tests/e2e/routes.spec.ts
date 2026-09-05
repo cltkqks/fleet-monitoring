@@ -11,13 +11,13 @@ async function navigateWithoutRuntimeIssues(page: Page, path: string, issues: re
 test('renders the three application routes without browser errors', async ({ page }) => {
   const issues = await monitorAppPage(page)
   await navigateWithoutRuntimeIssues(page, '/fleet', issues)
-  await expect(page.getByRole('heading', { level: 1, name: '함대 관제 개요' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Fleet overview' })).toBeVisible()
 
   await navigateWithoutRuntimeIssues(page, '/insights', issues)
-  await expect(page.getByRole('heading', { level: 1, name: '알림·분석' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Alerts & analytics' })).toBeVisible()
 
   await navigateWithoutRuntimeIssues(page, '/operations', issues)
-  await expect(page.getByRole('heading', { level: 1, name: '운영' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Operations' })).toBeVisible()
 })
 
 test('renders a 404 page without browser errors', async ({ page }) => {
@@ -25,7 +25,7 @@ test('renders a 404 page without browser errors', async ({ page }) => {
   await navigateWithoutRuntimeIssues(page, '/unknown-path', issues)
 
   await expect(
-    page.getByRole('heading', { level: 1, name: '요청한 화면을 찾을 수 없습니다.' }),
+    page.getByRole('heading', { level: 1, name: 'That screen could not be found.' }),
   ).toBeVisible()
-  await expect(page.getByRole('link', { name: '관제로 돌아가기' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Back to fleet' })).toBeVisible()
 })

@@ -15,7 +15,7 @@ export function AppLayout({ children }: PropsWithChildren) {
     <div className={styles.application}>
       <FleetRuntime />
       <a className={styles.skipLink} href="#main-content">
-        본문으로 건너뛰기
+        Skip to main content
       </a>
       <Header />
       <div className={styles.utilityBar}>

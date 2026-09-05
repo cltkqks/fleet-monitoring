@@ -111,14 +111,14 @@ export function FleetMonitor({
           <StatusLegend />
           <div className={styles.controls}>
             <button onClick={() => mapRef.current?.fitToFleet()} type="button">
-              함대에 맞추기
+              Fit to fleet
             </button>
             <button
               disabled={!selectedVehicle}
               onClick={() => mapRef.current?.focusSelectedVehicle()}
               type="button"
             >
-              선택 차량 보기
+              View selected vehicle
             </button>
           </div>
         </div>

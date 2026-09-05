@@ -129,7 +129,7 @@ export function OperationsSchedule({
       setUpdateError(null)
     } catch (error) {
       setUpdateError(
-        error instanceof Error ? error.message : '정비 상태를 변경하지 못했습니다.',
+        error instanceof Error ? error.message : 'Could not change the maintenance status.',
       )
     }
   }
@@ -144,10 +144,10 @@ export function OperationsSchedule({
     <div className={styles.schedule} data-testid="operations-schedule">
       <section aria-labelledby="operations-list-heading" className={styles.list}>
         <div className={styles.header}>
-          <h2 id="operations-list-heading">정비 일정</h2>
+          <h2 id="operations-list-heading">Maintenance schedule</h2>
           <p>
-            모든 일정은 동일 Mock 차량 ID를 참조합니다. 충전·배차 대신 정비 일정을 운영 축으로
-            사용합니다.
+            Every item references the same mock vehicle IDs. Maintenance is the operations axis
+            instead of charging or dispatch.
           </p>
         </div>
         <OperationsFilters
@@ -159,28 +159,28 @@ export function OperationsSchedule({
         />
         {loading && items.length === 0 ? (
           <p className={styles.state} data-testid="operations-loading">
-            정비 일정을 불러오는 중입니다.
+            Loading the maintenance schedule.
           </p>
         ) : null}
         {errored ? (
           <p className={styles.state} data-testid="operations-error">
-            실시간 연결에 실패해 정비 일정을 갱신할 수 없습니다. 목록은 마지막 Mock 스냅샷을
-            표시합니다.
+            Live connection failed, so the schedule cannot be updated. The list shows the last mock
+            snapshot.
           </p>
         ) : null}
         {transportStatus === 'paused' ? (
           <p className={styles.state} data-testid="operations-paused">
-            실시간 갱신이 일시 중지되어 마지막 Mock 정비 일정을 표시합니다.
+            Live updates are paused. Showing the last mock maintenance schedule.
           </p>
         ) : null}
         {visibleItems.length === 0 && !loading ? (
           <p className={styles.state} data-testid="operations-empty">
-            검색과 상태 필터에 맞는 정비 일정이 없습니다.
+            No maintenance items match the search and status filters.
           </p>
         ) : (
           <div className={styles.tableWrap}>
             <table
-              aria-label="정비 일정"
+              aria-label="Maintenance schedule"
               className={styles.table}
               data-testid="operations-table"
               onKeyDown={handleKeyDown}
@@ -189,10 +189,10 @@ export function OperationsSchedule({
             >
               <thead>
                 <tr>
-                  <th scope="col">일정</th>
-                  <th scope="col">차량</th>
-                  <th scope="col">작업</th>
-                  <th scope="col">상태</th>
+                  <th scope="col">Window</th>
+                  <th scope="col">Vehicle</th>
+                  <th scope="col">Work</th>
+                  <th scope="col">Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -232,45 +232,45 @@ export function OperationsSchedule({
         )}
       </section>
       <section aria-labelledby="operations-detail-heading" className={styles.detail}>
-        <h2 id="operations-detail-heading">정비 상세</h2>
+        <h2 id="operations-detail-heading">Maintenance detail</h2>
         {!selectedItem ? (
           <p className={styles.state} data-testid="operations-detail-empty">
-            일정을 선택하면 차량과 상태 변경을 확인할 수 있습니다.
+            Select an item to review the vehicle and change status.
           </p>
         ) : (
           <>
             {selectedHidden ? (
               <p className={styles.state} data-testid="operations-selected-hidden">
-                선택한 일정은 현재 필터에 표시되지 않습니다. 상세는 유지됩니다.
+                The selected item is hidden by the current filters. Detail is kept.
               </p>
             ) : null}
             <dl className={styles.details} data-testid="operations-detail">
               <div>
-                <dt>작업</dt>
+                <dt>Work</dt>
                 <dd>{selectedItem.title}</dd>
               </div>
               <div>
-                <dt>종류</dt>
+                <dt>Kind</dt>
                 <dd>{getOperationKindLabel(selectedItem.kind)}</dd>
               </div>
               <div>
-                <dt>차량</dt>
+                <dt>Vehicle</dt>
                 <dd data-testid="operations-detail-vehicle">
                   {getOperationVehicleName(selectedItem.vehicleId, vehicles)} ({selectedItem.vehicleId})
                 </dd>
               </div>
               <div>
-                <dt>상태</dt>
+                <dt>Status</dt>
                 <dd data-testid="operations-detail-status">
                   {getOperationStatusLabel(selectedItem.status)}
                 </dd>
               </div>
               <div>
-                <dt>일정</dt>
+                <dt>Window</dt>
                 <dd>{formatOperationWindow(selectedItem.scheduledFor, selectedItem.endsAt)}</dd>
               </div>
               <div>
-                <dt>갱신</dt>
+                <dt>Updated</dt>
                 <dd>{formatTimestamp(selectedItem.updatedAt)}</dd>
               </div>
             </dl>
@@ -283,7 +283,7 @@ export function OperationsSchedule({
                   onClick={() => changeStatus(status)}
                   type="button"
                 >
-                  {getOperationStatusLabel(status)} 상태로 변경
+                  Set {getOperationStatusLabel(status)}
                 </button>
               ))}
               <button
@@ -294,14 +294,14 @@ export function OperationsSchedule({
                 }}
                 type="button"
               >
-                차량 상세 보기
+                Open vehicle detail
               </button>
             </div>
             {selectedVehicleId === selectedItem.vehicleId ? (
-              <p className={styles.state}>관제 선택과 같은 차량입니다.</p>
+              <p className={styles.state}>Same vehicle as the fleet selection.</p>
             ) : null}
             {transportStatus !== 'live' ? (
-              <p className={styles.state}>연결 상태가 정상일 때만 정비 상태를 변경할 수 있습니다.</p>
+              <p className={styles.state}>Maintenance status can change only while the connection is live.</p>
             ) : null}
             {updateError ? (
               <p className={styles.error} data-testid="operations-update-error">

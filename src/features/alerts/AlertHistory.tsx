@@ -42,8 +42,8 @@ export function AlertHistory({
   return (
     <section aria-labelledby="alert-history-heading" className={styles.history} data-testid="alert-history">
       <div className={styles.header}>
-        <h2 id="alert-history-heading">알림 이력</h2>
-        <p>발생 시각, 차량, 범주, 우선순위, 메시지를 Mock 이벤트 이력에서 확인합니다.</p>
+        <h2 id="alert-history-heading">Alert history</h2>
+        <p>Review occurrence time, vehicle, category, priority, and message from the mock event history.</p>
       </div>
       <AlertHistoryFilters
         onQueryChange={setQuery}
@@ -54,19 +54,19 @@ export function AlertHistory({
       />
       {visibleAlerts.length === 0 ? (
         <p className={styles.empty} data-testid="alert-history-empty">
-          검색과 필터에 맞는 알림이 없습니다.
+          No alerts match the search and filters.
         </p>
       ) : (
         <div className={styles.tableWrap}>
           <table className={styles.table}>
             <thead>
               <tr>
-                <th scope="col">발생 시각</th>
-                <th scope="col">차량</th>
-                <th scope="col">범주</th>
-                <th scope="col">우선순위</th>
-                <th scope="col">메시지</th>
-                <th scope="col">상태</th>
+                <th scope="col">Occurred</th>
+                <th scope="col">Vehicle</th>
+                <th scope="col">Category</th>
+                <th scope="col">Priority</th>
+                <th scope="col">Message</th>
+                <th scope="col">Status</th>
               </tr>
             </thead>
             <tbody>
@@ -104,14 +104,14 @@ export function AlertHistory({
                     <td>{alert.message}</td>
                     <td>
                       <span data-testid={`alert-status-${alert.id}`}>
-                        {acknowledged ? '확인됨' : '신규'}
+                        {acknowledged ? 'Acknowledged' : 'New'}
                       </span>
                       <button
                         disabled={acknowledged}
                         onClick={() => onAcknowledge(alert.id)}
                         type="button"
                       >
-                        확인
+                        Acknowledge
                       </button>
                     </td>
                   </tr>

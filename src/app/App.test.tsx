@@ -10,14 +10,14 @@ describe('App shell', () => {
       </MemoryRouter>,
     )
 
-    expect(screen.getByRole('link', { name: '본문으로 건너뛰기' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Skip to main content' })).toHaveAttribute(
       'href',
       '#main-content',
     )
     expect(screen.getByRole('banner')).toBeInTheDocument()
-    expect(screen.getByRole('navigation', { name: '주 내비게이션' })).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument()
     expect(screen.getByRole('main')).toHaveAttribute('id', 'main-content')
-    expect(screen.getByText('연결 상태:')).toBeInTheDocument()
-    expect(screen.getByRole('region', { name: '전역 알림' })).toBeInTheDocument()
+    expect(screen.getByText('Connection:')).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Global alerts' })).toBeInTheDocument()
   })
 })

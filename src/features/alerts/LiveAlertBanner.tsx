@@ -25,7 +25,7 @@ export function LiveAlertBanner({ alerts, vehicles, onSelectVehicle }: LiveAlert
   return (
     <section
       aria-atomic="false"
-      aria-label="전역 알림"
+      aria-label="Global alerts"
       aria-live={livePriority === 'critical' ? 'assertive' : 'polite'}
       className={styles.region}
       data-live-count={String(liveAlerts.length)}
@@ -55,25 +55,25 @@ export function LiveAlertBanner({ alerts, vehicles, onSelectVehicle }: LiveAlert
             onClick={() => onSelectVehicle(featured.vehicleId)}
             type="button"
           >
-            차량 보기
+            View vehicle
           </button>
           <button onClick={() => dismiss(featured.id)} type="button">
-            닫기
+            Dismiss
           </button>
           {liveAlerts.length > 1 ? (
             <button onClick={dismissAll} type="button">
-              모두 닫기
+              Dismiss all
             </button>
           ) : null}
         </div>
       ) : (
         <div className={styles.idle} data-priority="info">
           <AlertPriorityBadge priority="info" />
-          <p>새 실시간 알림 없음. 이력은 분석 화면에서 확인할 수 있습니다.</p>
+          <p>No new live alerts. Review history on the insights screen.</p>
         </div>
       )}
       <Link className={styles.historyLink} to="/insights">
-        알림 이력
+        Alert history
       </Link>
     </section>
   )

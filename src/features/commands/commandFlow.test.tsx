@@ -42,10 +42,10 @@ describe('command outcome flow', () => {
     store.getState().actions.selectVehicle('vehicle-01')
     render(<CommandHarness store={store} />)
 
-    fireEvent.click(screen.getByRole('button', { name: '해담 01 긴급 정지 (시뮬레이션)' }))
-    expect(screen.getByRole('dialog', { name: '고위험 Mock 명령 확인' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Haedam 01 Emergency stop (simulation)' }))
+    expect(screen.getByRole('dialog', { name: 'Confirm high-risk mock command' })).toBeInTheDocument()
     expect(screen.getByTestId('command-status-empty')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: '실행' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Execute' }))
     expect(screen.getByTestId('command-status')).toHaveAttribute('data-status', 'queued')
 
     now += 1_000

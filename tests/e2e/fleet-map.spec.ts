@@ -20,7 +20,7 @@ test.describe('fleet live map', () => {
       await page.goto('/fleet')
 
       const map = page.getByTestId('fleet-map')
-      await expect(page.getByRole('heading', { level: 1, name: '함대 관제 개요' })).toBeVisible()
+      await expect(page.getByRole('heading', { level: 1, name: 'Fleet overview' })).toBeVisible()
       await expect(map).toBeVisible()
       await expect(map).toHaveAttribute('data-map-ready', 'true', { timeout: 15_000 })
       await expect(map).toHaveAttribute('data-vehicle-count', '12')
@@ -30,14 +30,14 @@ test.describe('fleet live map', () => {
       await clickVehicleMarker(page, 'vehicle-02')
       await expect(page.getByTestId('selected-vehicle-panel')).toContainText('vehicle-02')
       await expect(page.getByTestId('vehicle-row-vehicle-02')).toHaveAttribute('data-selected', 'true')
-      await expect(page.locator('.maplibregl-popup')).toContainText('해담 02')
+      await expect(page.locator('.maplibregl-popup')).toContainText('Haedam 02')
 
       await page.getByTestId('vehicle-row-vehicle-05').scrollIntoViewIfNeeded()
       await page.getByTestId('vehicle-row-vehicle-05').click()
       const panel = page.getByTestId('selected-vehicle-panel')
       await expect(panel).toContainText('vehicle-05')
-      await expect(panel).toContainText('심각')
-      await expect(panel).toContainText('마지막 갱신')
+      await expect(panel).toContainText('Critical')
+      await expect(panel).toContainText('Last update')
       await expect(page.locator('.maplibregl-popup')).toBeVisible()
 
       const latitudeBefore = await page.getByTestId('vehicle-row-vehicle-01').getAttribute('data-latitude')
@@ -53,8 +53,8 @@ test.describe('fleet live map', () => {
         .poll(async () => Number(await map.getAttribute('data-trail-length')), { timeout: 8_000 })
         .toBeGreaterThan(1)
 
-      await page.getByRole('button', { name: '함대에 맞추기' }).click()
-      await page.getByRole('button', { name: '선택 차량 보기' }).click()
+      await page.getByRole('button', { name: 'Fit to fleet' }).click()
+      await page.getByRole('button', { name: 'View selected vehicle' }).click()
       expectNoPageIssues(issues)
     })
   }
@@ -68,11 +68,11 @@ test.describe('fleet live map', () => {
     await expect(map).toHaveAttribute('data-map-ready', 'true', { timeout: 15_000 })
     await expect(map).toHaveAttribute('data-basemap-state', 'fallback')
     await expect(map).toHaveAttribute('data-vehicle-count', '12')
-    await expect(page.getByTestId('map-error')).toContainText('차량 위치는 계속 표시됩니다')
+    await expect(page.getByTestId('map-error')).toContainText('Vehicle positions are still shown')
 
     await clickVehicleMarker(page, 'vehicle-02')
     await expect(page.getByTestId('selected-vehicle-panel')).toContainText('vehicle-02')
-    await expect(page.locator('.maplibregl-popup')).toContainText('해담 02')
+    await expect(page.locator('.maplibregl-popup')).toContainText('Haedam 02')
     expectNoPageIssues(issues)
   })
 })

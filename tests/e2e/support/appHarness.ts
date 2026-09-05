@@ -129,6 +129,7 @@ export function expectNoPageIssues(issues: readonly string[]): void {
 }
 
 export async function clickVehicleMarker(page: Page, vehicleId: string): Promise<void> {
+  const map = page.getByTestId('fleet-map')
   const readPoint = () =>
     page.evaluate((targetId) => {
       const diagnostics = (
@@ -142,11 +143,10 @@ export async function clickVehicleMarker(page: Page, vehicleId: string): Promise
 
   await expect.poll(readPoint, { timeout: 10_000 }).not.toBeNull()
   const point = await readPoint()
-  const canvas = page.locator('.maplibregl-canvas')
-  const box = await canvas.boundingBox()
+  const box = await map.boundingBox()
   if (!point || !box) {
     throw new Error(`Could not resolve a rendered MapLibre point for ${vehicleId}.`)
   }
 
-  await page.mouse.click(box.x + point.x, box.y + point.y)
+  await map.click({ position: { x: point.x, y: point.y } })
 }

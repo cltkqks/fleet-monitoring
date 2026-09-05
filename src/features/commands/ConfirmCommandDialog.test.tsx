@@ -16,15 +16,15 @@ describe('ConfirmCommandDialog', () => {
         kind="emergency-stop"
         onCancel={onCancel}
         onConfirm={onConfirm}
-        vehicle={makeVehicle('vehicle-01', { displayName: '해담 01' })}
+        vehicle={makeVehicle('vehicle-01', { displayName: 'Haedam 01' })}
       />,
     )
 
     expect(screen.getByTestId('command-confirm-dialog')).toBeInTheDocument()
-    expect(screen.getByTestId('command-confirm-vehicle')).toHaveTextContent('해담 01')
-    expect(screen.getByTestId('command-confirm-kind')).toHaveTextContent('긴급 정지')
-    expect(screen.getByTestId('command-confirm-impact')).toHaveTextContent(/속도/)
-    expect(screen.getByRole('button', { name: '취소' })).toHaveFocus()
+    expect(screen.getByTestId('command-confirm-vehicle')).toHaveTextContent('Haedam 01')
+    expect(screen.getByTestId('command-confirm-kind')).toHaveTextContent('Emergency stop')
+    expect(screen.getByTestId('command-confirm-impact')).toHaveTextContent(/speed/)
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus()
 
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(onCancel).toHaveBeenCalledTimes(1)

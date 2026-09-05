@@ -1,16 +1,16 @@
 import type { CommunicationStatus, SensorStatus } from '../../domain/fleet'
 
 const communicationLabels: Record<CommunicationStatus, string> = {
-  online: '통신 정상',
-  degraded: '통신 불안정',
-  offline: '통신 끊김',
+  online: 'Comms OK',
+  degraded: 'Comms degraded',
+  offline: 'Comms lost',
 }
 
 const sensorLabels: Record<SensorStatus, string> = {
-  healthy: '정상',
-  degraded: '저하',
-  failed: '실패',
-  unavailable: '불가',
+  healthy: 'Healthy',
+  degraded: 'Degraded',
+  failed: 'Failed',
+  unavailable: 'Unavailable',
 }
 
 export function getCommunicationLabel(status: CommunicationStatus): string {
@@ -23,7 +23,7 @@ export function getSensorLabel(status: SensorStatus): string {
 
 export function formatHeading(degrees: number): string {
   if (!Number.isFinite(degrees)) {
-    return '방향 없음'
+    return 'No heading'
   }
 
   return `${degrees.toFixed(0)}°`
@@ -31,7 +31,7 @@ export function formatHeading(degrees: number): string {
 
 export function formatCoordinates(latitude: number, longitude: number): string {
   if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
-    return '좌표 없음'
+    return 'No coordinates'
   }
 
   return `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`

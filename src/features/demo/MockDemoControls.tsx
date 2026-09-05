@@ -37,23 +37,23 @@ export function MockDemoControls({
     <section aria-labelledby="mock-demo-heading" className={styles.panel} data-testid="mock-demo-controls">
       <div className={styles.header}>
         <div>
-          <p className={styles.eyebrow}>데모 전용 · Mock</p>
-          <h2 id="mock-demo-heading">60–90초 데모 흐름</h2>
+          <p className={styles.eyebrow}>Demo only · Mock</p>
+          <h2 id="mock-demo-heading">60–90 second demo flow</h2>
         </div>
-        <span className={styles.mockBadge}>실서비스 아님</span>
+        <span className={styles.mockBadge}>Not a live service</span>
       </div>
       <p className={styles.target} data-testid="demo-target-status">
-        고정 대상: <strong>{target ? `${target.displayName} (${target.id})` : '없음'}</strong>
-        {targetStatus ? ` · 현재 ${targetStatus.symbol} ${targetStatus.label}` : ''}
+        Fixed target: <strong>{target ? `${target.displayName} (${target.id})` : 'None'}</strong>
+        {targetStatus ? ` · currently ${targetStatus.symbol} ${targetStatus.label}` : ''}
       </p>
-      <div aria-label="Mock 데모 단계" className={styles.steps} role="group">
+      <div aria-label="Mock demo steps" className={styles.steps} role="group">
         <button
           data-testid="demo-prepare-normal"
           disabled={!target || paused}
           onClick={() => runStep('normal')}
           type="button"
         >
-          1 정상 준비
+          1 Prepare normal
         </button>
         <button
           data-testid="demo-trigger-warning"
@@ -61,7 +61,7 @@ export function MockDemoControls({
           onClick={() => runStep('warning')}
           type="button"
         >
-          2 주의 전환
+          2 Switch to warning
         </button>
         <button
           data-testid="demo-trigger-critical"
@@ -69,18 +69,18 @@ export function MockDemoControls({
           onClick={() => runStep('critical-alert')}
           type="button"
         >
-          3 심각·알림
+          3 Critical + alert
         </button>
-        <Link to="/insights">4 알림·차트 확인</Link>
+        <Link to="/insights">4 Open alerts & charts</Link>
       </div>
       <div className={styles.streamControl}>
-        <span>{paused ? '마지막 데이터를 유지 중입니다.' : 'Mock 스트림이 1초마다 갱신됩니다.'}</span>
+        <span>{paused ? 'Holding the last received data.' : 'The mock stream updates every 1 second.'}</span>
         <button
           data-testid="demo-stream-toggle"
           onClick={paused ? onResumeSimulation : onPauseSimulation}
           type="button"
         >
-          {paused ? '실시간 재개' : '실시간 일시 중지'}
+          {paused ? 'Resume live' : 'Pause live'}
         </button>
       </div>
     </section>

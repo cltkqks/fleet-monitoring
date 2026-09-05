@@ -24,17 +24,17 @@ test.describe('fleet monitoring dashboard', () => {
     expect(moving + idle).toBe(total)
 
     await page.getByTestId('kpi-health-warning').click()
-    await expect(page.getByTestId('vehicle-filter-count')).toContainText('12대 중 2대 표시')
+    await expect(page.getByTestId('vehicle-filter-count')).toContainText('Showing 2 of 12')
     await expect(page.getByTestId('vehicle-list').locator('tbody tr')).toHaveCount(2)
 
-    await page.getByLabel('차량 검색').fill('해담 09')
+    await page.getByLabel('Vehicle search').fill('Haedam 09')
     await expect(page.getByTestId('vehicle-row-vehicle-09')).toBeVisible()
     await expect(page.getByTestId('vehicle-row-vehicle-03')).toHaveCount(0)
 
-    await page.getByLabel('차량 검색').fill('없는차량')
+    await page.getByLabel('Vehicle search').fill('no-such-vehicle')
     await expect(page.getByTestId('vehicle-list-empty')).toBeVisible()
-    await page.getByRole('button', { name: '필터 초기화' }).click()
-    await expect(page.getByLabel('차량 검색')).toBeFocused()
+    await page.getByRole('button', { name: 'Reset filters' }).click()
+    await expect(page.getByLabel('Vehicle search')).toBeFocused()
     await expect(page.getByTestId('vehicle-list').locator('tbody tr')).toHaveCount(12)
 
     await page.getByTestId('vehicle-row-vehicle-05').scrollIntoViewIfNeeded()
@@ -42,7 +42,7 @@ test.describe('fleet monitoring dashboard', () => {
     await expect(page.getByTestId('selected-vehicle-panel')).toContainText('vehicle-05')
     await expect(page.getByTestId('selected-vehicle-panel')).toContainText('LiDAR')
     await expect(page.getByTestId('vehicle-row-vehicle-05')).toHaveAttribute('data-health', 'critical')
-    await expect(page.locator('.maplibregl-popup')).toContainText('해담 05')
+    await expect(page.locator('.maplibregl-popup')).toContainText('Haedam 05')
 
     await page.getByTestId('vehicle-list').press('ArrowDown')
     await expect(page.getByTestId('selected-vehicle-panel')).toContainText('vehicle-06')

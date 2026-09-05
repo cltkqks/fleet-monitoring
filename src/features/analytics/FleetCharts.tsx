@@ -64,39 +64,40 @@ export function FleetCharts({ samples, transportStatus }: FleetChartsProps) {
       data-testid="fleet-charts"
     >
       <div className={styles.header}>
-        <h2 id="fleet-charts-heading">함대 분석</h2>
+        <h2 id="fleet-charts-heading">Fleet analytics</h2>
         <p>
-          시계열과 상태 분포는 Mock 엔진이 축적한 분석 샘플에서만 계산합니다. 최근{' '}
-          {Math.round(model.windowMs / 1000)}초, 최대 {model.maxSamples}개 샘플을 표시합니다.
+          Time series and status distribution are computed only from analytics samples accumulated
+          by the mock engine. Showing the last {Math.round(model.windowMs / 1000)} seconds, up to{' '}
+          {model.maxSamples} samples.
         </p>
       </div>
       {transportStatus === 'paused' || transportStatus === 'error' ? (
         <p className={styles.state} data-testid="fleet-charts-transport-state">
           {transportStatus === 'paused'
-            ? '실시간 갱신이 일시 중지되어 마지막 분석 샘플을 표시합니다.'
-            : '연결 오류로 마지막 분석 샘플을 표시합니다.'}
+            ? 'Live updates are paused. Showing the last analytics samples.'
+            : 'Connection error. Showing the last analytics samples.'}
         </p>
       ) : null}
       {loading ? (
         <p className={styles.state} data-testid="fleet-charts-loading">
-          실시간 샘플을 연결하는 중입니다.
+          Connecting live samples.
         </p>
       ) : model.points.length === 0 ? (
         <p className={styles.state} data-testid="fleet-charts-empty">
-          표시할 분석 샘플이 없습니다.
+          No analytics samples to display.
         </p>
       ) : (
         <>
           <p className={styles.summary} data-testid="fleet-charts-summary">
-            최근 평균 배터리{' '}
-            {formatBatteryPercent(model.latest?.averageBatteryPercent ?? Number.NaN, 1)} · 평균 속도{' '}
-            {formatSpeedKph(model.latest?.averageSpeedKph ?? Number.NaN)} · 온라인{' '}
-            {model.latest?.onlineVehicleCount}/{model.latest?.vehicleCount}대 · 샘플{' '}
-            {model.points.length}개
-            {model.truncated ? ' · 상한 적용' : ''}
+            Recent avg battery{' '}
+            {formatBatteryPercent(model.latest?.averageBatteryPercent ?? Number.NaN, 1)} · avg speed{' '}
+            {formatSpeedKph(model.latest?.averageSpeedKph ?? Number.NaN)} · online{' '}
+            {model.latest?.onlineVehicleCount}/{model.latest?.vehicleCount} · samples{' '}
+            {model.points.length}
+            {model.truncated ? ' · cap applied' : ''}
           </p>
           <figure className={styles.figure}>
-            <figcaption>평균 배터리와 평균 속도 시계열</figcaption>
+            <figcaption>Average battery and average speed time series</figcaption>
             <div className={styles.chartFrame}>
               <ResponsiveContainer debounce={80} height={280} initialDimension={{ height: 280, width: 640 }}>
                 <LineChart data={[...model.points]} margin={{ bottom: 8, left: 8, right: 16, top: 12 }}>
@@ -130,7 +131,7 @@ export function FleetCharts({ samples, transportStatus }: FleetChartsProps) {
                     dataKey="averageBatteryPercent"
                     dot={{ r: 3 }}
                     isAnimationActive={false}
-                    name="평균 배터리 (%)"
+                    name="Avg battery (%)"
                     stroke="#005f96"
                     strokeWidth={2}
                     type="monotone"
@@ -140,7 +141,7 @@ export function FleetCharts({ samples, transportStatus }: FleetChartsProps) {
                     dataKey="averageSpeedKph"
                     dot={{ r: 3, strokeDasharray: '0' }}
                     isAnimationActive={false}
-                    name="평균 속도 (km/h)"
+                    name="Avg speed (km/h)"
                     stroke="#765500"
                     strokeDasharray="6 4"
                     strokeWidth={2}
@@ -152,12 +153,12 @@ export function FleetCharts({ samples, transportStatus }: FleetChartsProps) {
             </div>
           </figure>
           <figure className={styles.figure}>
-            <figcaption>최근 샘플 기준 차량 상태 분포</figcaption>
+            <figcaption>Vehicle status distribution from the latest sample</figcaption>
             <ul className={styles.healthLegend}>
               {model.healthBars.map((bar) => (
                 <li key={bar.key}>
                   <span aria-hidden="true">{bar.symbol}</span>
-                  {bar.label} {bar.value}대
+                  {bar.label} {bar.value}
                 </li>
               ))}
             </ul>
@@ -166,9 +167,9 @@ export function FleetCharts({ samples, transportStatus }: FleetChartsProps) {
                 <BarChart data={[...model.healthBars]} margin={{ bottom: 8, left: 8, right: 8, top: 24 }}>
                   <CartesianGrid stroke="#cbd6dd" strokeDasharray="3 3" vertical={false} />
                   <XAxis dataKey="label" />
-                  <YAxis allowDecimals={false} unit="대" width={40} />
+                  <YAxis allowDecimals={false} width={40} />
                   <Tooltip isAnimationActive={false} />
-                  <Bar dataKey="value" isAnimationActive={false} name="차량 수" strokeWidth={2}>
+                  <Bar dataKey="value" isAnimationActive={false} name="Vehicles" strokeWidth={2}>
                     {model.healthBars.map((bar) => (
                       <Cell fill={bar.fill} key={bar.key} stroke={bar.stroke} />
                     ))}

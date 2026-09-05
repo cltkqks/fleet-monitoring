@@ -27,10 +27,10 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         <main className={styles.fallback} id="main-content">
           <section aria-labelledby="error-heading" className={styles.panel} role="alert">
             <p className={styles.eyebrow}>Application error</p>
-            <h1 id="error-heading">화면을 표시할 수 없습니다.</h1>
-            <p>잠시 후 다시 시도해 주세요. 문제가 계속되면 운영 담당자에게 알려주세요.</p>
+            <h1 id="error-heading">This screen could not be displayed.</h1>
+            <p>Try again in a moment. If the problem continues, tell the operations owner.</p>
             <button onClick={() => window.location.reload()} type="button">
-              새로 고침
+              Reload
             </button>
           </section>
         </main>

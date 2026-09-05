@@ -18,7 +18,7 @@
 │   │   ├── ErrorBoundary.tsx
 │   │   └── FleetRuntime.tsx     # 참조 카운트 저장소 마운트
 │   ├── components/
-│   │   ├── Header.tsx           # 관제 / 알림·분석 / 운영
+│   │   ├── Header.tsx           # Fleet / Insights / Operations
 │   │   ├── ConnectionStatus.tsx
 │   │   ├── GlobalNoticeRegion.tsx
 │   │   └── transportPresentation.ts
@@ -105,7 +105,7 @@ UI 필터(차량, 알림, 운영 질의)는 Zustand가 아니라 기능의 React
 
 지도는 항상 `orderedVehicles`(id 정렬된 전체 12대)를 그린다. 목록 필터는 마커를 숨기지 않는다. 필터로 가려진 선택은 마커와 상세를 유지하고 초기화 안내를 보여준다.
 
-소스 `fleet-vehicles`와 `fleet-vehicle-trail`은 한 번 만들고, tick은 `setData`를 쓴다. 초기 카메라 fit은 `styleReady`와 비어 있지 않은 차량 스냅샷 둘 다로 게이트되어, 어느 도착 순서든 동작한다. 명시적 **함대에 맞추기** / **선택 차량 보기**가 이후 다시 맞춘다. 스타일 실패는 `{ diff: false }`로 스타일을 바꿔, MapLibre의 미완성 스타일 diff 경고를 피하고 `style.load` 후 차량 레이어를 유지한다.
+소스 `fleet-vehicles`와 `fleet-vehicle-trail`은 한 번 만들고, tick은 `setData`를 쓴다. 초기 카메라 fit은 `styleReady`와 비어 있지 않은 차량 스냅샷 둘 다로 게이트되어, 어느 도착 순서든 동작한다. 명시적 **Fit to fleet** / **View selected vehicle**가 이후 다시 맞춘다. 스타일 실패는 `{ diff: false }`로 스타일을 바꿔, MapLibre의 미완성 스타일 diff 경고를 피하고 `style.load` 후 차량 레이어를 유지한다.
 
 Playwright는 로컬 배경 전용 기본 스타일을 제공하고, 예상하지 않은 외부 요청을 거부하며, 마커 클릭 전에 MapLibre의 렌더된 feature 점을 질의한다. 별도 테스트는 기본 스타일이 503을 반환하게 강제하고, 프로세스 안에서 Carto 타일을 stub하며, 공개 네트워크 없이 폴백 문구, 마커 12개, 팝업, 선택을 검증한다.
 

@@ -9,11 +9,11 @@ import {
 } from './vehicleQuery'
 
 const vehicles = [
-  makeVehicle('vehicle-01', { displayName: '해담 01', health: 'normal' }),
-  makeVehicle('vehicle-03', { displayName: '해담 03', health: 'warning' }),
-  makeVehicle('vehicle-05', { displayName: '해담 05', health: 'critical' }),
-  makeVehicle('vehicle-07', { displayName: '해담 07', health: 'offline' }),
-  makeVehicle('vehicle-09', { displayName: '해담 09', health: 'warning' }),
+  makeVehicle('vehicle-01', { displayName: 'Haedam 01', health: 'normal' }),
+  makeVehicle('vehicle-03', { displayName: 'Haedam 03', health: 'warning' }),
+  makeVehicle('vehicle-05', { displayName: 'Haedam 05', health: 'critical' }),
+  makeVehicle('vehicle-07', { displayName: 'Haedam 07', health: 'offline' }),
+  makeVehicle('vehicle-09', { displayName: 'Haedam 09', health: 'warning' }),
 ]
 
 describe('vehicleQuery', () => {
@@ -29,7 +29,7 @@ describe('vehicleQuery', () => {
   })
 
   it('combines health filter and case-insensitive id or name search', () => {
-    const warningNamed = filterVehicles(vehicles, { health: 'warning', query: '해담 0' })
+    const warningNamed = filterVehicles(vehicles, { health: 'warning', query: 'Haedam 0' })
     expect(warningNamed.map((vehicle) => vehicle.id)).toEqual(['vehicle-03', 'vehicle-09'])
 
     const byId = filterVehicles(vehicles, { health: 'all', query: 'VEHICLE-05' })
@@ -39,7 +39,7 @@ describe('vehicleQuery', () => {
   })
 
   it('returns an empty collection for unmatched combined filters', () => {
-    const none = filterVehicles(vehicles, { health: 'critical', query: '해담 09' })
+    const none = filterVehicles(vehicles, { health: 'critical', query: 'Haedam 09' })
     expect(none).toEqual([])
     expect(isQueryActive({ health: 'all', query: '  ' })).toBe(false)
     expect(isQueryActive({ health: 'warning', query: '' })).toBe(true)

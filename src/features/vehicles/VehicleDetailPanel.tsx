@@ -37,9 +37,9 @@ export function VehicleDetailPanel({
     return (
       <section aria-labelledby="selected-vehicle-heading" className={styles.panel}>
         <div className={styles.header}>
-          <h2 id="selected-vehicle-heading">선택 차량</h2>
+          <h2 id="selected-vehicle-heading">Selected vehicle</h2>
         </div>
-        <p className={styles.empty}>지도 마커나 목록에서 차량을 선택하면 상태 정보가 표시됩니다.</p>
+        <p className={styles.empty}>Select a map marker or list row to see status.</p>
       </section>
     )
   }
@@ -50,9 +50,9 @@ export function VehicleDetailPanel({
   return (
     <section aria-labelledby="selected-vehicle-heading" className={styles.panel} data-health={vehicle.health}>
       <div className={styles.header}>
-        <h2 id="selected-vehicle-heading">선택 차량 · {preview.displayName}</h2>
+        <h2 id="selected-vehicle-heading">Selected vehicle · {preview.displayName}</h2>
         <button onClick={onClearSelection} type="button">
-          선택 해제
+          Clear selection
         </button>
       </div>
       {onSendCommand ? (
@@ -69,27 +69,27 @@ export function VehicleDetailPanel({
           <dd>{preview.id}</dd>
         </div>
         <div>
-          <dt>상태</dt>
+          <dt>Status</dt>
           <dd>
             <VehicleStatusBadge health={vehicle.health} />
           </dd>
         </div>
         <div>
-          <dt>운행</dt>
+          <dt>Motion</dt>
           <dd>{getMotionLabel(vehicle.motion)}</dd>
         </div>
         <div>
-          <dt>배터리</dt>
+          <dt>Battery</dt>
           <dd>{preview.batteryLabel}</dd>
         </div>
         <div>
-          <dt>속도</dt>
+          <dt>Speed</dt>
           <dd data-testid="selected-speed">
-            {stale ? `${formatSpeedKph(0)} · 통신 끊김` : preview.speedLabel}
+            {stale ? `${formatSpeedKph(0)} · comms lost` : preview.speedLabel}
           </dd>
         </div>
         <div>
-          <dt>통신</dt>
+          <dt>Comms</dt>
           <dd>{getCommunicationLabel(vehicle.telemetry.communication)}</dd>
         </div>
         <div>
@@ -97,26 +97,26 @@ export function VehicleDetailPanel({
           <dd>{getSensorLabel(vehicle.sensors.lidar)}</dd>
         </div>
         <div>
-          <dt>카메라</dt>
+          <dt>Cameras</dt>
           <dd>{getSensorLabel(vehicle.sensors.cameras)}</dd>
         </div>
         <div>
-          <dt>측위</dt>
+          <dt>Positioning</dt>
           <dd>{getSensorLabel(vehicle.sensors.positioning)}</dd>
         </div>
         <div>
-          <dt>위치</dt>
+          <dt>Position</dt>
           <dd>{formatCoordinates(vehicle.position.latitude, vehicle.position.longitude)}</dd>
         </div>
         <div>
-          <dt>진행 방향</dt>
+          <dt>Heading</dt>
           <dd>{formatHeading(vehicle.position.headingDegrees)}</dd>
         </div>
         <div>
-          <dt>마지막 갱신</dt>
+          <dt>Last update</dt>
           <dd data-testid="selected-last-updated">
             {formatTimestamp(vehicle.lastUpdatedAt)}
-            {stale ? ' · 갱신 정지' : ''}
+            {stale ? ' · updates stopped' : ''}
           </dd>
         </div>
       </dl>

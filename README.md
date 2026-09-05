@@ -2,11 +2,11 @@
 
 A desktop **fleet operations console**: live map, KPIs, alerts, charts, simulated vehicle commands, and a maintenance schedule. One seeded mock engine drives every screen. There is no backend and all data is simulated locally.
 
-실행 중인 UI는 한국어입니다.
+The running UI is English. Times use Asia/Seoul.
 
 ## 이 프로젝트
 
-시드가 고정된 Mock 엔진 하나가 가상 `해담` 시험 구역의 가상 차량 12대를 공급한다.
+시드가 고정된 Mock 엔진 하나가 가상 `Haedam` 시험 구역의 가상 차량 12대를 공급한다.
 
 - `/fleet` — KPI, 실시간 MapLibre 지도, 검색 가능한 목록, 공유 선택, 텔레메트리 상세, 실시간 알림, 시뮬레이션 명령
 - `/insights` — 같은 이벤트의 알림 이력과 Recharts 시계열
@@ -83,21 +83,21 @@ MapLibre, Zustand, Recharts는 각 기능을 쓰는 증분에서만 설치했다
 
 ## 기능
 
-- **지도.** `/fleet`은 `createFleetMapView`를 통해 MapLibre를 마운트한다. 기본 스타일은 OpenFreeMap Positron이다. 스타일/타일 오류는 Carto 래스터, 이어서 배경으로 저하된다. 차량 12대는 GeoJSON 소스 `fleet-vehicles`로 렌더되고, tick은 `setData`를 호출한다. 건강 상태는 색, 캔버스 도형, 범례 텍스트, 접근성 라벨로 구분한다 (`정상` 원, `주의` 삼각형, `심각` 다이아몬드, `오프라인` 고리). 마커 클릭, 목록, 키보드, 팝업, 상세는 `ui.selectedVehicleId`를 공유한다. 선택 궤적은 소스 `fleet-vehicle-trail`(최대 60점)을 쓴다. 잘못된 WGS84 점은 생략한다. 초기 카메라 fit은 로드된 스타일과 첫 차량 스냅샷을 모두 기다린다. 이후 fit은 **함대에 맞추기** / **선택 차량 보기**에서만 발생한다.
-- **관제.** KPI 스트립 `함대 현황`은 `selectFleetSummary`를 쓴다. 건강과 이동은 독립이며 각각 합이 12이다. 표는 ID, 이름, 건강, 속도, 배터리, Asia/Seoul 마지막 갱신을 나열한다. 상태 필터와 ID/이름 검색은 로컬에서 조합한다. 지도는 전체 함대를 계속 보여준다. 선택 행이 필터로 가려져도 선택은 유지되고 안내가 표시된다. tick은 새로고침 없이 행을 갱신한다. 오프라인 행은 stale로 남고 깜박이지 않는다. 상세는 배터리, 속도, 통신, LiDAR, 카메라, 측위, 좌표, heading, 마지막 갱신을 보여준다.
-- **알림.** 마운트 이후의 새 `alert.id`는 유틸리티 바 live region에 한 번 나타난다 (큐 상한 5). 스냅샷 알림은 토스트하지 않는다. 우선순위는 심볼과 텍스트와 함께 `안내` / `주의` / `심각`이다. `/insights` 이력은 시각, 차량, 분류, 우선순위, 메시지를 나열한다. 필터는 우선순위, 분류, 확인 상태, 텍스트를 조합한다. 확인은 UI 슬라이스 상태만이다. 실시간 또는 이력 알림을 선택하면 `selectedVehicleId`를 쓰고 `/fleet`을 연다.
+- **지도.** `/fleet`은 `createFleetMapView`를 통해 MapLibre를 마운트한다. 기본 스타일은 OpenFreeMap Positron이다. 스타일/타일 오류는 Carto 래스터, 이어서 배경으로 저하된다. 차량 12대는 GeoJSON 소스 `fleet-vehicles`로 렌더되고, tick은 `setData`를 호출한다. 건강 상태는 색, 캔버스 도형, 범례 텍스트, 접근성 라벨로 구분한다 (`Normal` circle, `Warning` triangle, `Critical` diamond, `Offline` ring). 마커 클릭, 목록, 키보드, 팝업, 상세는 `ui.selectedVehicleId`를 공유한다. 선택 궤적은 소스 `fleet-vehicle-trail`(최대 60점)을 쓴다. 잘못된 WGS84 점은 생략한다. 초기 카메라 fit은 로드된 스타일과 첫 차량 스냅샷을 모두 기다린다. 이후 fit은 **Fit to fleet** / **View selected vehicle**에서만 발생한다.
+- **관제.** KPI 스트립 `Fleet status`는 `selectFleetSummary`를 쓴다. 건강과 이동은 독립이며 각각 합이 12이다. 표는 ID, 이름, 건강, 속도, 배터리, Asia/Seoul 마지막 갱신을 나열한다. 상태 필터와 ID/이름 검색은 로컬에서 조합한다. 지도는 전체 함대를 계속 보여준다. 선택 행이 필터로 가려져도 선택은 유지되고 안내가 표시된다. tick은 새로고침 없이 행을 갱신한다. 오프라인 행은 stale로 남고 깜박이지 않는다. 상세는 배터리, 속도, 통신, LiDAR, 카메라, 측위, 좌표, heading, 마지막 갱신을 보여준다.
+- **알림.** 마운트 이후의 새 `alert.id`는 유틸리티 바 live region에 한 번 나타난다 (큐 상한 5). 스냅샷 알림은 토스트하지 않는다. 우선순위는 심볼과 텍스트와 함께 `Info` / `Warning` / `Critical`이다. `/insights` 이력은 시각, 차량, 분류, 우선순위, 메시지를 나열한다. 필터는 우선순위, 분류, 확인 상태, 텍스트를 조합한다. 확인은 UI 슬라이스 상태만이다. 실시간 또는 이력 알림을 선택하면 `selectedVehicleId`를 쓰고 `/fleet`을 연다.
 - **분석.** `/insights` 차트는 120초 창과 표시 상한 60샘플로 `selectAnalytics`를 쓴다. 선 차트: 평균 배터리(%)와 속도(km/h). 막대 차트: 최신 건강 건수. 애니메이션은 끈다. 오프라인 차량은 평균에서 제외하고, 건강 건수는 독립을 유지한다. 빈/로딩/일시 중지 문구는 명시적이다.
-- **명령.** 상세 패널 **원격 명령 · 시뮬레이션**은 긴급 정지, 기지 복귀(고위험), 경로 변경(저위험)을 제공한다. 고위험은 **고위험 Mock 명령 확인**을 연다. 기본 초점은 **취소**이고 Escape / 취소 / 실행을 지원한다. 코드 상태는 `queued` → `sent` → `succeeded`/`failed`이며, UI는 처리 대기 → 전송 완료 · 결과 대기 → 처리 성공/실패로 표시한다. 진행 중 중복 전송은 거부한다. 오프라인 차량은 실패한다. `sent` 명령은 3 tick 후 시간 초과한다. 성공한 긴급 정지는 `commandHold: 'stopped'`, 속도 0, idle, `command-applied` 알림을 설정한다. 진행 중이거나 transport가 `live`가 아니면 버튼을 비활성화한다.
-- **운영.** `/operations`는 정비 일정이다. 차량당 1건씩 12건, 종류 `maintenance`. 필터, 검색, 상세, 어댑터 기반 상태 변경(`예정` / `진행 중` / `차단` / `완료`)은 겹침/날짜 가드를 쓴다. 행을 선택하면 `ui.selectedVehicleId`를 쓴다.
-- **데모와 일시 중지.** `/fleet`의 **데모 전용 · Mock**은 `vehicle-01`을 대상으로 한다: **1 정상 준비**, **2 주의 전환**, **3 심각·알림**, **4 알림·차트 확인**. **실시간 일시 중지**는 interval을 멈추고 마지막 스냅샷을 유지하며, 화면을 일시 중지로 표시하고 **실시간 재개**까지 변경 명령을 비활성화한다.
+- **명령.** 상세 패널 **Remote commands · simulation**은 Emergency stop, Return to base (high risk), Reroute (low risk)를 제공한다. 고위험은 **Confirm high-risk mock command**를 연다. 기본 초점은 **Cancel**이고 Escape / Cancel / Execute를 지원한다. 코드 상태는 `queued` → `sent` → `succeeded`/`failed`이며, UI는 Queued → Sent · awaiting result → Succeeded/Failed로 표시한다. 진행 중 중복 전송은 거부한다. 오프라인 차량은 실패한다. `sent` 명령은 3 tick 후 시간 초과한다. 성공한 긴급 정지는 `commandHold: 'stopped'`, 속도 0, idle, `command-applied` 알림을 설정한다. 진행 중이거나 transport가 `live`가 아니면 버튼을 비활성화한다.
+- **운영.** `/operations`는 정비 일정이다. 차량당 1건씩 12건, 종류 `maintenance`. 필터, 검색, 상세, 어댑터 기반 상태 변경(`Scheduled` / `In progress` / `Blocked` / `Completed`)은 겹침/날짜 가드를 쓴다. 행을 선택하면 `ui.selectedVehicleId`를 쓴다.
+- **데모와 일시 중지.** `/fleet`의 **Demo only · Mock**은 `vehicle-01`을 대상으로 한다: **1 Prepare normal**, **2 Switch to warning**, **3 Critical + alert**, **4 Open alerts & charts**. **Pause live**는 interval을 멈추고 마지막 스냅샷을 유지하며, 화면을 일시 중지로 표시하고 **Resume live**까지 변경 명령을 비활성화한다.
 
 ## Mock 데이터
 
 유일한 소스: [`MockFleetRepository`](./src/repositories/MockFleetRepository.ts)를 통한 [`src/simulation/fleetScenario.ts`](./src/simulation/fleetScenario.ts). 기능 UI는 시나리오 모듈을 import하지 않는다. 시드 `fleet-monitoring-session-03`, tick 간격 1000ms, 주입 가능한 clock/scheduler.
 
-서비스 구역 `haedam-test-district` / `해담 자율주행 시험 구역`, 경계 남 37.37, 북 37.45, 서 127.06, 동 127.16.
+서비스 구역 `haedam-test-district` / `Haedam autonomous driving test district`, 경계 남 37.37, 북 37.45, 서 127.06, 동 127.16.
 
-인덱스별 초기 건강 (vehicle-01 … vehicle-12): normal, normal, warning, normal, critical, normal, offline, normal, warning, normal, offline, normal (7 / 2 / 1 / 2). 표시 이름은 `해담 01` … `해담 12`. 오프라인 차량은 idle, 속도 0, 센서 `unavailable`이며 이후 `vehicle-updated` tick을 내지 않는다.
+인덱스별 초기 건강 (vehicle-01 … vehicle-12): normal, normal, warning, normal, critical, normal, offline, normal, warning, normal, offline, normal (7 / 2 / 1 / 2). 표시 이름은 `Haedam 01` … `Haedam 12`. 오프라인 차량은 idle, 속도 0, 센서 `unavailable`이며 이후 `vehicle-updated` tick을 내지 않는다.
 
 상한: 궤적 차량당 위치 60, 알림 100, 분석 샘플 120, 명령 50, 실시간 배너 5, 차트 표시 120초 안 60샘플.
 
@@ -112,7 +112,7 @@ MapLibre, Zustand, Recharts는 각 기능을 쓰는 증분에서만 설치했다
 ```ts
 {
   id: 'vehicle-01',
-  displayName: '해담 01',
+  displayName: 'Haedam 01',
   health: 'normal',
   motion: 'moving',
   position: { latitude: 37.382, longitude: 127.075, headingDegrees: 0, sampledAt: 0 },
@@ -131,7 +131,7 @@ MapLibre, Zustand, Recharts는 각 기능을 쓰는 증분에서만 설치했다
     { id: 'event-1', type: 'vehicle-updated', cause: 'tick', occurredAt: 0, vehicle: { /* Vehicle */ } },
     { id: 'event-2', type: 'alert-raised', occurredAt: 0, alert: {
       id: 'alert-1', vehicleId: 'vehicle-01', priority: 'critical',
-      code: 'health-critical', message: '해담 01에 즉시 확인이 필요한 이상이 있습니다.', occurredAt: 0
+      code: 'health-critical', message: 'Haedam 01 has a fault that needs immediate review.', occurredAt: 0
     } },
     { id: 'event-3', type: 'analytics-sampled', occurredAt: 0, sample: {
       id: 'analytics-1', recordedAt: 0, vehicleCount: 12, onlineVehicleCount: 10,
@@ -148,7 +148,7 @@ MapLibre, Zustand, Recharts는 각 기능을 쓰는 증분에서만 설치했다
   vehicleId: 'vehicle-01',
   kind: 'maintenance',
   status: 'scheduled',
-  title: 'LiDAR 정기 점검',
+  title: 'LiDAR scheduled inspection',
   scheduledFor: 0,
   endsAt: 3_600_000,
   updatedAt: 0
@@ -173,11 +173,11 @@ MapLibre, Zustand, Recharts는 각 기능을 쓰는 증분에서만 설치했다
 ## 데모
 
 1. `npm run dev` → 너비 ≥1024px에서 `http://localhost:5173/fleet`. 가능하면 타일용 네트워크를 연다.
-2. **함대 현황**(차량 12대, 건강 4종 건수)과 지도를 가리킨다.
-3. **데모 전용 · Mock**: **1 정상 준비** → **2 주의 전환** → **3 심각·알림**. 해담 01의 KPI, 마커, 행, 상세, 실시간 배너를 확인한다.
-4. **4 알림·차트 확인**. 최신 알림과 건강 막대가 `vehicle-01` / 심각을 공유한다.
-5. 내비게이션 **운영**. 공유 선택은 여전히 `vehicle-01`. **관제**로 돌아온다.
-6. **긴급 정지** → 대화상자 **실행** → 약 2초 대기 → 처리 성공, `0.0 km/h`, 실시간 `명령 적용`.
-7. 선택: **실시간 일시 중지** / **실시간 재개**.
+2. **Fleet status**(차량 12대, 건강 4종 건수)과 지도를 가리킨다.
+3. **Demo only · Mock**: **1 Prepare normal** → **2 Switch to warning** → **3 Critical + alert**. Haedam 01의 KPI, 마커, 행, 상세, 실시간 배너를 확인한다.
+4. **4 Open alerts & charts**. 최신 알림과 건강 막대가 `vehicle-01` / Critical을 공유한다.
+5. 내비게이션 **Operations**. 공유 선택은 여전히 `vehicle-01`. **Fleet**로 돌아온다.
+6. **Emergency stop** → 대화상자 **Execute** → 약 2초 대기 → Succeeded, `0.0 km/h`, 실시간 `Command applied`.
+7. 선택: **Pause live** / **Resume live**.
 
 Mock 패널을 제품 제어로 소개하지 않는다. 타일이 실패하면 폴백 베이스맵의 마커로 계속한다.

@@ -27,21 +27,21 @@ const CATEGORY_FILTERS: readonly AlertCategoryFilter[] = ['all', ...ALERT_CATEGO
 const STATUS_FILTERS: readonly AlertStatusFilter[] = ['all', 'new', 'acknowledged']
 
 const PRIORITY_LABELS: Record<AlertPriorityFilter, string> = {
-  all: '전체 우선순위',
+  all: 'All priorities',
   info: getAlertPriorityPresentation('info').label,
   warning: getAlertPriorityPresentation('warning').label,
   critical: getAlertPriorityPresentation('critical').label,
 }
 
 const CATEGORY_LABELS: Record<AlertCategoryFilter, string> = {
-  all: '전체 범주',
+  all: 'All categories',
   ...ALERT_CATEGORY_LABELS,
 }
 
 const STATUS_LABELS: Record<AlertStatusFilter, string> = {
-  all: '전체 상태',
-  new: '신규',
-  acknowledged: '확인됨',
+  all: 'All statuses',
+  new: 'New',
+  acknowledged: 'Acknowledged',
 }
 
 export function AlertHistoryFilters({
@@ -66,23 +66,23 @@ export function AlertHistoryFilters({
     <div className={styles.filters}>
       <div className={styles.searchRow}>
         <label className={styles.searchLabel} htmlFor="alert-search">
-          알림 검색
+          Alert search
         </label>
         <input
           autoComplete="off"
           className={styles.search}
           id="alert-search"
           onChange={handleSearch}
-          placeholder="메시지, 차량, 범주"
+          placeholder="Message, vehicle, category"
           ref={searchInputRef}
           type="search"
           value={query.query}
         />
         <button disabled={!active} onClick={reset} type="button">
-          필터 초기화
+          Reset filters
         </button>
       </div>
-      <div aria-label="우선순위 필터" className={styles.chipGroup} role="group">
+      <div aria-label="Priority filter" className={styles.chipGroup} role="group">
         {PRIORITY_FILTERS.map((priority) => (
           <button
             aria-pressed={query.priority === priority}
@@ -96,7 +96,7 @@ export function AlertHistoryFilters({
           </button>
         ))}
       </div>
-      <div aria-label="범주 필터" className={styles.chipGroup} role="group">
+      <div aria-label="Category filter" className={styles.chipGroup} role="group">
         {CATEGORY_FILTERS.map((category) => (
           <button
             aria-pressed={query.category === category}
@@ -110,7 +110,7 @@ export function AlertHistoryFilters({
           </button>
         ))}
       </div>
-      <div aria-label="확인 상태 필터" className={styles.chipGroup} role="group">
+      <div aria-label="Acknowledgement filter" className={styles.chipGroup} role="group">
         {STATUS_FILTERS.map((status) => (
           <button
             aria-pressed={query.status === status}
@@ -125,7 +125,7 @@ export function AlertHistoryFilters({
         ))}
       </div>
       <p aria-live="polite" className={styles.count} data-testid="alert-filter-count">
-        {totalCount}건 중 {visibleCount}건 표시
+        Showing {visibleCount} of {totalCount}
       </p>
     </div>
   )
