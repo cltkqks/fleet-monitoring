@@ -1,15 +1,15 @@
 .panel {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-1);
   min-inline-size: 0;
-  padding: var(--space-3);
+  padding: var(--space-2) var(--space-3);
   border: 1px dashed var(--color-info-border);
   border-radius: var(--radius-lg);
   background: var(--color-info-surface);
+  position: relative;
 }
 
-.header,
-.streamControl {
+.header {
   display: flex;
   gap: var(--space-2);
   align-items: center;
@@ -18,14 +18,13 @@
 
 .header h2,
 .eyebrow,
-.target,
-.streamControl span {
+.target {
   margin: 0;
 }
 
 .header h2 {
   color: var(--color-text-strong);
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-sm);
 }
 
 .eyebrow,
@@ -43,8 +42,7 @@
   white-space: nowrap;
 }
 
-.target,
-.streamControl {
+.target {
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
 }
@@ -56,11 +54,10 @@
 }
 
 .steps button,
-.steps a,
-.streamControl button {
+.steps a {
   display: inline-flex;
   align-items: center;
-  min-block-size: 2.25rem;
+  min-block-size: 2rem;
   padding-inline: var(--space-2);
   border: 1px solid var(--color-info-border);
   border-radius: var(--radius-sm);
@@ -78,13 +75,19 @@
 }
 
 .steps button:hover:not(:disabled),
-.steps a:hover,
-.streamControl button:hover {
+.steps a:hover {
   background: var(--color-surface-hover);
 }
 
 @media (max-height: 48rem) {
-  .panel {
-    padding-block: var(--space-2);
+  .header h2,
+  .target {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

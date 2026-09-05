@@ -24,8 +24,6 @@ export function FleetPage() {
   const selectVehicle = useFleetStore((state) => state.actions.selectVehicle)
   const sendCommand = useFleetStore((state) => state.actions.sendCommand)
   const triggerScenario = useFleetStore((state) => state.actions.triggerScenario)
-  const pauseSimulation = useFleetStore((state) => state.actions.pauseSimulation)
-  const resumeSimulation = useFleetStore((state) => state.actions.resumeSimulation)
 
   return (
     <section aria-labelledby="page-heading" className={styles.page}>
@@ -41,8 +39,6 @@ export function FleetPage() {
         onSelectVehicle={selectVehicle}
         onSendCommand={sendCommand}
         onTriggerScenario={triggerScenario}
-        onPauseSimulation={pauseSimulation}
-        onResumeSimulation={resumeSimulation}
         selectedVehicle={selectedVehicle}
         selectedVehicleId={selectedVehicleId}
         serviceArea={serviceArea}

@@ -10,6 +10,8 @@ import styles from './AppLayout.module.css'
 export function AppLayout({ children }: PropsWithChildren) {
   const transportStatus = useFleetStore(selectTransportStatus)
   const lastBatchAt = useFleetStore(selectLastBatchAt)
+  const pauseSimulation = useFleetStore((state) => state.actions.pauseSimulation)
+  const resumeSimulation = useFleetStore((state) => state.actions.resumeSimulation)
 
   return (
     <div className={styles.application}>
@@ -19,7 +21,12 @@ export function AppLayout({ children }: PropsWithChildren) {
       </a>
       <Header />
       <div className={styles.utilityBar}>
-        <ConnectionStatus lastBatchAt={lastBatchAt} status={transportStatus} />
+        <ConnectionStatus
+          lastBatchAt={lastBatchAt}
+          onPauseSimulation={pauseSimulation}
+          onResumeSimulation={resumeSimulation}
+          status={transportStatus}
+        />
         <GlobalNoticeRegion />
       </div>
       <main className={styles.main} id="main-content" tabIndex={-1}>

@@ -4,17 +4,13 @@ import { makeVehicle } from '../../test/vehicleFactory'
 import { MockDemoControls } from './MockDemoControls'
 
 describe('MockDemoControls', () => {
-  it('targets one vehicle with explicit Mock steps and exposes pause/resume', () => {
+  it('targets one vehicle with explicit Mock steps and disables them while paused', () => {
     const target = makeVehicle('vehicle-01', { displayName: 'Haedam 01' })
     const onSelectTarget = vi.fn()
     const onTriggerScenario = vi.fn()
-    const onPauseSimulation = vi.fn()
-    const onResumeSimulation = vi.fn()
     const { rerender } = render(
       <MemoryRouter>
         <MockDemoControls
-          onPauseSimulation={onPauseSimulation}
-          onResumeSimulation={onResumeSimulation}
           onSelectTarget={onSelectTarget}
           onTriggerScenario={onTriggerScenario}
           target={target}
@@ -45,15 +41,11 @@ describe('MockDemoControls', () => {
       'href',
       '/insights',
     )
-
-    fireEvent.click(screen.getByTestId('demo-stream-toggle'))
-    expect(onPauseSimulation).toHaveBeenCalledOnce()
+    expect(screen.queryByTestId('stream-toggle')).not.toBeInTheDocument()
 
     rerender(
       <MemoryRouter>
         <MockDemoControls
-          onPauseSimulation={onPauseSimulation}
-          onResumeSimulation={onResumeSimulation}
           onSelectTarget={onSelectTarget}
           onTriggerScenario={onTriggerScenario}
           target={target}
@@ -63,7 +55,5 @@ describe('MockDemoControls', () => {
     )
     expect(screen.getByTestId('demo-trigger-critical')).toBeDisabled()
     expect(screen.getByTestId('demo-trigger-offline')).toBeDisabled()
-    fireEvent.click(screen.getByTestId('demo-stream-toggle'))
-    expect(onResumeSimulation).toHaveBeenCalledOnce()
   })
 })

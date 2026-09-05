@@ -31,6 +31,7 @@ describe('application routes', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Alerts & analytics' })).toBeInTheDocument()
     expect(screen.getByTestId('fleet-charts')).toBeInTheDocument()
     expect(screen.getByTestId('alert-history')).toBeInTheDocument()
+    expect(screen.getByTestId('stream-toggle')).toHaveTextContent('Pause live')
     expect(screen.queryByText('This screen’s features are not implemented yet.')).not.toBeInTheDocument()
   })
 

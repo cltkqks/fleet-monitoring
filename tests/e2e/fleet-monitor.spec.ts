@@ -75,8 +75,12 @@ test.describe('fleet monitoring dashboard', () => {
       document: document.documentElement.scrollHeight,
       viewport: window.innerHeight,
       workspace: document.querySelector('[data-fleet-workspace]')?.getBoundingClientRect().bottom,
+      mapHeight: document.querySelector('[data-testid="fleet-map"]')?.getBoundingClientRect().height ?? 0,
+      overviewHeight: document.querySelector('[data-fleet-overview]')?.getBoundingClientRect().height ?? 0,
     }))
     expect(overflow.workspace ?? 0).toBeLessThanOrEqual(overflow.viewport + 1)
+    expect(overflow.mapHeight).toBeGreaterThan(overflow.overviewHeight)
+    expect(overflow.mapHeight).toBeGreaterThanOrEqual(280)
 
     expectNoPageIssues(issues)
   })

@@ -32,8 +32,6 @@ export interface FleetMonitorProps {
   readonly onSelectVehicle: (vehicleId: VehicleId | null) => void
   readonly onSendCommand?: (input: SendVehicleCommandInput) => void
   readonly onTriggerScenario?: (trigger: DemoScenarioTrigger) => void
-  readonly onPauseSimulation?: () => void
-  readonly onResumeSimulation?: () => void
   readonly createView?: typeof createFleetMapView
 }
 
@@ -49,8 +47,6 @@ export function FleetMonitor({
   onSelectVehicle,
   onSendCommand,
   onTriggerScenario,
-  onPauseSimulation,
-  onResumeSimulation,
   createView,
 }: FleetMonitorProps) {
   const mapRef = useRef<FleetMapHandle>(null)
@@ -78,17 +74,15 @@ export function FleetMonitor({
 
   return (
     <div className={styles.workspace} data-fleet-workspace="true">
-      <div className={styles.overview}>
+      <div className={styles.overview} data-fleet-overview="true">
         <FleetSummaryBar
           healthFilter={query.health}
           onHealthFilterChange={(health) => setQuery((current) => ({ ...current, health }))}
           summary={summary}
           transportStatus={transportStatus}
         />
-        {onTriggerScenario && onPauseSimulation && onResumeSimulation ? (
+        {onTriggerScenario ? (
           <MockDemoControls
-            onPauseSimulation={onPauseSimulation}
-            onResumeSimulation={onResumeSimulation}
             onSelectTarget={(vehicle) => onSelectVehicle(vehicle.id)}
             onTriggerScenario={onTriggerScenario}
             target={demoTarget}
@@ -123,7 +117,7 @@ export function FleetMonitor({
           </div>
         </div>
       </div>
-      <aside className={styles.dashboard}>
+      <aside className={styles.dashboard} data-fleet-dashboard="true">
         <VehicleFilters
           onQueryChange={setQuery}
           query={query}

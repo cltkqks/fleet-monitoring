@@ -56,7 +56,7 @@ test.describe('integrated fleet workflow and quality', () => {
     await expect(page.locator('.maplibregl-canvas')).toHaveCount(1)
     expect(await readDiagnostics(page)).toMatchObject({ running: true, listenerCount: 1 })
 
-    await page.getByTestId('demo-stream-toggle').click()
+    await page.getByTestId('stream-toggle').click()
     await expect(page.getByTestId('connection-status')).toHaveAttribute('data-state', 'paused')
     await expect(page.getByTestId('map-transport-state')).toContainText('last received positions')
     await expect(page.getByTestId('command-emergency-stop')).toBeDisabled()
@@ -69,8 +69,13 @@ test.describe('integrated fleet workflow and quality', () => {
       await page.getByTestId('vehicle-row-vehicle-01').getAttribute('data-last-updated'),
     ).toBe(updatedBeforePause)
 
-    await page.getByTestId('demo-stream-toggle').click()
+    await page.getByRole('link', { name: 'Insights' }).click()
+    await expect(page).toHaveURL(/\/insights$/)
+    await expect(page.getByTestId('connection-status')).toHaveAttribute('data-state', 'paused')
+    await page.getByRole('button', { name: 'Resume live' }).click()
     await expect(page.getByTestId('connection-status')).toHaveAttribute('data-state', 'live')
+
+    await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Fleet' }).click()
     expect(await readDiagnostics(page)).toMatchObject({ running: true, listenerCount: 1 })
     await expect
       .poll(() => page.getByTestId('vehicle-row-vehicle-01').getAttribute('data-last-updated'))
@@ -222,6 +227,7 @@ test.describe('integrated fleet workflow and quality', () => {
         expect(layout.mainScrollHeight).toBeLessThanOrEqual(layout.viewportHeight * 2)
       }
       await expect(page.getByTestId('mock-demo-controls')).toBeVisible()
+      await expect(page.getByTestId('stream-toggle')).toBeVisible()
       await expect(page.getByRole('button', { name: 'Fit to fleet' })).toBeVisible()
       expectNoPageIssues(issues)
     })

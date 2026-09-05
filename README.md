@@ -89,7 +89,7 @@ MapLibre, Zustand, and Recharts were installed only in the increment that first 
 - **Analytics.** `/insights` charts use `selectAnalytics` with a 120-second window and a display cap of 60 samples. Line charts: average battery (%) and speed (km/h). Bar chart: latest health counts. Animation is off. Offline vehicles are excluded from averages; health counts stay independent. Empty/loading/paused copy is explicit.
 - **Commands.** The detail panel **Remote commands · simulation** offers Emergency stop, Return to base (high risk), and Reroute (low risk). High-risk commands open **Confirm high-risk mock command**. Default focus is **Cancel**, and Escape / Cancel / Execute are supported. Code status is `queued` → `sent` → `succeeded`/`failed`; the UI shows Queued → Sent · awaiting result → Succeeded/Failed. Duplicate in-flight sends are rejected. Offline vehicles fail. A `sent` command times out after 3 ticks. A successful emergency stop sets `commandHold: 'stopped'`, speed 0, idle, and a `command-applied` alert. A successful return to base uses a `returning` hold, time-compresses toward the depot (district center), then a `charging` hold to recharge before resuming patrol. Patrol battery drain is proportional only to distance traveled. Buttons are disabled while a command is in flight or transport is not `live`.
 - **Operations schedule.** `/operations` is the maintenance schedule. Twelve items, one per vehicle, kind `maintenance`. Filter, search, detail, and adapter-backed status changes (`Scheduled` / `In progress` / `Blocked` / `Completed`) use overlap/date guards. Selecting a row writes `ui.selectedVehicleId`.
-- **Demo and pause.** **Demo only · Mock** on `/fleet` targets `vehicle-01`: **1 Prepare normal**, **2 Switch to warning**, **3 Critical + alert**, optional **Force offline**, **4 Open alerts & charts**. **Pause live** stops the interval, keeps the last snapshot, marks the screen as paused, and disables mutating commands until **Resume live**.
+- **Demo and pause.** **Demo only · Mock** on `/fleet` targets `vehicle-01`: **1 Prepare normal**, **2 Switch to warning**, **3 Critical + alert**, optional **Force offline**, **4 Open alerts & charts**. **Pause live** / **Resume live** sit next to connection status in the utility bar on every route. Pause stops the interval, keeps the last snapshot, marks the screen as paused, and disables mutating commands until resume.
 
 ## Mock data
 
@@ -178,6 +178,6 @@ Possible next steps: replace `MockFleetRepository` with a WebSocket adapter, spl
 4. **4 Open alerts & charts**. The latest alert and health bar share `vehicle-01` / Critical.
 5. Navigation **Operations**. Shared selection is still `vehicle-01`. Return to **Fleet**.
 6. **Emergency stop** → dialog **Execute** → wait about 2 seconds → Succeeded, `0.0 km/h`, live `Command applied`.
-7. Optional: **Pause live** / **Resume live**.
+7. Optional: **Pause live** / **Resume live** in the utility bar. Resume remains available on Insights and Operations.
 
 Do not present the mock panel as a product control. If tiles fail, continue with markers on the fallback basemap.

@@ -50,8 +50,8 @@ Component responsibilities:
 | Module | Role |
 |---|---|
 | `App` | Route table only |
-| `AppLayout` | Shell landmarks, `FleetRuntime`, connection status, live alert region |
-| `FleetPage` / `FleetMonitor` | KPI → mock demo → map → list/detail/commands |
+| `AppLayout` | Shell landmarks, `FleetRuntime`, connection status with pause/resume, live alert region |
+| `FleetPage` / `FleetMonitor` | Compact KPI + mock demo → map → list/detail/commands |
 | `FleetMap` + `createFleetMapView` | MapLibre instance, sources, clicks, popups, camera |
 | `InsightsPage` | `FleetCharts` + `AlertHistory` |
 | `OperationsPage` | `OperationsSchedule` |
@@ -87,7 +87,7 @@ UI filters (vehicle, alert, and operations queries) are feature React state, not
 - Default interval: 1000ms (`DEFAULT_INTERVAL_MS`). `setIntervalMs` stops and restarts a single handle; it does not add a second timer.
 - `start` / `stop` / unsubscribe are idempotent. `subscribe` returns a function that deletes that listener once.
 - `FleetRuntime` reference-counts React mounts. StrictMode double-mount keeps one interval and one listener until the last cleanup. `import.meta.hot.dispose` calls `fleetRuntime.dispose()`.
-- Pause: `repository.stop()`; listeners stay; `transport.status='paused'`; the last snapshot and `lastBatchAt` remain; commands and operations changes are disabled in the UI unless `live`. `applyBatch` does not overwrite paused with `live`; it only updates `lastBatchAt`. Resume: `connecting` → `start()` → `live`, or `error` on throw.
+- Pause: `repository.stop()`; listeners stay; `transport.status='paused'`; the last snapshot and `lastBatchAt` remain; commands and operations changes are disabled in the UI unless `live`. `applyBatch` does not overwrite paused with `live`; it only updates `lastBatchAt`. Resume: `connecting` → `start()` → `live`, or `error` on throw. Pause/resume controls sit in `ConnectionStatus` on every route.
 - Tick: online vehicles emit `vehicle-updated` (`cause: 'tick'`) and one `analytics-sampled`. Offline vehicles are omitted from that tick. Scenario transitions emit `vehicle-updated` (`cause: 'scenario'`), `vehicle-health-changed`, and `alert-raised` in one batch.
 - Offline rules: idle, speed 0, communication `offline`, sensors `unavailable`, stale `lastUpdatedAt` / position until an explicit trigger.
 - Caps in `src/domain/invariants.ts` and `fleetReducer.ts`: trail 60, alerts 100, analytics 120, commands 50. Commands use a separate pending map so history eviction cannot drop an in-flight result.

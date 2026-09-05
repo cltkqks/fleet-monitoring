@@ -10,8 +10,6 @@ interface MockDemoControlsProps {
   readonly transportStatus: FleetTransportStatus
   readonly onSelectTarget: (vehicle: Vehicle) => void
   readonly onTriggerScenario: (trigger: DemoScenarioTrigger) => void
-  readonly onPauseSimulation: () => void
-  readonly onResumeSimulation: () => void
 }
 
 export function MockDemoControls({
@@ -19,8 +17,6 @@ export function MockDemoControls({
   transportStatus,
   onSelectTarget,
   onTriggerScenario,
-  onPauseSimulation,
-  onResumeSimulation,
 }: MockDemoControlsProps) {
   const runStep = (
     type: Extract<DemoScenarioTrigger['type'], 'normal' | 'warning' | 'critical-alert' | 'offline'>,
@@ -82,16 +78,6 @@ export function MockDemoControls({
           Force offline
         </button>
         <Link to="/insights">4 Open alerts & charts</Link>
-      </div>
-      <div className={styles.streamControl}>
-        <span>{paused ? 'Holding the last received data.' : 'The mock stream updates every 1 second.'}</span>
-        <button
-          data-testid="demo-stream-toggle"
-          onClick={paused ? onResumeSimulation : onPauseSimulation}
-          type="button"
-        >
-          {paused ? 'Resume live' : 'Pause live'}
-        </button>
       </div>
     </section>
   )

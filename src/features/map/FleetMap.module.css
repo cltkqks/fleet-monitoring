@@ -3,6 +3,7 @@
   grid-template-rows: auto minmax(0, 1fr);
   min-block-size: 0;
   block-size: 100%;
+  position: relative;
 }
 
 .mapHeader {
@@ -11,13 +12,13 @@
   gap: var(--space-2) var(--space-4);
   align-items: baseline;
   justify-content: space-between;
-  margin-block-end: var(--space-3);
+  margin-block-end: var(--space-2);
 }
 
 .mapHeader h2 {
   margin: 0;
   color: var(--color-text-strong);
-  font-size: var(--font-size-lg);
+  font-size: var(--font-size-base);
 }
 
 .mapMeta {
@@ -103,4 +104,20 @@
 .mapCanvas :global(.maplibregl-popup-content) {
   padding: var(--space-3);
   border-radius: var(--radius-sm);
+}
+
+@media (max-height: 48rem) {
+  .mapHeader {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .mapSection {
+    grid-template-rows: minmax(0, 1fr);
+  }
 }

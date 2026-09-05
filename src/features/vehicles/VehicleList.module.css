@@ -70,6 +70,7 @@
 
 .row {
   cursor: pointer;
+  scroll-margin-block-start: 2.75rem;
 }
 
 .row:focus-visible {

@@ -80,3 +80,9 @@
     padding-block: var(--space-2);
   }
 }
+
+@media (max-height: 48rem) {
+  .content {
+    min-block-size: 3.25rem;
+  }
+}
