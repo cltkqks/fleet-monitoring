@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import {
   COMMAND_DEFINITIONS,
+  commandsForVehicle,
   hasInFlightCommand,
   isHighRiskCommand,
   latestCommandForVehicle,
@@ -8,6 +9,7 @@ import {
 import type { Vehicle, VehicleCommand, VehicleCommandKind } from '../../domain/fleet'
 import type { SendVehicleCommandInput } from '../../repositories/FleetRepository'
 import type { FleetTransportStatus } from '../../store/fleetStore'
+import { formatTimestamp } from '../map/statusPresentation'
 import { ConfirmCommandDialog } from './ConfirmCommandDialog'
 import {
   commandButtonLabel,
@@ -33,6 +35,7 @@ export function VehicleCommandPanel({
   const [sendError, setSendError] = useState<string | null>(null)
   const returnFocusRef = useRef<HTMLElement | null>(null)
   const inFlight = hasInFlightCommand(commands, vehicle.id)
+  const history = commandsForVehicle(commands, vehicle.id)
   const latest = latestCommandForVehicle(commands, vehicle.id)
   const transportUnavailable = transportStatus !== 'live'
   const disabled = inFlight || transportUnavailable
@@ -124,6 +127,25 @@ export function VehicleCommandPanel({
           No mock command has been sent yet.
         </p>
       )}
+      {history.length > 0 ? (
+        <ol aria-label="Command history" className={styles.history} data-testid="command-history">
+          {history.map((command) => (
+            <li
+              data-kind={command.kind}
+              data-status={command.status}
+              data-testid={`command-history-row-${command.id}`}
+              key={command.id}
+            >
+              <time dateTime={new Date(command.requestedAt).toISOString()}>
+                {formatTimestamp(command.requestedAt)}
+              </time>
+              <span>
+                {getCommandLabel(command.kind)} · {getCommandStatusLabel(command.status)}
+              </span>
+            </li>
+          ))}
+        </ol>
+      ) : null}
       {latest?.status === 'failed' && !inFlight ? (
         <p className={styles.retry} data-testid="command-retry-hint">
           This mock command failed. Press a button again to retry.

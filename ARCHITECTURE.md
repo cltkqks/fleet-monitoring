@@ -53,7 +53,7 @@ Component responsibilities:
 | `AppLayout` | Shell landmarks, `FleetRuntime`, connection status with pause/resume, live alert region |
 | `FleetPage` / `FleetMonitor` | Compact KPI + mock demo → map → list/detail/commands |
 | `FleetMap` + `createFleetMapView` | MapLibre instance, sources, clicks, popups, camera |
-| `InsightsPage` | `FleetCharts` + `AlertHistory` |
+| `InsightsPage` | `FleetCharts` (time range, selected-vehicle overlay, per-vehicle battery) + `AlertHistory` |
 | `OperationsPage` | `OperationsSchedule` |
 | `mockFleetRepository` / `fleetStore` | Process-wide singleton in `fleetStore.ts` |
 
@@ -78,7 +78,7 @@ flowchart LR
 2. `MockFleetRepository` owns that snapshot, the PRNG, the pending command queue, and the interval.
 3. `createFleetStore(repository, scenarioController)` holds `domain` (snapshot), `transport` (`stopped` \| `connecting` \| `live` \| `paused` \| `error`), and `ui` (`selectedVehicleId`, `acknowledgedAlertIds`).
 4. `createFleetRuntime` on the first `mount()` sets `transport=connecting`, `subscribe(applyBatch)`, `start()`, then `transport=live`. Each batch is `applyFleetEventBatch` plus cleanup of acknowledgement IDs for evicted alerts.
-5. Views read with `useFleetStore(selector)`. Selection and acknowledgement update `ui` only. `sendCommand` / `updateOperation` / `triggerScenario` / pause / resume call the repository, and domain changes come back as batches.
+5. Views read with `useFleetStore(selector)`. Selection and acknowledgement update `ui` only. Acknowledged alert ids are excluded from the live banner. `sendCommand` / `updateOperation` / `triggerScenario` / pause / resume call the repository, and domain changes come back as batches.
 
 UI filters (vehicle, alert, and operations queries) are feature React state, not Zustand.
 
@@ -90,7 +90,7 @@ UI filters (vehicle, alert, and operations queries) are feature React state, not
 - Pause: `repository.stop()`; listeners stay; `transport.status='paused'`; the last snapshot and `lastBatchAt` remain; commands and operations changes are disabled in the UI unless `live`. `applyBatch` does not overwrite paused with `live`; it only updates `lastBatchAt`. Resume: `connecting` → `start()` → `live`, or `error` on throw. Pause/resume controls sit in `ConnectionStatus` on every route.
 - Tick: online vehicles emit `vehicle-updated` (`cause: 'tick'`) and one `analytics-sampled`. Offline vehicles are omitted from that tick. Scenario transitions emit `vehicle-updated` (`cause: 'scenario'`), `vehicle-health-changed`, and `alert-raised` in one batch.
 - Offline rules: idle, speed 0, communication `offline`, sensors `unavailable`, stale `lastUpdatedAt` / position until an explicit trigger.
-- Caps in `src/domain/invariants.ts` and `fleetReducer.ts`: trail 60, alerts 100, analytics 120, commands 50. Commands use a separate pending map so history eviction cannot drop an in-flight result.
+- Caps in `src/domain/invariants.ts` and `fleetReducer.ts`: trail 60, alerts 100, analytics 120 (each sample includes per-vehicle battery/speed), commands 50. Commands use a separate pending map so history eviction cannot drop an in-flight result.
 - Development-only `window.__fleetDiagnostics` exposes listener count, interval, and history length. Production builds do not define it.
 - Development-only `window.__fleetMapDiagnostics` exposes rendered marker points and camera movement for Playwright. `FleetMap` removes it on unmount.
 - There is no WebSocket reconnect loop. Mock `error` transport is a start/resume exception, not a dropped socket.
@@ -99,9 +99,9 @@ UI filters (vehicle, alert, and operations queries) are feature React state, not
 
 Single selection field: `ui.selectedVehicleId`.
 
-Writers: map layer clicks (`fleet-vehicle-markers` and heading chevron `fleet-vehicle-headings`), vehicle table (click / Arrow / Enter / Space), mock demo `onSelectTarget`, live banner **View vehicle**, alert history rows, operations rows. Closing a popup clears selection.
+Writers: map layer clicks (`fleet-vehicle-markers` and heading chevron `fleet-vehicle-headings`), vehicle table (click / Arrow / Enter / Space), mock demo `onSelectTarget`, live banner **View vehicle**, alert history rows, insights chart vehicle select, operations rows. Closing a popup clears selection.
 
-Readers: selected marker icon, popup, `VehicleList` highlight, `VehicleDetailPanel`, selected-trail GeoJSON, operations fallback (`selectedItemId` else `selectedVehicleId` else first visible row).
+Readers: selected marker icon, popup, `VehicleList` highlight, `VehicleDetailPanel`, selected-trail GeoJSON, insights chart overlay, operations fallback (`selectedItemId` else `selectedVehicleId` else first visible row).
 
 The map always draws `orderedVehicles` (all 12, sorted by id). List filters do not hide markers. A selection hidden by a filter keeps the marker and detail and shows a reset notice.
 
@@ -122,7 +122,7 @@ stateDiagram-v2
 - Catalog: `emergency-stop` and `return-to-base` are `high`; `reroute` is `low` (`src/domain/commands.ts`).
 - UI: high-risk opens `ConfirmCommandDialog` and does not call the repository until **Execute**. **Cancel** is focused first. Low-risk `reroute` calls `sendCommand` immediately.
 - Repository: a second in-flight command per vehicle is rejected. Offline is queued as scheduled `failed`; others as scheduled `succeeded`. First tick after enqueue: `queued` → `sent`. After that: success applies `applySuccessfulCommand` (emergency stop hold/speed 0; return to base sets heading toward the depot, then arrival · `charging` hold · recharge · resume patrol; reroute clears the hold). Failure does not change telemetry and raises `command-failed`. Timeout: `COMMAND_TIMEOUT_TICKS = 3` after `sent`.
-- UI copy: Queued / Sent · awaiting result / Succeeded / Failed. Disabled while in flight or `transportStatus !== 'live'`.
+- UI copy: Queued / Sent · awaiting result / Succeeded / Failed. The panel also lists that vehicle's command history newest first. Disabled while in flight or `transportStatus !== 'live'`.
 
 Operations transitions are a separate table in `src/domain/operations.ts` (`scheduled` → `in-progress`/`blocked`/`completed`, and so on) with overlap checks on the same `vehicleId`.
 

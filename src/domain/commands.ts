@@ -70,11 +70,15 @@ export function latestCommandForVehicle(
   commands: readonly VehicleCommand[],
   vehicleId: VehicleId,
 ): VehicleCommand | undefined {
-  for (let index = commands.length - 1; index >= 0; index -= 1) {
-    const command = commands[index]
-    if (command?.vehicleId === vehicleId) {
-      return command
-    }
-  }
-  return undefined
+  return commandsForVehicle(commands, vehicleId)[0]
+}
+
+export function commandsForVehicle(
+  commands: readonly VehicleCommand[],
+  vehicleId: VehicleId,
+): readonly VehicleCommand[] {
+  return commands
+    .filter((command) => command.vehicleId === vehicleId)
+    .slice()
+    .reverse()
 }

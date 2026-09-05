@@ -15,7 +15,11 @@ test.describe('alert history and fleet analytics', () => {
     await expect(page.getByTestId('fleet-charts-summary')).toContainText('%')
     await expect(page.getByTestId('fleet-charts-summary')).toContainText('km/h')
     await expect(page.getByText('Average battery and average speed time series')).toBeVisible()
+    await expect(page.getByText('Battery by vehicle from the latest sample')).toBeVisible()
     await expect(page.getByText('Vehicle status distribution from the latest sample')).toBeVisible()
+    await expect(page.getByTestId('fleet-charts')).toHaveAttribute('data-window', '2m')
+    await page.getByTestId('chart-window-30s').click()
+    await expect(page.getByTestId('fleet-charts')).toHaveAttribute('data-window', '30s')
 
     const initialCount = await page.getByTestId('alert-filter-count').innerText()
     expect(initialCount).toMatch(/Showing .+ of .+/)
@@ -47,6 +51,13 @@ test.describe('alert history and fleet analytics', () => {
     await expect(latestRow).toHaveAttribute('data-vehicle-id', 'vehicle-01')
     await expect(latestRow).toHaveAttribute('data-priority', 'critical')
     await expect(page.getByTestId('fleet-charts')).toHaveAttribute('data-latest-critical', /[1-9]/)
+    await expect(page.getByTestId('fleet-charts')).toHaveAttribute('data-selected-vehicle', 'vehicle-01')
+    await expect(page.getByText('Average battery and speed vs Haedam 01')).toBeVisible()
+
+    const acknowledgeButton = latestRow.getByRole('button', { name: 'Acknowledge' })
+    await acknowledgeButton.click()
+    await expect(latestRow.getByText('Acknowledged')).toBeVisible()
+    await expect(page.getByTestId('live-alert-banner')).toHaveAttribute('data-live-count', '0')
 
     await page.keyboard.press('Tab')
     expectNoPageIssues(issues)

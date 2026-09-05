@@ -48,6 +48,8 @@ describe('VehicleCommandPanel', () => {
     expect(screen.getByTestId('command-emergency-stop')).toBeDisabled()
     expect(screen.getByTestId('command-reroute')).toBeDisabled()
     expect(screen.getByTestId('command-status')).toHaveAttribute('data-status', 'queued')
+    expect(screen.getByTestId('command-history')).toBeInTheDocument()
+    expect(screen.getByTestId('command-history-row-command-0001')).toHaveTextContent('Emergency stop')
     fireEvent.click(screen.getByTestId('command-reroute'))
     expect(onSendCommand).not.toHaveBeenCalled()
   })

@@ -56,6 +56,56 @@ describe('LiveAlertBanner', () => {
     expect(screen.getAllByTestId(/live-alert-item-/)).toHaveLength(1)
   })
 
+  it('hides a live alert after it is acknowledged', async () => {
+    const initial = [makeAlert('alert-initial-01', { priority: 'info', code: 'status-info' })]
+    const next = [
+      ...initial,
+      makeAlert('alert-0002', {
+        vehicleId: 'vehicle-05',
+        priority: 'critical',
+        code: 'health-critical',
+        occurredAt: Date.UTC(2026, 7, 30, 10, 0, 1),
+      }),
+    ]
+    const { rerender } = render(
+      <MemoryRouter>
+        <LiveAlertBanner
+          acknowledgedAlertIds={[]}
+          alerts={initial}
+          onSelectVehicle={vi.fn()}
+          vehicles={vehicles}
+        />
+      </MemoryRouter>,
+    )
+
+    rerender(
+      <MemoryRouter>
+        <LiveAlertBanner
+          acknowledgedAlertIds={[]}
+          alerts={next}
+          onSelectVehicle={vi.fn()}
+          vehicles={vehicles}
+        />
+      </MemoryRouter>,
+    )
+    await act(async () => {
+      await Promise.resolve()
+    })
+    expect(screen.getByTestId('live-alert-banner')).toHaveAttribute('data-live-count', '1')
+
+    rerender(
+      <MemoryRouter>
+        <LiveAlertBanner
+          acknowledgedAlertIds={['alert-0002']}
+          alerts={next}
+          onSelectVehicle={vi.fn()}
+          vehicles={vehicles}
+        />
+      </MemoryRouter>,
+    )
+    expect(screen.getByTestId('live-alert-banner')).toHaveAttribute('data-live-count', '0')
+  })
+
   it('bounds the live queue while retaining the newest event and full history input', async () => {
     const initial = [makeAlert('alert-initial-01', { priority: 'info', code: 'status-info' })]
     const { rerender } = render(

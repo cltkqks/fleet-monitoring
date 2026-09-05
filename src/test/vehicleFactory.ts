@@ -11,6 +11,7 @@ import type {
   SensorHealth,
   Telemetry,
   Vehicle,
+  VehicleAnalyticsPoint,
   VehicleCommandHold,
   VehicleId,
 } from '../domain/fleet'
@@ -116,6 +117,7 @@ interface AnalyticsOverrides {
   readonly averageBatteryPercent?: number
   readonly averageSpeedKph?: number
   readonly healthCounts?: HealthCounts
+  readonly vehicles?: readonly VehicleAnalyticsPoint[]
 }
 
 export function makeAnalyticsSample(
@@ -130,5 +132,6 @@ export function makeAnalyticsSample(
     averageBatteryPercent: overrides.averageBatteryPercent ?? 72,
     averageSpeedKph: overrides.averageSpeedKph ?? 31,
     healthCounts: overrides.healthCounts ?? { normal: 7, warning: 2, critical: 1, offline: 2 },
+    vehicles: overrides.vehicles ?? [],
   }
 }

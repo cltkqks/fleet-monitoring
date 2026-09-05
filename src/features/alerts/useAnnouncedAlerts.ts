@@ -16,7 +16,10 @@ function uniqueById(alerts: readonly Alert[]): Alert[] {
   return unique
 }
 
-export function useAnnouncedAlerts(alerts: readonly Alert[]) {
+export function useAnnouncedAlerts(
+  alerts: readonly Alert[],
+  acknowledgedAlertIds: readonly Alert['id'][] = [],
+) {
   const seenIdsRef = useRef<Set<string> | null>(null)
   const [liveAlerts, setLiveAlerts] = useState<readonly Alert[]>([])
 
@@ -42,6 +45,9 @@ export function useAnnouncedAlerts(alerts: readonly Alert[]) {
     )
   }, [alerts])
 
+  const acknowledged = new Set(acknowledgedAlertIds)
+  const visibleLiveAlerts = liveAlerts.filter((alert) => !acknowledged.has(alert.id))
+
   const dismiss = (alertId: Alert['id']) => {
     setLiveAlerts((current) => current.filter((alert) => alert.id !== alertId))
   }
@@ -50,5 +56,5 @@ export function useAnnouncedAlerts(alerts: readonly Alert[]) {
     setLiveAlerts([])
   }
 
-  return { liveAlerts, dismiss, dismissAll }
+  return { liveAlerts: visibleLiveAlerts, dismiss, dismissAll }
 }

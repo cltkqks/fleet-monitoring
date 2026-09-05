@@ -6,6 +6,7 @@ import {
   selectAcknowledgedAlertIds,
   selectAlerts,
   selectAnalytics,
+  selectSelectedVehicleId,
   selectTransportStatus,
   selectVehicleDirectory,
 } from '../store/selectors'
@@ -15,6 +16,7 @@ export function InsightsPage() {
   const alerts = useFleetStore(selectAlerts)
   const analytics = useFleetStore(selectAnalytics)
   const vehicles = useFleetStore(selectVehicleDirectory)
+  const selectedVehicleId = useFleetStore(selectSelectedVehicleId)
   const transportStatus = useFleetStore(selectTransportStatus)
   const acknowledgedAlertIds = useFleetStore(selectAcknowledgedAlertIds)
   const selectVehicle = useFleetStore((state) => state.actions.selectVehicle)
@@ -27,11 +29,18 @@ export function InsightsPage() {
         <h1 id="page-heading">Alerts & analytics</h1>
         <p>
           Alert history and charts are derived from the same mock event stream as the fleet
-          screen. Selecting an alert opens that vehicle’s detail.
+          screen. Selecting an alert opens that vehicle on the fleet screen. Charts overlay the
+          same selection.
         </p>
       </div>
       <div className={styles.workspace}>
-        <FleetCharts samples={analytics} transportStatus={transportStatus} />
+        <FleetCharts
+          onSelectVehicle={selectVehicle}
+          samples={analytics}
+          selectedVehicleId={selectedVehicleId}
+          transportStatus={transportStatus}
+          vehicles={vehicles}
+        />
         <AlertHistory
           acknowledgedAlertIds={acknowledgedAlertIds}
           alerts={alerts}

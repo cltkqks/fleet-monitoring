@@ -86,6 +86,11 @@ describe('deterministic fleet scenario', () => {
       averageBatteryPercent: 70,
       averageSpeedKph: 20,
       healthCounts: { normal: 1, warning: 1, critical: 0, offline: 1 },
+      vehicles: [
+        { vehicleId: 'vehicle-01', batteryPercent: 80, speedKph: 30 },
+        { vehicleId: 'vehicle-02', batteryPercent: 60, speedKph: 10 },
+        { vehicleId: 'vehicle-03', batteryPercent: 5, speedKph: 0 },
+      ],
     })
   })
 })

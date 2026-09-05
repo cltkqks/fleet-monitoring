@@ -77,6 +77,12 @@ export interface HealthCounts {
   readonly offline: number
 }
 
+export interface VehicleAnalyticsPoint {
+  readonly vehicleId: VehicleId
+  readonly batteryPercent: number
+  readonly speedKph: number
+}
+
 export interface AnalyticsSample {
   readonly id: `analytics-${string}`
   readonly recordedAt: number
@@ -85,6 +91,7 @@ export interface AnalyticsSample {
   readonly averageBatteryPercent: number
   readonly averageSpeedKph: number
   readonly healthCounts: HealthCounts
+  readonly vehicles: readonly VehicleAnalyticsPoint[]
 }
 
 export type VehicleCommandKind = 'emergency-stop' | 'return-to-base' | 'reroute'

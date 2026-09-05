@@ -13,14 +13,37 @@ import styles from './LiveAlertBanner.module.css'
 interface LiveAlertBannerProps {
   readonly alerts: readonly Alert[]
   readonly vehicles: readonly VehicleIdentity[]
+  readonly acknowledgedAlertIds?: readonly Alert['id'][]
   readonly onSelectVehicle: (vehicleId: VehicleId) => void
+  readonly onAcknowledge?: (alertId: Alert['id']) => void
 }
 
-export function LiveAlertBanner({ alerts, vehicles, onSelectVehicle }: LiveAlertBannerProps) {
-  const { liveAlerts, dismiss, dismissAll } = useAnnouncedAlerts(alerts)
+export function LiveAlertBanner({
+  alerts,
+  vehicles,
+  acknowledgedAlertIds = [],
+  onSelectVehicle,
+  onAcknowledge,
+}: LiveAlertBannerProps) {
+  const { liveAlerts, dismiss, dismissAll } = useAnnouncedAlerts(alerts, acknowledgedAlertIds)
   const featured = liveAlerts.at(-1)
   const extraCount = Math.max(0, liveAlerts.length - 1)
   const livePriority = highestAlertPriority(liveAlerts)
+
+  const dismissFeatured = () => {
+    if (!featured) {
+      return
+    }
+    onAcknowledge?.(featured.id)
+    dismiss(featured.id)
+  }
+
+  const dismissEveryLive = () => {
+    for (const alert of liveAlerts) {
+      onAcknowledge?.(alert.id)
+    }
+    dismissAll()
+  }
 
   return (
     <section
@@ -57,11 +80,11 @@ export function LiveAlertBanner({ alerts, vehicles, onSelectVehicle }: LiveAlert
           >
             View vehicle
           </button>
-          <button onClick={() => dismiss(featured.id)} type="button">
+          <button onClick={dismissFeatured} type="button">
             Dismiss
           </button>
           {liveAlerts.length > 1 ? (
-            <button onClick={dismissAll} type="button">
+            <button onClick={dismissEveryLive} type="button">
               Dismiss all
             </button>
           ) : null}

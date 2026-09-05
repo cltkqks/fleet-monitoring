@@ -117,6 +117,13 @@ export function createAnalyticsSample(
       2,
     ),
     healthCounts: countHealth(vehicles),
+    vehicles: [...vehicles]
+      .sort((left, right) => left.id.localeCompare(right.id))
+      .map((vehicle) => ({
+        vehicleId: vehicle.id,
+        batteryPercent: round(vehicle.telemetry.batteryPercent, 2),
+        speedKph: round(vehicle.telemetry.speedKph, 2),
+      })),
   }
 }
 

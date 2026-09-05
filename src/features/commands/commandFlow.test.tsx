@@ -62,6 +62,7 @@ describe('command outcome flow', () => {
     const vehicle = store.getState().domain.vehicles['vehicle-01']
     const alert = selectAlerts(store.getState()).at(-1)
     expect(screen.getByTestId('command-status')).toHaveAttribute('data-status', 'succeeded')
+    expect(screen.getByTestId('command-history')).toBeInTheDocument()
     expect(vehicle?.telemetry.speedKph).toBe(0)
     expect(vehicle?.commandHold).toBe('stopped')
     expect(alert?.code).toBe('command-applied')

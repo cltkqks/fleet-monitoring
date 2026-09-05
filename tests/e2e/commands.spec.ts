@@ -35,6 +35,7 @@ test.describe('vehicle command workflow', () => {
     await expect(page.getByTestId('command-status')).toHaveAttribute('data-status', 'succeeded', {
       timeout: 5_000,
     })
+    await expect(page.getByTestId('command-history')).toBeVisible()
     await expect(page.getByTestId('selected-speed')).toContainText('0.0 km/h')
     await expect(page.getByTestId('live-alert-banner')).toContainText('Command')
 

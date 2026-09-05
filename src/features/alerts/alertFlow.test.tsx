@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { useStore } from 'zustand'
 import { MockFleetRepository } from '../../repositories/MockFleetRepository'
@@ -22,7 +22,13 @@ function FlowHarness({
 
   return (
     <MemoryRouter>
-      <LiveAlertBanner alerts={alerts} onSelectVehicle={selectVehicle} vehicles={vehicles} />
+      <LiveAlertBanner
+        acknowledgedAlertIds={acknowledgedAlertIds}
+        alerts={alerts}
+        onAcknowledge={acknowledgeAlert}
+        onSelectVehicle={selectVehicle}
+        vehicles={vehicles}
+      />
       <AlertHistory
         acknowledgedAlertIds={acknowledgedAlertIds}
         alerts={alerts}
@@ -73,6 +79,13 @@ describe('alert and analytics cross-feature flow', () => {
     expect(screen.getByTestId('live-alert-banner')).toHaveAttribute('data-live-count', '1')
     expect(screen.getAllByTestId(`alert-history-row-${raised?.id}`)).toHaveLength(1)
     expect(screen.getByTestId(`live-alert-item-${raised?.id}`)).toBeInTheDocument()
+
+    const raisedRow = screen.getByTestId(`alert-history-row-${raised?.id}`)
+    fireEvent.click(within(raisedRow).getByRole('button', { name: 'Acknowledge' }))
+    expect(screen.getByTestId('live-alert-banner')).toHaveAttribute('data-live-count', '0')
+    expect(within(raisedRow).getByTestId(`alert-status-${raised?.id}`)).toHaveTextContent(
+      'Acknowledged',
+    )
 
     cleanup()
   })
