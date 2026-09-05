@@ -1,4 +1,4 @@
-import type { CommunicationStatus, SensorStatus } from '../../domain/fleet'
+import type { CommunicationStatus, SensorStatus, VehicleCommandHold } from '../../domain/fleet'
 
 const communicationLabels: Record<CommunicationStatus, string> = {
   online: 'Comms OK',
@@ -13,12 +13,23 @@ const sensorLabels: Record<SensorStatus, string> = {
   unavailable: 'Unavailable',
 }
 
+const commandHoldLabels: Record<VehicleCommandHold, string> = {
+  none: 'None',
+  stopped: 'Emergency stop',
+  returning: 'Returning to depot',
+  charging: 'Charging at depot',
+}
+
 export function getCommunicationLabel(status: CommunicationStatus): string {
   return communicationLabels[status]
 }
 
 export function getSensorLabel(status: SensorStatus): string {
   return sensorLabels[status]
+}
+
+export function getCommandHoldLabel(hold: VehicleCommandHold): string {
+  return commandHoldLabels[hold]
 }
 
 export function formatHeading(degrees: number): string {

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * 문서 게이트.
- * 필수 제목, 패키지 스크립트, 로컬 Markdown 링크를 검사한다.
+ * Documentation gate.
+ * Checks required headings, package scripts, and local Markdown links.
  */
 
 import { existsSync, readFileSync } from 'node:fs'
@@ -12,28 +12,28 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 const REQUIRED_HEADINGS = {
   'README.md': [
-    '## 이 프로젝트',
-    '## 사전 요구 사항',
-    '## 로컬 실행',
-    '## 검증',
-    '## 기술 스택',
-    '## 기능',
-    '## Mock 데이터',
-    '## 한계와 다음 단계',
-    '## 데모',
+    '## This project',
+    '## Prerequisites',
+    '## Local run',
+    '## Verification',
+    '## Tech stack',
+    '## Features',
+    '## Mock data',
+    '## Limits and next steps',
+    '## Demo',
   ],
   'ARCHITECTURE.md': [
-    '## 소스 트리',
-    '## 데이터 흐름',
-    '## 실시간 처리',
-    '## 지도와 선택 동기화',
-    '## 명령 상태 전이',
-    '## 결정과 trade-off',
-    '## 실시간 어댑터 교체',
+    '## Source tree',
+    '## Data flow',
+    '## Live processing',
+    '## Map and selection sync',
+    '## Command state transitions',
+    '## Decisions and trade-offs',
+    '## Replacing the live adapter',
   ],
   'docs/DECISIONS.md': [
-    '## ADR-001: 프론트엔드 스택',
-    '## ADR-013: 통합 운영자 워크플로와 데스크톱 품질 경계',
+    '## ADR-001: Frontend stack',
+    '## ADR-013: Integrated operator workflow and desktop quality boundary',
   ],
 }
 

@@ -143,6 +143,28 @@ describe('MockFleetRepository lifecycle and ticking', () => {
       ),
     ).toBe(true)
   })
+
+  it('does not collapse patrol batteries on a short session', () => {
+    const repository = new MockFleetRepository({
+      seed: 'battery-floor',
+      clock: { now: () => Date.now() },
+      intervalMs: 1_000,
+    })
+    const movingVehicle = Object.values(repository.getSnapshot().vehicles).find(
+      (vehicle) => vehicle.health === 'normal' && vehicle.commandHold === 'none',
+    )
+    if (!movingVehicle) {
+      throw new Error('The scenario must include a normal patrol vehicle.')
+    }
+    const startBattery = movingVehicle.telemetry.batteryPercent
+    repository.start()
+
+    vi.advanceTimersByTime(70_000)
+    const current = repository.getSnapshot().vehicles[movingVehicle.id]
+
+    expect(current?.telemetry.batteryPercent).toBeGreaterThan(startBattery - 0.2)
+    expect(current?.telemetry.batteryPercent).toBeLessThanOrEqual(startBattery)
+  })
 })
 
 describe('MockFleetRepository deterministic demo scenarios', () => {
@@ -318,6 +340,49 @@ describe('MockFleetRepository deterministic demo scenarios', () => {
     now += 1_000
     repository.advanceOneTick()
     expect(repository.getSnapshot().vehicles[vehicleId]?.telemetry.speedKph).toBe(0)
+  })
+
+  it('arrives at the depot after return-to-base and then recharges', () => {
+    let now = START_TIME
+    const repository = new MockFleetRepository({
+      seed: 'command-return',
+      clock: { now: () => now },
+    })
+    const vehicleId = 'vehicle-01' as const
+    const queued = repository.sendCommand({ vehicleId, kind: 'return-to-base' })
+
+    now += 1_000
+    repository.advanceOneTick()
+    now += 1_000
+    repository.advanceOneTick()
+
+    expect(repository.getSnapshot().commands.find((item) => item.id === queued.id)?.status).toBe(
+      'succeeded',
+    )
+    expect(repository.getSnapshot().vehicles[vehicleId]?.commandHold).toBe('returning')
+
+    let arrived = repository.getSnapshot().vehicles[vehicleId]
+    for (let tick = 0; tick < 40; tick += 1) {
+      now += 1_000
+      repository.advanceOneTick()
+      arrived = repository.getSnapshot().vehicles[vehicleId]
+      if (arrived?.commandHold === 'charging') {
+        break
+      }
+    }
+
+    expect(arrived?.commandHold).toBe('charging')
+    expect(arrived?.motion).toBe('idle')
+    expect(arrived?.telemetry.speedKph).toBe(0)
+    const batteryOnArrival = arrived?.telemetry.batteryPercent ?? 0
+
+    now += 1_000
+    repository.advanceOneTick()
+    const charging = repository.getSnapshot().vehicles[vehicleId]
+
+    expect(charging?.commandHold).toBe('charging')
+    expect(charging?.telemetry.batteryPercent).toBeGreaterThan(batteryOnArrival)
+    expect(getFleetInvariantErrors(repository.getSnapshot())).toEqual([])
   })
 
   it('restores the fixed demo target to normal before a repeatable incident flow', () => {

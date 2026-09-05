@@ -18,11 +18,12 @@ import type {
 } from '../domain/fleet'
 import {
   applySuccessfulCommand,
+  advanceDepotCharge,
+  advanceReturnToBase,
   commandResultMessage,
   createCommandAlert,
-  headingToward,
+  drainBattery,
   normalizeHeading,
-  serviceAreaDepot,
 } from '../simulation/commandEffects'
 import {
   createAnalyticsSample,
@@ -300,11 +301,47 @@ export class MockFleetRepository implements FleetRepository, FleetScenarioContro
       }
     }
 
+    if (vehicle.commandHold === 'charging') {
+      const charging = advanceDepotCharge(
+        vehicle,
+        this.snapshot.serviceArea,
+        sampledAt,
+        this.intervalMs,
+      )
+      return {
+        ...charging,
+        telemetry: {
+          ...charging.telemetry,
+          communication,
+          sampledAt,
+        },
+        sensors: createSensorHealth(charging.health, sampledAt, sensorVariant),
+        lastUpdatedAt: sampledAt,
+      }
+    }
+
+    if (vehicle.commandHold === 'returning') {
+      const returning = advanceReturnToBase(
+        vehicle,
+        this.snapshot.serviceArea,
+        sampledAt,
+        this.intervalMs,
+      )
+      return {
+        ...returning,
+        telemetry: {
+          ...returning.telemetry,
+          communication,
+          sampledAt,
+        },
+        sensors: createSensorHealth(returning.health, sampledAt, sensorVariant),
+        lastUpdatedAt: sampledAt,
+      }
+    }
+
     const intervalHours = this.intervalMs / 3_600_000
-    const returning = vehicle.commandHold === 'returning'
-    const speedBounds = returning
-      ? ([12, 22] as const)
-      : vehicle.health === 'normal'
+    const speedBounds =
+      vehicle.health === 'normal'
         ? ([18, 62] as const)
         : vehicle.health === 'warning'
           ? ([8, 42] as const)
@@ -317,9 +354,9 @@ export class MockFleetRepository implements FleetRepository, FleetScenarioContro
       ),
       2,
     )
-    let headingDegrees = returning
-      ? headingToward(vehicle.position, serviceAreaDepot(this.snapshot.serviceArea))
-      : normalizeHeading(vehicle.position.headingDegrees + this.random.between(-8, 8))
+    let headingDegrees = normalizeHeading(
+      vehicle.position.headingDegrees + this.random.between(-8, 8),
+    )
     const distanceKm = speedKph * intervalHours
     const headingRadians = (headingDegrees * Math.PI) / 180
     let latitude =
@@ -350,10 +387,7 @@ export class MockFleetRepository implements FleetRepository, FleetScenarioContro
       },
       telemetry: {
         speedKph,
-        batteryPercent: round(
-          clamp(vehicle.telemetry.batteryPercent - Math.max(0.01, distanceKm * 0.04), 0, 100),
-          2,
-        ),
+        batteryPercent: drainBattery(vehicle.telemetry.batteryPercent, distanceKm),
         communication,
         sampledAt,
       },
@@ -367,7 +401,7 @@ export class MockFleetRepository implements FleetRepository, FleetScenarioContro
     const commandHold =
       health === 'normal' ? 'none' : health === 'offline' ? 'stopped' : vehicle.commandHold
     const speedKph =
-      health === 'offline' || commandHold === 'stopped'
+      health === 'offline' || commandHold === 'stopped' || commandHold === 'charging'
         ? 0
         : health === 'critical'
           ? clamp(vehicle.telemetry.speedKph, 3, 18)

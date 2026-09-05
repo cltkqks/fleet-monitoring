@@ -71,9 +71,9 @@ export function getVehicleInvariantErrors(vehicle: Vehicle, area: ServiceArea): 
     errors.push(`${vehicle.id}: online health cannot use offline communication`)
   }
 
-  if (vehicle.commandHold === 'stopped') {
+  if (vehicle.commandHold === 'stopped' || vehicle.commandHold === 'charging') {
     if (vehicle.motion !== 'idle' || vehicle.telemetry.speedKph !== 0) {
-      errors.push(`${vehicle.id}: stopped hold requires idle motion and 0 speed`)
+      errors.push(`${vehicle.id}: ${vehicle.commandHold} hold requires idle motion and 0 speed`)
     }
   }
 

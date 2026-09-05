@@ -24,7 +24,8 @@ export const COMMAND_DEFINITIONS: readonly CommandDefinition[] = [
     kind: 'return-to-base',
     risk: 'high',
     label: 'Return to base',
-    impact: 'Aborts the current mission and returns to the test-district depot (center of the service area).',
+    impact:
+      'Aborts the current mission, returns to the test-district depot (center of the service area), then holds and recharges before resuming patrol.',
   },
   {
     kind: 'reroute',

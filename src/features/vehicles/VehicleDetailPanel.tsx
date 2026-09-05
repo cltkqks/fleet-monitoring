@@ -12,6 +12,7 @@ import { VehicleStatusBadge } from './VehicleStatusBadge'
 import {
   formatCoordinates,
   formatHeading,
+  getCommandHoldLabel,
   getCommunicationLabel,
   getSensorLabel,
 } from './vehiclePresentation'
@@ -78,6 +79,12 @@ export function VehicleDetailPanel({
           <dt>Motion</dt>
           <dd>{getMotionLabel(vehicle.motion)}</dd>
         </div>
+        {vehicle.commandHold !== 'none' ? (
+          <div>
+            <dt>Hold</dt>
+            <dd data-testid="selected-hold">{getCommandHoldLabel(vehicle.commandHold)}</dd>
+          </div>
+        ) : null}
         <div>
           <dt>Battery</dt>
           <dd>{preview.batteryLabel}</dd>

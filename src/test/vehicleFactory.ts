@@ -11,6 +11,7 @@ import type {
   SensorHealth,
   Telemetry,
   Vehicle,
+  VehicleCommandHold,
   VehicleId,
 } from '../domain/fleet'
 
@@ -26,6 +27,7 @@ interface VehicleOverrides {
   readonly position?: Vehicle['position']
   readonly telemetry?: Telemetry
   readonly sensors?: SensorHealth
+  readonly commandHold?: VehicleCommandHold
 }
 
 export function makeVehicle(id: VehicleId, overrides: VehicleOverrides = {}): Vehicle {
@@ -58,7 +60,7 @@ export function makeVehicle(id: VehicleId, overrides: VehicleOverrides = {}): Ve
       positioning: isOffline ? 'unavailable' : 'healthy',
       checkedAt: sampledAt,
     },
-    commandHold: 'none',
+    commandHold: overrides.commandHold ?? 'none',
     lastUpdatedAt: sampledAt,
   }
 }

@@ -29,11 +29,16 @@ describe('MockDemoControls', () => {
     fireEvent.click(screen.getByTestId('demo-prepare-normal'))
     fireEvent.click(screen.getByTestId('demo-trigger-warning'))
     fireEvent.click(screen.getByTestId('demo-trigger-critical'))
-    expect(onSelectTarget).toHaveBeenCalledTimes(3)
+    fireEvent.click(screen.getByTestId('demo-trigger-offline'))
+    expect(onSelectTarget).toHaveBeenCalledTimes(4)
     expect(onTriggerScenario).toHaveBeenNthCalledWith(1, { type: 'normal', vehicleId: 'vehicle-01' })
     expect(onTriggerScenario).toHaveBeenNthCalledWith(2, { type: 'warning', vehicleId: 'vehicle-01' })
     expect(onTriggerScenario).toHaveBeenNthCalledWith(3, {
       type: 'critical-alert',
+      vehicleId: 'vehicle-01',
+    })
+    expect(onTriggerScenario).toHaveBeenNthCalledWith(4, {
+      type: 'offline',
       vehicleId: 'vehicle-01',
     })
     expect(screen.getByRole('link', { name: '4 Open alerts & charts' })).toHaveAttribute(
@@ -57,6 +62,7 @@ describe('MockDemoControls', () => {
       </MemoryRouter>,
     )
     expect(screen.getByTestId('demo-trigger-critical')).toBeDisabled()
+    expect(screen.getByTestId('demo-trigger-offline')).toBeDisabled()
     fireEvent.click(screen.getByTestId('demo-stream-toggle'))
     expect(onResumeSimulation).toHaveBeenCalledOnce()
   })

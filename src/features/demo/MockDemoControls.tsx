@@ -22,7 +22,9 @@ export function MockDemoControls({
   onPauseSimulation,
   onResumeSimulation,
 }: MockDemoControlsProps) {
-  const runStep = (type: Extract<DemoScenarioTrigger['type'], 'normal' | 'warning' | 'critical-alert'>) => {
+  const runStep = (
+    type: Extract<DemoScenarioTrigger['type'], 'normal' | 'warning' | 'critical-alert' | 'offline'>,
+  ) => {
     if (!target) {
       return
     }
@@ -70,6 +72,14 @@ export function MockDemoControls({
           type="button"
         >
           3 Critical + alert
+        </button>
+        <button
+          data-testid="demo-trigger-offline"
+          disabled={!target || paused}
+          onClick={() => runStep('offline')}
+          type="button"
+        >
+          Force offline
         </button>
         <Link to="/insights">4 Open alerts & charts</Link>
       </div>

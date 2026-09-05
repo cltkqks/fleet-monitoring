@@ -1,7 +1,7 @@
 export type VehicleId = `vehicle-${string}`
 export type HealthStatus = 'normal' | 'warning' | 'critical' | 'offline'
 export type MotionStatus = 'moving' | 'idle'
-export type VehicleCommandHold = 'none' | 'stopped' | 'returning'
+export type VehicleCommandHold = 'none' | 'stopped' | 'returning' | 'charging'
 export type CommunicationStatus = 'online' | 'degraded' | 'offline'
 export type SensorStatus = 'healthy' | 'degraded' | 'failed' | 'unavailable'
 

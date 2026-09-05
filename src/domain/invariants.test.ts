@@ -57,6 +57,24 @@ describe('fleet domain invariants', () => {
     )
   })
 
+  it('rejects a charging hold that is still moving', () => {
+    const scenario = createFleetScenario({ seed: 'invariant-charging', now: START })
+    const vehicle = makeVehicle('vehicle-01', {
+      commandHold: 'charging',
+      motion: 'moving',
+      telemetry: {
+        speedKph: 18,
+        batteryPercent: 40,
+        communication: 'online',
+        sampledAt: START,
+      },
+    })
+
+    expect(getVehicleInvariantErrors(vehicle, scenario.serviceArea)).toContain(
+      'vehicle-01: charging hold requires idle motion and 0 speed',
+    )
+  })
+
   it('reports every advertised bounded-history overflow', () => {
     const scenario = createFleetScenario({ seed: 'invariant-bounds', now: START })
     const command = (index: number): VehicleCommand => ({

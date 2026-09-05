@@ -1,159 +1,159 @@
-# 기술 결정 기록
+# Architecture Decision Records
 
-이 파일은 채택된 아키텍처와 범위 결정을 기록한다. 채택된 결정을 바꾸려면 구현 전에 대체 ADR을 추가해야 한다.
+This file records adopted architecture and scope decisions. Changing an adopted decision requires adding a superseding ADR before implementation.
 
-## ADR-001: 프론트엔드 스택
+## ADR-001: Frontend stack
 
-- 상태: 채택
-- 날짜: 2026-08-29
-- 맥락: 로컬에서 몇 분 안에 시작하고, 데스크톱 브라우저에서 실시간 관제 루프를 보여줄 수 있어야 한다.
-- 결정: React, TypeScript, Vite, MapLibre GL JS, Zustand, React Router, Recharts, CSS Modules, Vitest와 React Testing Library, Playwright, npm을 사용한다.
-- 대안: Mapbox GL JS는 관리형 생태계를 주지만 토큰과 벤더 제약을 더한다. Redux Toolkit은 명시적이지만 이 한정된 클라이언트 시뮬레이터에는 더 무겁다. Tailwind는 조합을 빠르게 하지만 또 다른 스타일 추상을 더한다. Cypress는 접근하기 쉽지만 Playwright가 커버하는 능력을 중복한다.
-- 결과: 스택은 익숙하고 테스트 가능하다. 지도 타일 가용성과 설정은 운영 위험으로 남으므로 환경 설정 뒤에 격리하고 읽기 쉬운 실패 상태가 있어야 한다.
+- Status: accepted
+- Date: 2026-08-29
+- Context: Local start must take a few minutes, and a desktop browser must be able to show a live operations loop.
+- Decision: Use React, TypeScript, Vite, MapLibre GL JS, Zustand, React Router, Recharts, CSS Modules, Vitest with React Testing Library, Playwright, and npm.
+- Alternatives: Mapbox GL JS offers a managed ecosystem but adds tokens and vendor constraints. Redux Toolkit is explicit but heavier for this limited client simulator. Tailwind composes quickly but adds another style abstraction. Cypress is approachable but duplicates capabilities Playwright already covers.
+- Consequences: The stack is familiar and testable. Map-tile availability and configuration remain an operational risk, so they must stay behind environment config with readable failure states.
 
-## ADR-002: 세 화면 제품 범위
+## ADR-002: Three-screen product scope
 
-- 상태: 채택
-- 날짜: 2026-08-29
-- 맥락: 관제, 분석, 운영이 한 화면에 모두 있으면 밀도가 너무 높아진다.
-- 결정: 세 라우트를 만든다. `/fleet`은 요약, 실시간 지도, 차량 목록, 차량 상세, 명령, 실시간 알림 피드. `/insights`는 알림 이력과 함대 차트. `/operations`는 정비 일정. 기본 라우트는 `/fleet`으로 리다이렉트한다.
-- 대안: 대시보드 하나는 내비게이션을 줄이지만 밀도가 높아진다. 기능마다 라우트는 격리를 높이지만 데모를 늦추고 셸 일을 늘린다.
-- 결과: 주요 관제 루프는 한 화면에 보이고, 분석과 운영은 분명한 집이 있다. 라우트 수준 스모크 테스트가 필요하다.
+- Status: accepted
+- Date: 2026-08-29
+- Context: Operations, analytics, and maintenance on one screen become too dense.
+- Decision: Create three routes. `/fleet` is summary, live map, vehicle list, vehicle detail, commands, and the live alert feed. `/insights` is alert history and fleet charts. `/operations` is the maintenance schedule. The default route redirects to `/fleet`.
+- Alternatives: One dashboard reduces navigation but raises density. A route per feature increases isolation but slows the demo and adds shell work.
+- Consequences: The main operations loop is visible on one screen, and analytics and operations have clear homes. Route-level smoke tests are required.
 
-## ADR-003: 단일 결정적 Mock 도메인과 실시간 경계
+## ADR-003: Single deterministic mock domain and live boundary
 
-- 상태: 채택
-- 날짜: 2026-08-29
-- 맥락: 지도, 목록, 상세, 알림, 차트, 명령, 운영이 서로 모순되는 Mock 값을 보여서는 안 된다.
-- 결정: 시드 시나리오가 Mock 진실의 유일한 소스다. 도메인 엔티티를 초기화하고 `FleetRepository`를 통해서만 소비한다. 인메모리 어댑터는 제어 가능한 시계로 타입이 있는 도메인 이벤트를 내고, UI 코드는 원시 fixture 객체를 직접 import하지 않는다.
-- 대안: 기능별 별도 fixture는 처음엔 빠르지만 드리프트한다. Mock HTTP/WebSocket 서버는 현실적이지만 이 프로토타입에 필요 없는 설정과 실패 모드를 더한다.
-- 결과: 어댑터는 나중에 뷰를 다시 쓰지 않고 WebSocket 또는 폴링으로 바꿀 수 있다. 결정적 시드와 주입 가능한 시계가 테스트를 안정적으로 만든다.
+- Status: accepted
+- Date: 2026-08-29
+- Context: Map, list, detail, alerts, charts, commands, and operations must not show contradictory mock values.
+- Decision: A seeded scenario is the only source of mock truth. It initializes domain entities and is consumed only through `FleetRepository`. The in-memory adapter emits typed domain events on a controllable clock, and UI code does not import raw fixture objects directly.
+- Alternatives: Per-feature fixtures are faster at first but drift. A mock HTTP/WebSocket server is more realistic but adds setup and failure modes this prototype does not need.
+- Consequences: The adapter can later be swapped for WebSocket or polling without rewriting views. A deterministic seed and injectable clock keep tests stable.
 
-## ADR-004: 함대 규모, 상태 모델, 상한 있는 텔레메트리
+## ADR-004: Fleet size, state model, and bounded telemetry
 
-- 상태: 채택
-- 날짜: 2026-08-29
-- 맥락: 운영처럼 느껴질 동시 이동과 이상이 충분해야 하고, 긴 실행에서 메모리가 커지면 안 된다.
-- 결정: 차량 12대를 시뮬레이션한다. 건강 상태 네 가지: `normal`, `warning`, `critical`, `offline`. 이동은 별도 `moving` 또는 `idle` 필드다. 차량당 궤적 점은 상한 큐로 최대 60개를 유지한다. 최근 텔레메트리와 알림 이력도 상한을 둔다.
-- 대안: 더 작은 함대는 쉽지만 필터와 요약 동작을 약화한다. 무한 궤적은 단순하지만 긴 실행에서 메모리를 누수한다. 이동과 건강을 합치면 필터가 모호해진다.
-- 결과: 상태 색, 아이콘, 라벨, 접근성 텍스트가 하나의 매핑을 공유해야 한다. 오프라인 차량은 움직이지 않는다. 심각 상태는 고우선 알림과 고위험 명령 시나리오를 지원한다.
+- Status: accepted
+- Date: 2026-08-29
+- Context: Concurrent motion and anomalies must feel operational, and memory must not grow unbounded on long runs.
+- Decision: Simulate 12 vehicles. Four health states: `normal`, `warning`, `critical`, `offline`. Motion is a separate `moving` or `idle` field. Per-vehicle trail points are kept in a bounded queue of at most 60. Recent telemetry and alert history are also capped.
+- Alternatives: A smaller fleet is easier but weakens filter and summary behavior. Infinite trails are simpler but doc memory on long runs. Combining motion and health makes filters ambiguous.
+- Consequences: Status color, icon, label, and accessibility text must share one mapping. Offline vehicles do not move. Critical state supports high-priority alerts and high-risk command scenarios.
 
-## ADR-005: 기능 간 데이터 연결 규칙
+## ADR-005: Cross-feature data connection rules
 
-- 상태: 채택
-- 날짜: 2026-08-29
-- 맥락: 화면마다 다른 Mock을 쓰면 운영 이야기가 깨진다.
-- 결정:
-  - 텔레메트리 이벤트는 한 store 트랜잭션에서 차량 엔티티, 요약 selector, 지도 마커, 목록 행, 상세 패널, 상한 궤적을 갱신한다.
-  - 같은 텔레메트리에 대한 임계값 평가가 알림 기록을 올리고, 실시간 화면과 검색 가능한 이력이 같은 알림 컬렉션을 읽는다.
-  - 차트는 차트 전용 fixture를 소유하지 않고 유지된 텔레메트리 또는 알림 기록을 집계한다.
-  - 명령은 `vehicleId`에 대해 만들고 `queued`, `sent`, `succeeded`, `failed`를 거치며 시뮬레이터 이벤트를 일으킬 수 있다. 고위험 명령은 명시적 확인 단계가 필요하다.
-  - 운영 기록은 기존 차량 ID를 참조한다. 상호작용은 끊긴 로컬 상태가 아니라 어댑터를 통해 차량을 선택하거나 운영 기록을 바꿀 수 있다.
-- 대안: 독립 UI 데모는 더 빠르지만 데이터 일관성을 위반하고 엔드투엔드 테스트를 피상적으로 만든다.
-- 결과: Zustand selector는 좁아야 하고, 이벤트 적용은 중앙화되어야 하며, 참조 무결성에 단위 테스트가 필요하다.
+- Status: accepted
+- Date: 2026-08-29
+- Context: A different mock per screen breaks the operator story.
+- Decision:
+  - A telemetry event updates the vehicle entity, summary selector, map marker, list row, detail panel, and bounded trail in one store transaction.
+  - Threshold evaluation of the same telemetry raises an alert record, and the live screen and searchable history read the same alert collection.
+  - Charts aggregate retained telemetry or alert records; they do not own chart-only fixtures.
+  - Commands are created against a `vehicleId`, pass through `queued`, `sent`, `succeeded`, `failed`, and can cause simulator events. High-risk commands need an explicit confirmation step.
+  - Operations records reference existing vehicle IDs. Interactions can select a vehicle or change an operations record through the adapter, not disconnected local state.
+- Alternatives: Independent UI demos are faster but violate data consistency and make end-to-end tests superficial.
+- Consequences: Zustand selectors must stay narrow, event application must stay centralized, and referential integrity needs unit tests.
 
-## ADR-006: 검증 전략
+## ADR-006: Verification strategy
 
-- 상태: 채택
-- 날짜: 2026-08-29
-- 맥락: 실시간 지도, 공유 상태, 명령 확인, 반응형 데스크톱 레이아웃을 한 계층의 테스트만으로 증명하기 어렵다.
-- 결정: 도메인 전이/selector/상한에는 단위 테스트, 사용자 대면 기능 조합에는 통합 테스트, 핵심 라우트와 워크플로에는 Playwright, 시각적 지도 이동·반응형 레이아웃에는 명시적 수동 검사를 쓴다.
-- 대안: 엔드투엔드만의 커버리지는 느리고 취약하다. 단위만의 커버리지는 라우트와 상호작용 동작을 증명하지 못한다.
-- 결과: 구현 커밋 전에 lint, 타입 검사, Vitest, 프로덕션 빌드를 돌리고, 기능 마일스톤에서 Playwright를 돌린다.
+- Status: accepted
+- Date: 2026-08-29
+- Context: A live map, shared state, command confirmation, and responsive desktop layout are hard to prove with only one test layer.
+- Decision: Use unit tests for domain transitions/selectors/caps, integration tests for user-facing feature combinations, Playwright for core routes and workflows, and explicit manual checks for visual map motion and responsive layout.
+- Alternatives: End-to-end-only coverage is slow and brittle. Unit-only coverage does not prove route and interaction behavior.
+- Consequences: Run lint, typecheck, Vitest, and the production build before an implementation commit, and run Playwright at feature milestones.
 
-## ADR-007: 초기 스캐폴드 의존성 경계
+## ADR-007: Initial scaffold dependency boundary
 
-- 상태: 채택
-- 날짜: 2026-08-30
-- 맥락: 첫 실행 가능한 셸에는 라우팅과 품질 도구가 필요하지만, Mock 엔진·지도·차트는 아직 없다.
-- 결정: React, React DOM, React Router, Vite, TypeScript, ESLint, Vitest, React Testing Library, JSDOM, Playwright를 설치하고 고정한다. 당시 최신 TypeScript 7 대신 TypeScript 6.0.3을 쓴다. 선택한 `typescript-eslint` 릴리스가 TypeScript 6.0.x까지 호환을 선언하기 때문이다. MapLibre GL JS, Zustand, Recharts는 각각을 소비하는 첫 구현 증분까지 미룬다. CSS 프레임워크가 아니라 CSS custom properties와 CSS Modules를 쓴다.
-- 대안: 목표 스택 전체를 처음에 설치하면 쓰이지 않는 브라우저 코드와 설정이 더해진다. 메타프레임워크는 이 클라이언트 전용 프로토타입 밖의 서버와 배포 결정을 더한다. 유틸리티 CSS 프레임워크는 재사용 컴포넌트가 있기 전에 두 번째 스타일 어휘를 도입한다.
-- 결과: 초기 앱에는 지도 SDK, 전역 상태 store, 차트 라이브러리가 없었다. 환경 변수와 라우트 플레이스홀더는 그 기능이 동작하는 척하지 않고 문서화한다.
+- Status: accepted
+- Date: 2026-08-30
+- Context: The first runnable shell needs routing and quality tools, but the mock engine, map, and charts are not there yet.
+- Decision: Install and pin React, React DOM, React Router, Vite, TypeScript, ESLint, Vitest, React Testing Library, JSDOM, and Playwright. Use TypeScript 6.0.3 instead of then-latest TypeScript 7, because the chosen `typescript-eslint` release declared compatibility only through TypeScript 6.0.x. Defer MapLibre GL JS, Zustand, and Recharts until the first implementation increment that consumes each. Use CSS custom properties and CSS Modules rather than a CSS framework.
+- Alternatives: Installing the whole target stack up front adds unused browser code and config. A meta-framework adds server and deploy decisions outside this client-only prototype. A utility CSS framework introduces a second style vocabulary before reusable components exist.
+- Consequences: The initial app had no map SDK, global state store, or chart library. Environment variables and route placeholders document those features without pretending they work.
 
-## ADR-008: 결정적 함대 도메인, 저장소, store 경계
+## ADR-008: Deterministic fleet domain, repository, and store boundary
 
-- 상태: 채택
-- 날짜: 2026-08-30
-- 맥락: 화면을 구현하기 전에 재현 가능하고 StrictMode/HMR에서 안전하며 이후 transport로 교체 가능한 진실의 소스가 필요하다.
-- 결정:
-  - 공유 `Vehicle`, `PositionSample`, `Telemetry`, `SensorHealth`, `Alert`, `AnalyticsSample`, `VehicleCommand`, `OperationsItem`, 스냅샷, 이벤트 배치 계약을 `src/domain/` 아래에 정의한다. 기능 코드는 화면 로컬 복사본을 선언하지 않고 이 계약을 소비해야 한다.
-  - 한정된 가상 `Haedam autonomous driving test district` 안에 가상 차량 12대를 초기화한다. 초기 스냅샷은 항상 `normal`, `warning`, `critical`, `offline`을 포함하고, 건강과 이동은 독립 차원으로 남는다.
-  - 시드 PRNG와 주입된 epoch-밀리초 시계를 쓴다. Mock 저장소가 PRNG 진행을 소유하고 tick마다 타입이 있는 배치 하나를 내어, store가 관련 차량과 분석 변경을 한 트랜잭션에 적용하게 한다.
-  - `FleetRepository`는 실제 어댑터가 구현할 수 있는 스냅샷, 이벤트 구독, 수명주기, 주기, 명령, 운영 능력으로 한정한다. 결정적 주의, 심각, 오프라인, 강제 명령 결과 트리거는 Mock 시나리오 컨트롤러가 따로 노출한다.
-  - 오프라인 차량은 `idle`, 속도 `0`, 통신 `offline`, 모든 센서 `unavailable`이 된다. 이후 `vehicle-updated` tick 이벤트를 받지 않아, 명시적 시나리오 전이까지 위치와 `lastUpdatedAt`이 stale로 남는다.
-  - 차량당 위치 샘플 최대 60, 알림 100, 분석 샘플 120, 명령 50을 유지한다. 저장소 `start`, `stop`, unsubscribe 연산은 멱등이다. 주기를 바꾸면 interval을 추가하지 않고 교체한다.
-  - Zustand 상태를 `domain`, `transport`, `ui`로 나눈다. 이벤트 배치는 `domain`과 transport 메타데이터만 갱신하고, 선택은 `ui`만 갱신한다. 좁은 selector와 신원 캐시가 명령/UI만의 변경이 차량 요약을 다시 만들지 못하게 한다.
-  - 참조 카운트 런타임으로 저장소를 마운트한다. 첫 소비자가 구독하고 시작하고, 마지막 cleanup이 구독을 해제하고 멈춘다. HMR dispose 훅이 같은 cleanup 경계를 호출한다.
-- 대안: 기능 소유 fixture는 ID와 텔레메트리를 복제한다. store 소유 타이머는 transport와 뷰 수명을 결합한다. 차량마다 store 갱신 하나를 내면 부분 갱신된 요약이 노출된다. Mock WebSocket 서버는 UI가 소비하기 전에 프로세스와 재연결 복잡성을 더한다.
-- 결과: 데이터 흐름은 `seed + clock -> 결정적 시나리오 -> MockFleetRepository -> FleetEventBatch -> Zustand domain 슬라이스 -> 캐시된 selector -> 기능 뷰`이다.
+- Status: accepted
+- Date: 2026-08-30
+- Context: Before implementing screens, a source of truth is needed that is reproducible, safe under StrictMode/HMR, and later replaceable by another transport.
+- Decision:
+  - Define shared `Vehicle`, `PositionSample`, `Telemetry`, `SensorHealth`, `Alert`, `AnalyticsSample`, `VehicleCommand`, `OperationsItem`, snapshot, and event-batch contracts under `src/domain/`. Feature code must consume these contracts and must not declare screen-local copies.
+  - Initialize 12 virtual vehicles inside a bounded virtual `Haedam autonomous driving test district`. The initial snapshot always includes `normal`, `warning`, `critical`, and `offline`, and health and motion remain independent dimensions.
+  - Use a seeded PRNG and an injected epoch-millisecond clock. The mock repository owns PRNG progress and emits one typed batch per tick so the store can apply related vehicle and analytics changes in one transaction.
+  - Limit `FleetRepository` to snapshot, event subscription, lifecycle, interval, command, and operations capabilities a real adapter can implement. Deterministic warning, critical, offline, and forced command-result triggers are exposed separately by the mock scenario controller.
+  - Offline vehicles become `idle`, speed `0`, communication `offline`, and all sensors `unavailable`. They do not receive later `vehicle-updated` tick events, so position and `lastUpdatedAt` stay stale until an explicit scenario transition.
+  - Keep at most 60 position samples per vehicle, 100 alerts, 120 analytics samples, and 50 commands. Repository `start`, `stop`, and unsubscribe operations are idempotent. Changing the interval replaces it instead of adding another.
+  - Split Zustand state into `domain`, `transport`, and `ui`. Event batches update `domain` and transport metadata only; selection updates `ui` only. Narrow selectors and identity caches prevent command/UI-only changes from rebuilding vehicle summaries.
+  - Mount the repository with a reference-counted runtime. The first consumer subscribes and starts; the last cleanup unsubscribes and stops. An HMR dispose hook calls the same cleanup boundary.
+- Alternatives: Feature-owned fixtures duplicate IDs and telemetry. Store-owned timers couple transport to view lifetime. Emitting one store update per vehicle exposes partially updated summaries. A mock WebSocket server adds process and reconnect complexity before UI consumption.
+- Consequences: Data flow is `seed + clock -> deterministic scenario -> MockFleetRepository -> FleetEventBatch -> Zustand domain slice -> cached selectors -> feature views`.
 
-## ADR-009: API 키 없는 MapLibre 실시간 함대 지도
+## ADR-009: Keyless MapLibre live fleet map
 
-- 상태: 채택
-- 날짜: 2026-08-30
-- 맥락: 12대 실시간 지도를 렌더해야 하고, 로컬 시작은 벤더 토큰에 의존할 수 없다.
-- 결정:
-  - MapLibre GL JS `6.6.0`만 설치한다. `createFleetMapView` 어댑터와 GeoJSON 소스(`fleet-vehicles`, `fleet-vehicle-trail`)로 지도를 구동해, tick 갱신이 마커를 다시 만들지 않고 안정적인 소스 id에 `setData`를 호출하게 한다.
-  - 기본은 키 없는 OpenFreeMap Positron 스타일 URL이다. 선택적 `VITE_MAP_STYLE_URL` / `VITE_MAP_TILE_URL`로 덮어쓸 수 있다. 스타일 또는 타일 실패는 Carto 래스터 스타일, 이어서 배경 전용 폴백으로 전환하고 애플리케이션을 unmount하지 않는다.
-  - `normal`, `warning`, `critical`, `offline`을 색, 캔버스 도형, 범례 텍스트, 접근성 라벨로 부호화한다. 건강 도형은 축 정렬을 유지하고, 진행 방향은 별도 heading chevron 심볼이 `headingDegrees`로 회전한다. 선택은 기존 Zustand `ui.selectedVehicleId`에 있어 마커 클릭, 키보드, 팝업, 상세 패널이 맞춘다.
-  - 카메라는 첫 로드에 한 번 맞추고, 이후에는 명시적 "Fit to fleet" / "View selected vehicle"에서만 다시 맞춘다. 개발에서 GL worker가 해석되도록 MapLibre를 Vite `optimizeDeps`에서 제외한다.
-- 대안: `react-map-gl`은 어댑터가 안정되기 전에 또 다른 래퍼를 더한다. HTML `Marker` 객체는 키를 달기 쉽지만 다시 만들면 깜박이기 쉽다. Mapbox 토큰 스타일은 로컬 설정을 막는다.
-- 결과: Vitest는 WebGL을 호스팅할 수 없어 단위와 통합 테스트가 `maplibre-gl`을 mock한다. Playwright Chromium과 실제 브라우저 세션이 타일, 마커, 팝업, 궤적, 뷰포트를 검증한다.
+- Status: accepted
+- Date: 2026-08-30
+- Context: A live map of 12 vehicles must render, and local start cannot depend on a vendor token.
+- Decision:
+  - Install MapLibre GL JS `6.6.0` only. Drive the map with a `createFleetMapView` adapter and GeoJSON sources (`fleet-vehicles`, `fleet-vehicle-trail`) so tick updates call `setData` on stable source ids instead of recreating markers.
+  - Default to a keyless OpenFreeMap Positron style URL. Optional `VITE_MAP_STYLE_URL` / `VITE_MAP_TILE_URL` can override it. Style or tile failure switches to a Carto raster style, then a background-only fallback, without unmounting the application.
+  - Encode `normal`, `warning`, `critical`, and `offline` with color, canvas shape, legend text, and accessibility labels. Health shapes stay axis-aligned; heading is a separate chevron symbol that rotates by `headingDegrees`. Selection lives on the existing Zustand `ui.selectedVehicleId` so marker clicks, keyboard, popups, and the detail panel stay aligned.
+  - Fit the camera once on first load, then again only from explicit "Fit to fleet" / "View selected vehicle". Exclude MapLibre from Vite `optimizeDeps` in development so the GL worker can be resolved.
+- Alternatives: `react-map-gl` adds another wrapper before the adapter is stable. HTML `Marker` objects are easy to key but flicker when recreated. Mapbox token styles block local setup.
+- Consequences: Vitest cannot host WebGL, so unit and integration tests mock `maplibre-gl`. Playwright Chromium and real browser sessions verify tiles, markers, popups, trails, and viewports.
 
-## ADR-010: 공유 선택 store 위의 함대 관제 대시보드
+## ADR-010: Fleet operations dashboard on a shared selection store
 
-- 상태: 채택
-- 날짜: 2026-08-30
-- 맥락: 두 번째 Mock 소스나 두 번째 선택 id 없이 `/fleet`에서 KPI, 목록, 필터, 상세를 보여 줘야 한다.
-- 결정:
-  - KPI 건수는 `selectFleetSummary`에서 구동한다. 건강(`normal`, `warning`, `critical`, `offline`)과 이동(`moving` / Moving, `idle` / Idle)은 독립이며, 각 가족은 차량 합과 같다.
-  - 접근 가능한 표의 열은 차량 신원, 건강, 속도, 배터리, 마지막 갱신이다. 행은 메모이즈되고 안정적인 차량 id로 정렬되어 tick이 목록을 뒤섞지 못하게 한다.
-  - 상태와 텍스트 필터는 Zustand가 아니라 `FleetMonitor` 뷰 상태에 둔다. 지도는 전체 함대를 계속 그린다. KPI 건강 버튼과 필터 칩은 같은 질의를 공유한다.
-  - `ui.selectedVehicleId`가 유일한 선택이다. 현재 질의로 선택 차량이 숨겨지면 id를 유지하고, 지도 강조와 상세 패널을 유지하고, 행을 생략하고, 초기화 동작이 있는 명시적 안내를 보여준다. 선택을 자동으로 지우지 않는다.
-  - 주의, 심각, 오프라인을 배지 심볼, 텍스트, 정적 좌측 처리로 부호화한다. 심각 행을 깜박이지 않는다.
-  - 기능 UI는 여전히 store만 읽고 `fleetScenario`를 import하지 않는다.
-- 대안: 목록과 함께 지도를 필터하면 선택 마커가 숨는다. 필터 변경에 선택을 지우면 운영자 맥락이 떨어진다. 필터 상태를 Zustand에 두면 뷰 관심사를 공유 UI 슬라이스에 결합한다.
-- 결과: 1280x720은 목록과 상세를 내부 스크롤 영역에 두어 100dvh 셸이 잘리지 않게 한다.
+- Status: accepted
+- Date: 2026-08-30
+- Context: `/fleet` must show KPIs, list, filters, and detail without a second mock source or a second selection id.
+- Decision:
+  - KPI counts are driven by `selectFleetSummary`. Health (`normal`, `warning`, `critical`, `offline`) and motion (`moving` / Moving, `idle` / Idle) are independent, and each family equals the vehicle total.
+  - Accessible table columns are vehicle identity, health, speed, battery, and last update. Rows are memoized and sorted by a stable vehicle id so ticks cannot reshuffle the list.
+  - Status and text filters live in `FleetMonitor` view state, not Zustand. The map keeps drawing the full fleet. KPI health buttons and filter chips share the same query.
+  - `ui.selectedVehicleId` is the only selection. If the current query hides the selected vehicle, keep the id, keep map highlight and the detail panel, omit the row, and show an explicit notice with a reset action. Do not clear selection automatically.
+  - Encode warning, critical, and offline with badge symbol, text, and a static left treatment. Do not blink critical rows.
+  - Feature UI still reads the store only and does not import `fleetScenario`.
+- Alternatives: Filtering the map with the list hides the selected marker. Clearing selection on filter change drops operator context. Putting filter state in Zustand couples a view concern into the shared UI slice.
+- Consequences: At 1280x720 the list and detail sit in an inner scroll region so the 100dvh shell does not clip.
 
-## ADR-011: 실시간 알림 센터와 Mock 기반 함대 분석
+## ADR-011: Live alert center and mock-backed fleet analytics
 
-- 상태: 채택
-- 날짜: 2026-08-30
-- 맥락: 두 번째 fixture 없이 실시간 알림과 `/insights` 차트가 같은 엔진을 읽어야 한다.
-- 결정:
-  - 알림을 공유 도메인 컬렉션에 둔다. 셸 유틸리티 바의 실시간 배너는 마운트 이후 나타나는 id만 알려, 스냅샷 이력이 토스트하지 않고 같은 `alert.id`가 두 번 쌓이지 않게 한다. 배너는 운영자 작업을 덮지 않고 지도와 표 위에 있다.
-  - 세 우선순위 — `info`, `warning`, `critical` — 를 색, 심볼, 텍스트로 제시한다. 초기 시나리오 기록은 정상 차량 두 대에 `status-info`를 포함하고, 건강 전이는 기존 저장소 트리거로 주의/심각 알림을 계속 올린다.
-  - 검색 가능한 이력을 `/insights`에 두고 발생 시각, 차량, 분류, 우선순위, 메시지를 둔다. 필터는 우선순위, 분류, 선택적 확인 상태, 텍스트 검색을 조합한다. 확인은 UI 슬라이스 상태만이다.
-  - 실시간 또는 이력 알림을 선택하면 `ui.selectedVehicleId`를 쓰고 `/fleet`으로 이동한다. 데모 버튼은 가짜 UI 이벤트가 아니라 `FleetScenarioController.triggerScenario`를 호출한다.
-  - 맞는 `react-is` `19.2.8`과 함께 Recharts `3.10.1`을 설치한다. 차트 시리즈는 120초 창과 60샘플 상한의 `buildAnalyticsChartModel(selectAnalytics)`이다. 애니메이션은 끈다. 배터리는 실선, 속도는 점선과 두 번째 축, 건강 막대는 색만의 부호화가 되지 않도록 라벨과 심볼을 유지한다.
-- 대안: 지도 위 오버레이 토스트는 관제 작업을 가린다. 차트 전용 fixture는 실시간 함대와 드리프트한다. 저장소를 통한 확인은 실제 어댑터가 필요 없는 transport 메서드를 더한다.
-- 결과: 프로덕션 번들은 Recharts와 함께 커진다. 기능 UI는 여전히 `fleetScenario`를 import하면 안 된다.
+- Status: accepted
+- Date: 2026-08-30
+- Context: Live alerts and `/insights` charts must read the same engine without a second fixture.
+- Decision:
+  - Keep alerts in a shared domain collection. The live banner in the shell utility bar announces only ids that appear after mount, so snapshot history does not toast and the same `alert.id` does not stack twice. The banner sits above the map and table without covering operator work.
+  - Present three priorities — `info`, `warning`, `critical` — with color, symbol, and text. The initial scenario record includes `status-info` on two normal vehicles, and health transitions continue to raise warning/critical alerts through existing repository triggers.
+  - Put searchable history on `/insights` with occurred-at, vehicle, category, priority, and message. Filters combine priority, category, optional acknowledgement, and text search. Acknowledgement is UI-slice state only.
+  - Selecting a live or history alert writes `ui.selectedVehicleId` and navigates to `/fleet`. Demo buttons call `FleetScenarioController.triggerScenario` rather than fake UI events.
+  - Install Recharts `3.10.1` with matching `react-is` `19.2.8`. Chart series are `buildAnalyticsChartModel(selectAnalytics)` with a 120-second window and a 60-sample cap. Animation is off. Battery is a solid line, speed is a dashed line on a second axis, and health bars keep labels and symbols so they are not color-only encoding.
+- Alternatives: Overlay toasts on the map hide operations work. Chart-only fixtures drift from the live fleet. Acknowledgement through the repository would add a transport method a real adapter does not need.
+- Consequences: The production bundle grows with Recharts. Feature UI still must not import `fleetScenario`.
 
-## ADR-012: Mock 명령 워크플로와 정비 운영
+## ADR-012: Mock command workflow and maintenance operations
 
-- 상태: 채택
-- 날짜: 2026-08-30
-- 맥락: 백엔드 없이 차량 상세에서 확인된 명령과 전용 운영 뷰로 가는 운영자 경로가 필요하다.
-- 결정:
-  - 명령을 공유 `VehicleCommand` 계약에 둔다. 종류는 `emergency-stop`, `return-to-base`, `reroute`이다. 위험은 모델에 있다 (`high` / `low`). 고위험 종류는 대상 차량, 명령, 영향을 이름 붙인 접근 가능한 확인 대화상자가 필요하다. 저위험 `reroute`는 즉시 보낸다. 모든 제어는 대상 차량과 시뮬레이션임을 명시한다.
-  - 상태는 `queued` → `sent` → `succeeded`/`failed`이다. 저장소는 차량당 두 번째 진행 중 명령을 거부한다. 오프라인 차량은 결정적으로 실패한다. `sent`로 남은 명령은 3 tick 후 시간 초과한다. 무작위 전송 실패는 제거해 데모와 테스트가 결정적으로 남게 한다.
-  - 성공한 `emergency-stop`은 `commandHold: 'stopped'`, 속도 `0`, idle 이동, `command-applied` 알림을 설정한다. 이후 tick은 다른 명령까지 차량을 정지 상태로 둔다. 실패는 텔레메트리를 바꾸지 않고 `command-failed`를 올린다. 기능 UI는 여전히 `fleetScenario`를 import하지 않는다.
-  - `/operations` 축으로 **정비 일정**을 고른다. 충전은 이미 배터리 텔레메트리로 보이고, 배차는 실시간 함대 지도와 겹친다. 시나리오는 차량당 하나, 같은 `vehicleId`로 `endsAt` 창, 상태 전이, 겹침/날짜 가드가 있는 정비 기록 12건을 시드한다.
-- 대안: `window.confirm`는 더 빠르지만 포커스 트랩되고 테스트 가능한 대화상자가 아니다. 한 페이지에 충전, 배차, 정비를 섞으면 데모가 희석된다. `queued`와 같은 tick에 명령을 완료하면 UI가 진행 중 상태를 보여 주지 못한다.
-- 결과: 함대 상세 패널이 명령 스트립을 호스팅하고 1280x720에서 내부 스크롤이 필요할 수 있다. 명령 결과는 시뮬레이션 tick 2회(~2초)가 걸린다.
+- Status: accepted
+- Date: 2026-08-30
+- Context: Without a backend, there must be an operator path from confirmed commands on vehicle detail to a dedicated operations view.
+- Decision:
+  - Keep commands on the shared `VehicleCommand` contract. Kinds are `emergency-stop`, `return-to-base`, and `reroute`. Risk lives on the model (`high` / `low`). High-risk kinds need an accessible confirmation dialog that names the target vehicle, command, and impact. Low-risk `reroute` is sent immediately. Every control states the target vehicle and that this is a simulation.
+  - Status is `queued` → `sent` → `succeeded`/`failed`. The repository rejects a second in-flight command per vehicle. Offline vehicles fail deterministically. Commands left `sent` time out after 3 ticks. Random send failure is removed so demos and tests stay deterministic.
+  - A successful `emergency-stop` sets `commandHold: 'stopped'`, speed `0`, idle motion, and a `command-applied` alert. Later ticks leave the vehicle stopped until another command. A successful `return-to-base` sets `commandHold: 'returning'` and heading toward the depot (service-area center). Mock ticks time-compress remaining distance so arrival is visible in a 90-second demo, snap inside depot `DEPOT_ARRIVAL_KM`, then set `commandHold: 'charging'`, speed 0, idle. While charging, battery rises at a constant rate per second; reaching `CHARGE_COMPLETE_PERCENT` clears the hold and resumes patrol. Already at the depot is an immediate charging hold. Patrol battery drain is proportional only to distance traveled, not a fixed per-tick decrease. Failure does not change telemetry and raises `command-failed`. Feature UI still does not import `fleetScenario`.
+  - Choose a **maintenance schedule** as the `/operations` axis. Charging is already visible in battery telemetry, and dispatch overlaps the live fleet map. The scenario seeds 12 maintenance records, one per vehicle, with the same `vehicleId`, an `endsAt` window, status transitions, and overlap/date guards.
+- Alternatives: `window.confirm` is faster but is not a focus-trapped, testable dialog. Mixing charge, dispatch, and maintenance on one page dilutes the demo. Completing a command on the same tick as `queued` prevents the UI from showing in-flight status.
+- Consequences: The fleet detail panel hosts the command strip and may need inner scroll at 1280x720. Command results take 2 simulation ticks (~2 seconds).
 
-## ADR-013: 통합 운영자 워크플로와 데스크톱 품질 경계
+## ADR-013: Integrated operator workflow and desktop quality boundary
 
-- 상태: 채택
-- 날짜: 2026-08-30
-- 맥락: 새 제품 축 없이 일관된 경로, 반복 가능한 사건, 라우트 간 선택, 정직한 저하 상태, 접근성/반응형 동작이 필요하다.
-- 결정:
-  - `/fleet`을 KPI와 명시적 Mock 데모 제어, 이어서 실시간 지도, 차량 목록/상세, 알림, 명령 동작 순으로 둔다. 주요 동작을 보이게 두고 오버플로 메뉴를 더하지 않는다.
-  - 고정 대상 `vehicle-01`을 위한 작은 **Demo only · Mock** 제어 하나를 제공한다: 정상으로 리셋, 주의로 전이, 실시간 알림과 함께 심각으로 전이, 이어서 공유 알림/차트 뷰를 연다. 패널은 제품 제어가 아니라고 명시한다. 명령 확인은 데모 패널에 복제하지 않고 차량 상세에 남긴다.
-  - `ui.selectedVehicleId`를 유일한 라우트 간 선택 소스로 둔다. 알림과 운영이 그 ID를 쓰고 읽는다. 로컬 필터와 운영 행 폴백은 두 번째 선택 차량 store를 만들지 않는다. 안정적인 신원/디렉터리 selector와 좁은 transport selector를 써서 관련 없는 tick이 모든 라우트 면을 다시 렌더하지 않게 한다.
-  - stopped, connecting, live, error 옆에 transport 수명주기에 `paused`를 더한다. 일시 중지는 리스너나 마지막 스냅샷을 지우지 않고 Mock interval을 멈춘다. 명령·시나리오·운영 배치가 도착해도 `applyBatch`는 paused를 live로 덮지 않는다. 지도, 목록, 분석, 운영, 명령은 유지된 데이터가 stale이라고 하고, 변경 제어는 live까지 비활성이다.
-  - 코드 enum은 영어로 두고 프레젠테이션 모듈에서만 번역한다. Asia/Seoul 시각, 속도, 배터리, 일정 창 서식을 중앙화한다.
-  - 1024px를 지원하는 최소 데스크톱 너비로 둔다. Playwright와 실제 브라우저에서 1440x900, 1280x720, 1024x900을 검증한다. 1024에서 내부 작업 공간 스크롤을 쓰고, 더 좁은 모바일/태블릿 레이아웃은 이 프로토타입에서 명시적으로 제외한다.
-  - 키보드 행 선택, skip link, 랜드마크/제목, 접근성 이름, 보이는 포커스, 모달 트랩/Escape/복귀, 텍스트+심볼 상태, reduced motion, 대표 4.5:1 대비를 검증한다. 테스트가 라우트 변경 후 단일 리스너/타이머와 상한 이력/레이어를 어서트할 수 있도록 개발에서만 Mock 저장소 진단을 노출한다.
-- 대안: 스크립트된 전체 화면 데모 모드는 Mock 메커니즘을 제품 동작처럼 위장한다. 두 번째 라우트 로컬 선택 store는 개별 화면을 단순하게 하지만 운영자 서사를 깨뜨린다. 모바일 지원은 이 데스크톱 프로토타입 밖의 별도 상호작용/레이아웃 설계가 필요하다.
-- 결과: 공개 지도 타일과 큰 MapLibre/Recharts 번들은 외부/성능 위험으로 남고, 결정적 사건과 폴백 베이스맵이 데모를 쓸 수 있게 유지한다.
+- Status: accepted
+- Date: 2026-08-30
+- Context: Without a new product axis, consistent paths, repeatable incidents, cross-route selection, honest degraded states, and accessibility/responsive behavior are required.
+- Decision:
+  - Put `/fleet` in this order: KPIs and explicit mock demo controls, then the live map, vehicle list/detail, alerts, and command actions. Keep primary actions visible; do not add an overflow menu.
+  - Provide one small **Demo only · Mock** control for a fixed target `vehicle-01`: reset to normal, transition to warning, transition to critical with a live alert, optional **Force offline**, then open the shared alerts/charts view. The panel states it is not a product control. Command confirmation stays on vehicle detail and is not duplicated on the demo panel.
+  - Keep `ui.selectedVehicleId` as the only cross-route selection source. Alerts and operations write and read that ID. Local filters and operations-row fallbacks do not create a second selected-vehicle store. Use stable identity/directory selectors and narrow transport selectors so unrelated ticks do not re-render every route surface.
+  - Add `paused` to the transport lifecycle beside stopped, connecting, live, and error. Pause stops the mock interval without clearing listeners or the last snapshot. If command, scenario, or operations batches arrive, `applyBatch` does not overwrite paused with live. Map, list, analytics, operations, and commands say retained data is stale, and mutating controls stay disabled until live.
+  - Keep code enums in English and translate only in presentation modules. Centralize Asia/Seoul time, speed, battery, and schedule-window formatting.
+  - Treat 1024px as the minimum supported desktop width. Verify 1440x900, 1280x720, and 1024x900 in Playwright and a real browser. Use inner workspace scroll at 1024, and explicitly exclude narrower mobile/tablet layouts from this prototype.
+  - Verify keyboard row selection, skip link, landmarks/headings, accessible names, visible focus, modal trap/Escape/return, text+symbol status, reduced motion, and representative 4.5:1 contrast. Expose mock repository diagnostics in development only so tests can assert a single listener/timer and bounded history/layers after route changes.
+- Alternatives: A scripted full-screen demo mode disguises mock mechanics as product behavior. A second route-local selection store simplifies individual screens but breaks the operator narrative. Mobile support needs a separate interaction/layout design outside this desktop prototype.
+- Consequences: Public map tiles and the large MapLibre/Recharts bundle remain external/performance risks, while deterministic incidents and a fallback basemap keep the demo usable.

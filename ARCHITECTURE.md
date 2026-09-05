@@ -1,65 +1,65 @@
-# 아키텍처
+# Architecture
 
-이 문서는 현재 구현을 설명한다. [`docs/DECISIONS.md`](./docs/DECISIONS.md) ADR-001부터 ADR-013을 따른다.
+This document describes the current implementation. It follows ADR-001 through ADR-013 in [`docs/DECISIONS.md`](./docs/DECISIONS.md).
 
-## 소스 트리
+## Source tree
 
-`public/` 디렉터리는 없다. 진입점은 [`index.html`](./index.html) → [`src/main.tsx`](./src/main.tsx)이다.
+There is no `public/` directory. The entry point is [`index.html`](./index.html) → [`src/main.tsx`](./src/main.tsx).
 
 ```text
 .
 ├── index.html
 ├── src/
-│   ├── main.tsx                 # StrictMode, BrowserRouter, 토큰 + 전역 CSS
-│   ├── vite-env.d.ts            # 공개 지도 설정 + 개발 진단 타입
+│   ├── main.tsx                 # StrictMode, BrowserRouter, tokens + global CSS
+│   ├── vite-env.d.ts            # public map config + development diagnostics types
 │   ├── app/
-│   │   ├── App.tsx              # 라우트: /, /fleet, /insights, /operations, *
-│   │   ├── AppLayout.tsx        # skip link, Header, 유틸리티 바, main, FleetRuntime
+│   │   ├── App.tsx              # routes: /, /fleet, /insights, /operations, *
+│   │   ├── AppLayout.tsx        # skip link, Header, utility bar, main, FleetRuntime
 │   │   ├── ErrorBoundary.tsx
-│   │   └── FleetRuntime.tsx     # 참조 카운트 저장소 마운트
+│   │   └── FleetRuntime.tsx     # reference-counted repository mount
 │   ├── components/
 │   │   ├── Header.tsx           # Fleet / Insights / Operations
 │   │   ├── ConnectionStatus.tsx
 │   │   ├── GlobalNoticeRegion.tsx
 │   │   └── transportPresentation.ts
-│   ├── domain/                  # 공유 계약, reducer, 불변식, 명령/운영 규칙
-│   ├── simulation/              # 시드, PRNG, 시나리오, 명령 물리
+│   ├── domain/                  # shared contracts, reducer, invariants, command/operations rules
+│   ├── simulation/              # seed, PRNG, scenario, command physics
 │   ├── repositories/            # FleetRepository + MockFleetRepository
-│   ├── store/                   # Zustand domain / transport / ui + selector
-│   ├── presentation/formatters.ts  # Asia/Seoul 일시, 속도, 배터리
+│   ├── store/                   # Zustand domain / transport / ui + selectors
+│   ├── presentation/formatters.ts  # Asia/Seoul datetime, speed, battery
 │   ├── pages/                   # FleetPage, InsightsPage, OperationsPage, NotFoundPage
 │   ├── features/
-│   │   ├── map/                 # MapLibre 어댑터, 레이어, 범례, FleetMonitor
-│   │   ├── vehicles/            # KPI, 필터, 표, 배지, 상세
+│   │   ├── map/                 # MapLibre adapter, layers, legend, FleetMonitor
+│   │   ├── vehicles/            # KPIs, filters, table, badges, detail
 │   │   ├── demo/                # MockDemoControls
-│   │   ├── alerts/              # 실시간 배너, 이력, 질의
-│   │   ├── analytics/           # Recharts 뷰 모델 + 차트
-│   │   ├── commands/            # 패널, 확인 대화상자
-│   │   └── operations/          # 정비 일정
+│   │   ├── alerts/              # live banners, history, queries
+│   │   ├── analytics/           # Recharts view model + charts
+│   │   ├── commands/            # panel, confirmation dialog
+│   │   └── operations/          # maintenance schedule
 │   ├── styles/                  # tokens.css, global.css
-│   └── test/                    # Vitest 설정, MapLibre stub, 차량 팩토리
-├── tests/e2e/                   # Playwright 스펙
+│   └── test/                    # Vitest setup, MapLibre stub, vehicle factory
+├── tests/e2e/                   # Playwright specs
 ├── scripts/                     # docs:check
-└── docs/                        # ADR
+└── docs/                        # ADRs
 ```
 
-`src/pages/PagePlaceholder.tsx`는 사용하지 않는다. 기능 UI는 `src/simulation/fleetScenario.ts`를 import하면 안 된다.
+`src/pages/PagePlaceholder.tsx` is unused. Feature UI must not import `src/simulation/fleetScenario.ts`.
 
-컴포넌트 책임:
+Component responsibilities:
 
-| 모듈 | 역할 |
+| Module | Role |
 |---|---|
-| `App` | 라우트 표만 |
-| `AppLayout` | 셸 랜드마크, `FleetRuntime`, 연결 상태, 실시간 알림 영역 |
-| `FleetPage` / `FleetMonitor` | KPI → Mock 데모 → 지도 → 목록/상세/명령 |
-| `FleetMap` + `createFleetMapView` | MapLibre 인스턴스, 소스, 클릭, 팝업, 카메라 |
+| `App` | Route table only |
+| `AppLayout` | Shell landmarks, `FleetRuntime`, connection status, live alert region |
+| `FleetPage` / `FleetMonitor` | KPI → mock demo → map → list/detail/commands |
+| `FleetMap` + `createFleetMapView` | MapLibre instance, sources, clicks, popups, camera |
 | `InsightsPage` | `FleetCharts` + `AlertHistory` |
 | `OperationsPage` | `OperationsSchedule` |
-| `mockFleetRepository` / `fleetStore` | `fleetStore.ts`의 프로세스 전역 싱글톤 |
+| `mockFleetRepository` / `fleetStore` | Process-wide singleton in `fleetStore.ts` |
 
-의존 방향: `pages` → `features` → `store` / `domain` / `presentation`. `store` → `repositories` → `simulation` + `domain`. `features`는 store 액션을 통하지 않고 `MockFleetRepository`를 import하지 않는다.
+Dependency direction: `pages` → `features` → `store` / `domain` / `presentation`. `store` → `repositories` → `simulation` + `domain`. Features do not import `MockFleetRepository` except through store actions.
 
-## 데이터 흐름
+## Data flow
 
 ```mermaid
 flowchart LR
@@ -74,42 +74,42 @@ flowchart LR
   ui -->|"sendCommand / updateOperation / triggerScenario"| repo
 ```
 
-1. `createFleetScenario({ seed, now, random })`가 차량 12대, 궤적, 초기 알림, 분석 샘플 1개, 정비 행 12개, 빈 명령을 만든다.
-2. `MockFleetRepository`가 그 스냅샷, PRNG, 대기 명령 큐, interval을 소유한다.
-3. `createFleetStore(repository, scenarioController)`가 `domain`(스냅샷), `transport`(`stopped` \| `connecting` \| `live` \| `paused` \| `error`), `ui`(`selectedVehicleId`, `acknowledgedAlertIds`)를 보유한다.
-4. `createFleetRuntime`은 첫 `mount()`에서 `transport=connecting`, `subscribe(applyBatch)`, `start()`, `transport=live`이다. 각 배치는 `applyFleetEventBatch`와, 축출된 알림의 확인 ID 정리이다.
-5. 뷰는 `useFleetStore(selector)`로 읽는다. 선택과 확인은 `ui`만 갱신한다. `sendCommand` / `updateOperation` / `triggerScenario` / pause / resume은 저장소를 호출하고, 도메인 변경은 배치로 돌아온다.
+1. `createFleetScenario({ seed, now, random })` creates 12 vehicles, trails, initial alerts, one analytics sample, 12 maintenance rows, and empty commands.
+2. `MockFleetRepository` owns that snapshot, the PRNG, the pending command queue, and the interval.
+3. `createFleetStore(repository, scenarioController)` holds `domain` (snapshot), `transport` (`stopped` \| `connecting` \| `live` \| `paused` \| `error`), and `ui` (`selectedVehicleId`, `acknowledgedAlertIds`).
+4. `createFleetRuntime` on the first `mount()` sets `transport=connecting`, `subscribe(applyBatch)`, `start()`, then `transport=live`. Each batch is `applyFleetEventBatch` plus cleanup of acknowledgement IDs for evicted alerts.
+5. Views read with `useFleetStore(selector)`. Selection and acknowledgement update `ui` only. `sendCommand` / `updateOperation` / `triggerScenario` / pause / resume call the repository, and domain changes come back as batches.
 
-UI 필터(차량, 알림, 운영 질의)는 Zustand가 아니라 기능의 React 상태이다.
+UI filters (vehicle, alert, and operations queries) are feature React state, not Zustand.
 
-## 실시간 처리
+## Live processing
 
-- 기본 간격: 1000ms (`DEFAULT_INTERVAL_MS`). `setIntervalMs`는 단일 핸들을 멈추고 다시 시작하며, 두 번째 타이머를 추가하지 않는다.
-- `start` / `stop` / unsubscribe는 멱등이다. `subscribe`는 그 리스너를 한 번 삭제하는 함수를 반환한다.
-- `FleetRuntime`은 React 마운트를 참조 카운트한다. StrictMode 이중 마운트는 마지막 cleanup까지 interval 하나와 리스너 하나를 유지한다. `import.meta.hot.dispose`는 `fleetRuntime.dispose()`를 호출한다.
-- 일시 중지: `repository.stop()`; 리스너는 유지; `transport.status='paused'`; 마지막 스냅샷과 `lastBatchAt`은 남는다; `live`가 아니면 UI에서 명령과 운영 변경을 비활성화한다. `applyBatch`는 paused를 `live`로 덮지 않고 `lastBatchAt`만 갱신한다. 재개: `connecting` → `start()` → `live`, 또는 throw 시 `error`.
-- Tick: 온라인 차량은 `vehicle-updated`(`cause: 'tick'`)와 `analytics-sampled` 하나를 낸다. 오프라인 차량은 그 tick에서 빠진다. 시나리오 전이는 한 배치에 `vehicle-updated`(`cause: 'scenario'`), `vehicle-health-changed`, `alert-raised`를 낸다.
-- 오프라인 규칙: idle, 속도 0, 통신 `offline`, 센서 `unavailable`, 명시적 트리거까지 stale `lastUpdatedAt` / 위치.
-- `src/domain/invariants.ts`와 `fleetReducer.ts`의 상한: 궤적 60, 알림 100, 분석 120, 명령 50. 명령은 별도 pending 맵을 써서 이력 축출이 진행 중 결과를 떨어뜨리지 못하게 한다.
-- 개발 전용 `window.__fleetDiagnostics`는 리스너 수, interval, 이력 길이를 노출한다. 프로덕션 빌드는 정의하지 않는다.
-- 개발 전용 `window.__fleetMapDiagnostics`는 Playwright용 렌더된 마커 점과 카메라 이동을 노출한다. `FleetMap`은 unmount 시 제거한다.
-- WebSocket 재연결 루프는 없다. Mock `error` transport 상태는 끊긴 소켓이 아니라 start/resume 예외이다.
+- Default interval: 1000ms (`DEFAULT_INTERVAL_MS`). `setIntervalMs` stops and restarts a single handle; it does not add a second timer.
+- `start` / `stop` / unsubscribe are idempotent. `subscribe` returns a function that deletes that listener once.
+- `FleetRuntime` reference-counts React mounts. StrictMode double-mount keeps one interval and one listener until the last cleanup. `import.meta.hot.dispose` calls `fleetRuntime.dispose()`.
+- Pause: `repository.stop()`; listeners stay; `transport.status='paused'`; the last snapshot and `lastBatchAt` remain; commands and operations changes are disabled in the UI unless `live`. `applyBatch` does not overwrite paused with `live`; it only updates `lastBatchAt`. Resume: `connecting` → `start()` → `live`, or `error` on throw.
+- Tick: online vehicles emit `vehicle-updated` (`cause: 'tick'`) and one `analytics-sampled`. Offline vehicles are omitted from that tick. Scenario transitions emit `vehicle-updated` (`cause: 'scenario'`), `vehicle-health-changed`, and `alert-raised` in one batch.
+- Offline rules: idle, speed 0, communication `offline`, sensors `unavailable`, stale `lastUpdatedAt` / position until an explicit trigger.
+- Caps in `src/domain/invariants.ts` and `fleetReducer.ts`: trail 60, alerts 100, analytics 120, commands 50. Commands use a separate pending map so history eviction cannot drop an in-flight result.
+- Development-only `window.__fleetDiagnostics` exposes listener count, interval, and history length. Production builds do not define it.
+- Development-only `window.__fleetMapDiagnostics` exposes rendered marker points and camera movement for Playwright. `FleetMap` removes it on unmount.
+- There is no WebSocket reconnect loop. Mock `error` transport is a start/resume exception, not a dropped socket.
 
-## 지도와 선택 동기화
+## Map and selection sync
 
-단일 선택 필드: `ui.selectedVehicleId`.
+Single selection field: `ui.selectedVehicleId`.
 
-기록자: 지도 레이어 클릭(`fleet-vehicle-markers`와 heading chevron `fleet-vehicle-headings`), 차량 표(클릭 / Arrow / Enter / Space), Mock 데모 `onSelectTarget`, 실시간 배너 **차량 보기**, 알림 이력 행, 운영 행. 팝업 닫기는 선택을 지운다.
+Writers: map layer clicks (`fleet-vehicle-markers` and heading chevron `fleet-vehicle-headings`), vehicle table (click / Arrow / Enter / Space), mock demo `onSelectTarget`, live banner **View vehicle**, alert history rows, operations rows. Closing a popup clears selection.
 
-판독자: 선택된 마커 아이콘, 팝업, `VehicleList` 강조, `VehicleDetailPanel`, 선택 궤적 GeoJSON, 운영 폴백(`selectedItemId` 아니면 `selectedVehicleId` 아니면 첫 가시 행).
+Readers: selected marker icon, popup, `VehicleList` highlight, `VehicleDetailPanel`, selected-trail GeoJSON, operations fallback (`selectedItemId` else `selectedVehicleId` else first visible row).
 
-지도는 항상 `orderedVehicles`(id 정렬된 전체 12대)를 그린다. 목록 필터는 마커를 숨기지 않는다. 필터로 가려진 선택은 마커와 상세를 유지하고 초기화 안내를 보여준다.
+The map always draws `orderedVehicles` (all 12, sorted by id). List filters do not hide markers. A selection hidden by a filter keeps the marker and detail and shows a reset notice.
 
-소스 `fleet-vehicles`와 `fleet-vehicle-trail`은 한 번 만들고, tick은 `setData`를 쓴다. 건강 심볼 레이어는 회전하지 않고, heading chevron만 `headingDegrees`로 회전한다. 초기 카메라 fit은 `styleReady`와 비어 있지 않은 차량 스냅샷 둘 다로 게이트되어, 어느 도착 순서든 동작한다. 명시적 **Fit to fleet** / **View selected vehicle**가 이후 다시 맞춘다. 스타일 실패는 `{ diff: false }`로 스타일을 바꿔, MapLibre의 미완성 스타일 diff 경고를 피하고 `style.load` 후 차량 레이어를 유지한다.
+Sources `fleet-vehicles` and `fleet-vehicle-trail` are created once; ticks use `setData`. Health symbol layers do not rotate; only the heading chevron rotates by `headingDegrees`. The initial camera fit is gated on both `styleReady` and a non-empty vehicle snapshot, so either arrival order works. Explicit **Fit to fleet** / **View selected vehicle** refit later. Style failure swaps styles with `{ diff: false }` to avoid MapLibre's incomplete-style diff warning and keep vehicle layers after `style.load`.
 
-Playwright는 로컬 배경 전용 기본 스타일을 제공하고, 예상하지 않은 외부 요청을 거부하며, 마커 클릭 전에 MapLibre의 렌더된 feature 점을 질의한다. 별도 테스트는 기본 스타일이 503을 반환하게 강제하고, 프로세스 안에서 Carto 타일을 stub하며, 공개 네트워크 없이 폴백 문구, 마커 12개, 팝업, 선택을 검증한다.
+Playwright serves a local background-only default style, rejects unexpected external requests, and queries MapLibre’s rendered feature points before marker clicks. A separate test forces the default style to return 503, stubs Carto tiles in-process, and verifies fallback copy, 12 markers, popups, and selection without the public network.
 
-## 명령 상태 전이
+## Command state transitions
 
 ```mermaid
 stateDiagram-v2
@@ -119,47 +119,47 @@ stateDiagram-v2
   sent --> failed: offline or 3 ticks after sent
 ```
 
-- 카탈로그: `emergency-stop`과 `return-to-base`는 `high`, `reroute`는 `low` (`src/domain/commands.ts`).
-- UI: 고위험은 `ConfirmCommandDialog`를 열고 **실행** 전까지 저장소를 호출하지 않는다. **취소**가 먼저 포커스된다. 저위험 `reroute`는 즉시 `sendCommand`를 호출한다.
-- 저장소: 차량당 두 번째 진행 중 명령을 거부한다. 오프라인은 예정 `failed`로 큐에 넣고, 나머지는 예정 `succeeded`이다. 큐 다음 첫 tick: `queued` → `sent`. 이후: 성공은 `applySuccessfulCommand`를 적용한다 (긴급 정지 hold/속도 0; 기지 복귀는 depot 방향 heading; 경로 변경은 hold 해제). 실패는 텔레메트리를 바꾸지 않고 `command-failed`를 올린다. 시간 초과: `sent` 이후 `COMMAND_TIMEOUT_TICKS = 3`.
-- UI 문구: 처리 대기 / 전송 완료 · 결과 대기 / 처리 성공 / 처리 실패. 진행 중이거나 `transportStatus !== 'live'`이면 비활성화.
+- Catalog: `emergency-stop` and `return-to-base` are `high`; `reroute` is `low` (`src/domain/commands.ts`).
+- UI: high-risk opens `ConfirmCommandDialog` and does not call the repository until **Execute**. **Cancel** is focused first. Low-risk `reroute` calls `sendCommand` immediately.
+- Repository: a second in-flight command per vehicle is rejected. Offline is queued as scheduled `failed`; others as scheduled `succeeded`. First tick after enqueue: `queued` → `sent`. After that: success applies `applySuccessfulCommand` (emergency stop hold/speed 0; return to base sets heading toward the depot, then arrival · `charging` hold · recharge · resume patrol; reroute clears the hold). Failure does not change telemetry and raises `command-failed`. Timeout: `COMMAND_TIMEOUT_TICKS = 3` after `sent`.
+- UI copy: Queued / Sent · awaiting result / Succeeded / Failed. Disabled while in flight or `transportStatus !== 'live'`.
 
-운영 전이는 `src/domain/operations.ts`의 별도 표이다 (`scheduled` → `in-progress`/`blocked`/`completed` 등)이며 같은 `vehicleId`에 겹침 검사가 있다.
+Operations transitions are a separate table in `src/domain/operations.ts` (`scheduled` → `in-progress`/`blocked`/`completed`, and so on) with overlap checks on the same `vehicleId`.
 
-## 결정과 trade-off
+## Decisions and trade-offs
 
-| 주제 | 선택 | 비용 |
+| Topic | Choice | Cost |
 |---|---|---|
-| 세 라우트 | 관제는 `/fleet`에 두고, 이력/차트와 정비는 각자 집이 있다 | 데모에서 추가 내비게이션 |
-| Mock 도메인 하나 | 모순된 fixture 없음 | 어댑터가 유일한 쓰기 경로여야 한다 |
-| 건강 ≠ 이동 | 필터와 KPI가 모호하지 않다 | 설명할 요약 가족 둘 |
-| 상한 있는 이력 | 긴 실행이 메모리를 누수하지 않는다 | 가장 오래된 알림/명령이 떨어지고 UI 확인은 정리된다 |
-| 키 없는 MapLibre | 토큰 없이 로컬 시작 | 공개 타일 장애; 큰 번들 |
-| GeoJSON `setData` | HTML Marker 재생성보다 깜박임이 적다 | Vitest가 MapLibre를 stub해야 한다 |
-| 결정적 E2E 지도 스타일 | 재현 가능한 캔버스/네트워크 어서션; 명시적 폴백 테스트 | 공개 제공자 렌더는 여전히 수동 브라우저 검사가 필요하다 |
-| `window.confirm`가 아닌 확인 대화상자 | 차량/영향 명시, 포커스 트랩, 테스트 가능 | 밀도 높은 1280×720 패널에 추가 UI |
-| 2 tick 명령 결과 | 운영자가 queued/sent를 본다 | 서두른 데모는 약 2초 idle처럼 보인다 |
-| 결정적 명령 실패 | 오프라인 + 강제 트리거만; 무작위 전송 실패 제거 | 무작위 전송 flake 없음 |
-| 정비만 운영 | 데모 축 하나 | 모델에 충전/배차 타입이 있으나 시드하지 않는다 |
-| 일시 중지가 스냅샷을 유지 | 빈 데이터가 아니라 일시 중지된 transport처럼 보인다 | 변경을 명시적으로 비활성화해야 한다 |
-| 최소 1024px | 정직한 데스크톱 범위 | 모바일 레이아웃 없음 |
-| 무거운 라이브러리 늦게 설치 | 초기 lockfile이 작게 유지됐다 | 시점을 위한 ADR이 필요했다 ([ADR-007](./docs/DECISIONS.md)) |
+| Three routes | Operations stay on `/fleet`; history/charts and maintenance each have a home | Extra navigation in a demo |
+| One mock domain | No contradictory fixtures | The adapter must be the only write path |
+| Health ≠ motion | Filters and KPIs are unambiguous | Two summary families to explain |
+| Bounded history | Long runs do not doc memory | Oldest alerts/commands drop and UI acknowledgements are cleaned up |
+| Keyless MapLibre | Local start without a token | Public-tile outages; large bundle |
+| GeoJSON `setData` | Less flicker than recreating HTML Markers | Vitest must stub MapLibre |
+| Deterministic E2E map style | Reproducible canvas/network assertions; explicit fallback tests | Public-provider rendering still needs a manual browser check |
+| Confirmation dialog instead of `window.confirm` | Named vehicle/impact, focus trap, testable | Extra UI in a dense 1280×720 panel |
+| 2-tick command results | Operators see queued/sent | A rushed demo looks idle for about 2 seconds |
+| Deterministic command failure | Offline + forced trigger only; random send failure removed | No random send flakes |
+| Maintenance-only operations | One demo axis | Charge/dispatch types exist on the model but are not seeded |
+| Pause keeps the snapshot | Looks like paused transport, not empty data | Mutations must be disabled explicitly |
+| Minimum 1024px | Honest desktop scope | No mobile layout |
+| Heavy libraries installed late | Early lockfile stayed small | Needed ADRs for timing ([ADR-007](./docs/DECISIONS.md)) |
 
-거부한 대안은 [`docs/DECISIONS.md`](./docs/DECISIONS.md)의 ADR별 목록에 있다.
+Rejected alternatives are listed per ADR in [`docs/DECISIONS.md`](./docs/DECISIONS.md).
 
-## 실시간 어댑터 교체
+## Replacing the live adapter
 
-유지:
+Keep:
 
-- `src/domain/*` 타입, reducer, 불변식
-- Zustand store 형태와 selector
-- 기능 뷰
+- `src/domain/*` types, reducer, invariants
+- Zustand store shape and selectors
+- Feature views
 
-교체:
+Replace:
 
-- `src/repositories/FleetRepository.ts`의 `FleetRepository` 구현으로 `MockFleetRepository`를 바꾼다: `getSnapshot`, `subscribe`, `start`, `stop`, `isRunning`, `getIntervalMs` / `setIntervalMs`, `sendCommand`, `updateOperation`.
-- `src/store/fleetStore.ts`의 생성 (`mockFleetRepository`, `createFleetStore`, `createFleetRuntime`). `FleetScenarioController` (`triggerScenario`, `advanceOneTick`)는 Mock 전용이며 실제 어댑터에 두지 않는다. `MockDemoControls`를 숨기거나 그 액션을 no-op한다.
-- clock/scheduler 주입은 테스트 관심사로 남는다. WebSocket 클라이언트는 `setInterval` 대신 네트워크 이벤트를 쓴다.
-- 지도 스타일 URL은 `VITE_*` 공개 설정으로 남는다. 실제 백엔드는 그 변수에 시크릿을 요구하면 안 된다.
+- Swap `MockFleetRepository` for a `FleetRepository` implementation in `src/repositories/FleetRepository.ts`: `getSnapshot`, `subscribe`, `start`, `stop`, `isRunning`, `getIntervalMs` / `setIntervalMs`, `sendCommand`, `updateOperation`.
+- Construction in `src/store/fleetStore.ts` (`mockFleetRepository`, `createFleetStore`, `createFleetRuntime`). `FleetScenarioController` (`triggerScenario`, `advanceOneTick`) is mock-only and does not belong on a real adapter. Hide `MockDemoControls` or no-op its actions.
+- Clock/scheduler injection stays a test concern. A WebSocket client uses network events instead of `setInterval`.
+- Map style URLs stay public `VITE_*` config. A real backend must not require secrets in those variables.
 
-현실적인 교체는 서버 메시지를 `FleetEventBatch`(`vehicle-updated`, `vehicle-health-changed`, `alert-raised`, `analytics-sampled`, `command-status-changed`, `operations-item-updated`)로 매핑하고 같은 reducer로 적용해 KPI, 지도, 목록, 알림, 차트, 명령, 운영이 일관되게 한다.
+A realistic swap maps server messages to `FleetEventBatch` (`vehicle-updated`, `vehicle-health-changed`, `alert-raised`, `analytics-sampled`, `command-status-changed`, `operations-item-updated`) and applies them through the same reducer so KPIs, map, list, alerts, charts, commands, and operations stay consistent.
