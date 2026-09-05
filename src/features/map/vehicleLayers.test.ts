@@ -18,6 +18,9 @@ describe('vehicle and trail layer builders', () => {
     expect(result.collection.features.find((feature) => feature.id === 'vehicle-05')?.properties.selected).toBe(
       true,
     )
+    expect(result.collection.features[0]?.properties.headingDegrees).toBe(
+      vehicles[0]?.position.headingDegrees,
+    )
     expect(new Set(result.collection.features.map((feature) => feature.properties.health))).toEqual(
       new Set(['normal', 'warning', 'critical', 'offline']),
     )

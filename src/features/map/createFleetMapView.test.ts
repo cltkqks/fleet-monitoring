@@ -1,7 +1,7 @@
 import { MOCK_SERVICE_AREA } from '../../simulation/fleetScenario'
 import { fakeMaps } from '../../test/maplibre-gl.stub'
 import { makeVehicle } from '../../test/vehicleFactory'
-import { TRAIL_SOURCE_ID, VEHICLE_LAYER_ID, VEHICLE_SOURCE_ID } from './constants'
+import { HEADING_ICON_ID, HEADING_LAYER_ID, TRAIL_SOURCE_ID, VEHICLE_LAYER_ID, VEHICLE_SOURCE_ID } from './constants'
 import { createFleetMapView } from './createFleetMapView'
 import { createFallbackStyle } from './mapStyle'
 
@@ -55,6 +55,8 @@ describe('createFleetMapView', () => {
     const trailSource = map.getSource(TRAIL_SOURCE_ID)
     expect(vehicleSource).toBeDefined()
     expect(map.layers.has(VEHICLE_LAYER_ID)).toBe(true)
+    expect(map.layers.has(HEADING_LAYER_ID)).toBe(true)
+    expect(map.images.has(HEADING_ICON_ID)).toBe(true)
 
     view.setVehicles([makeVehicle('vehicle-01', { latitude: 37.41, longitude: 127.12 })], 'vehicle-01')
     view.setTrail(
@@ -134,6 +136,17 @@ describe('createFleetMapView', () => {
     const map = fakeMaps[0]
     view.setVehicles([makeVehicle('vehicle-03', { health: 'warning' })], null)
     map?.emit('click:fleet-vehicle-markers', {
+      features: [{ properties: { id: 'vehicle-03' }, id: 'vehicle-03' }],
+    })
+    expect(onSelectVehicle).toHaveBeenCalledWith('vehicle-03')
+  })
+
+  it('selects a vehicle from a heading chevron click', async () => {
+    const { view, onSelectVehicle } = mountView()
+    await flush()
+    const map = fakeMaps[0]
+    view.setVehicles([makeVehicle('vehicle-03', { health: 'warning' })], null)
+    map?.emit('click:fleet-vehicle-headings', {
       features: [{ properties: { id: 'vehicle-03' }, id: 'vehicle-03' }],
     })
     expect(onSelectVehicle).toHaveBeenCalledWith('vehicle-03')

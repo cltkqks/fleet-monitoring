@@ -1,11 +1,20 @@
 import type { HealthStatus } from '../../domain/fleet'
-import { HEALTH_STATUSES, STATUS_ICON_SIZE, type StatusIconId, STATUS_ICON_IDS } from './constants'
+import {
+  HEADING_ICON_ID,
+  HEADING_ICON_SIZE,
+  HEALTH_STATUSES,
+  STATUS_ICON_SIZE,
+  type MapIconId,
+  type StatusIconId,
+  STATUS_ICON_IDS,
+} from './constants'
 import { getStatusPresentation, type MarkerShape } from './statusPresentation'
 
 type Rgba = readonly [number, number, number, number]
 
 const WHITE: Rgba = [255, 255, 255, 255]
 const SELECTED_HALO: Rgba = [0, 110, 174, 255]
+const HEADING_FILL: Rgba = [11, 79, 120, 255]
 
 function parseHex(color: string): Rgba {
   const value = color.replace('#', '')
@@ -71,7 +80,7 @@ function shapePredicate(shape: MarkerShape, radius: number) {
 }
 
 export interface StatusIconBitmap {
-  readonly id: StatusIconId
+  readonly id: MapIconId
   readonly width: number
   readonly height: number
   readonly data: Uint8Array
@@ -97,11 +106,36 @@ export function createStatusIconBitmap(
   return { id, width: size, height: size, data: new Uint8Array(data.buffer.slice(0)) }
 }
 
+export function createHeadingIconBitmap(): StatusIconBitmap {
+  const size = HEADING_ICON_SIZE
+  const data = new Uint8ClampedArray(size * size * 4)
+  const cx = (size - 1) / 2
+  const isChevron = (x: number, y: number, inflate: number) => {
+    const tipY = 2 - inflate
+    const baseY = 16 + inflate
+    const halfBase = 7 + inflate
+    if (y < tipY || y > baseY) {
+      return false
+    }
+    const spread = (y - tipY) / Math.max(baseY - tipY, 1)
+    return Math.abs(x - cx) <= spread * halfBase + 0.5
+  }
+
+  fillWhere(data, size, WHITE, (x, y) => isChevron(x, y, 1.5))
+  fillWhere(data, size, HEADING_FILL, (x, y) => isChevron(x, y, 0))
+
+  return { id: HEADING_ICON_ID, width: size, height: size, data: new Uint8Array(data.buffer.slice(0)) }
+}
+
 export function createAllStatusIconBitmaps(): readonly StatusIconBitmap[] {
   return HEALTH_STATUSES.flatMap((health) => [
     createStatusIconBitmap(health, false),
     createStatusIconBitmap(health, true),
   ])
+}
+
+export function createAllMapIconBitmaps(): readonly StatusIconBitmap[] {
+  return [...createAllStatusIconBitmaps(), createHeadingIconBitmap()]
 }
 
 export function iconIdForStatus(health: HealthStatus, selected: boolean): StatusIconId {

@@ -3,6 +3,8 @@ import {
   CARTO_RASTER_TILE_URL,
   DEFAULT_MAP_STYLE_URL,
   MAP_GLYPHS_URL,
+  HEADING_ICON_ID,
+  HEADING_LAYER_ID,
   TRAIL_LAYER_ID,
   TRAIL_SOURCE_ID,
   VEHICLE_LAYER_ID,
@@ -149,6 +151,20 @@ export function createVehicleLayerSpec(): LayerSpecification {
     layout: {
       'icon-image': ['get', 'iconId'],
       'icon-size': 0.9,
+      'icon-allow-overlap': true,
+      'icon-ignore-placement': true,
+    },
+  }
+}
+
+export function createHeadingLayerSpec(): LayerSpecification {
+  return {
+    id: HEADING_LAYER_ID,
+    type: 'symbol',
+    source: VEHICLE_SOURCE_ID,
+    layout: {
+      'icon-image': HEADING_ICON_ID,
+      'icon-size': 1,
       'icon-allow-overlap': true,
       'icon-ignore-placement': true,
       'icon-rotate': ['get', 'headingDegrees'],

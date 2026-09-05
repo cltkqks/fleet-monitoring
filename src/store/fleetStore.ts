@@ -147,7 +147,10 @@ export function createFleetRuntime(
 
       return {
         domain,
-        transport: { status: 'live', lastBatchAt: batch.occurredAt },
+        transport: {
+          status: state.transport.status === 'paused' ? 'paused' : 'live',
+          lastBatchAt: batch.occurredAt,
+        },
         ui,
       }
     })

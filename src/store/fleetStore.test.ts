@@ -185,4 +185,43 @@ describe('fleet Zustand store', () => {
     expect(repository.getDiagnostics()).toMatchObject({ running: false, listenerCount: 0 })
     expect(vi.getTimerCount()).toBe(0)
   })
+
+  it('keeps transport paused when a command or scenario batch arrives', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(START_TIME)
+    const repository = new MockFleetRepository({
+      seed: 'pause-batch',
+      clock: { now: () => Date.now() },
+    })
+    const store = createFleetStore(repository, repository)
+    const runtime = createFleetRuntime(store, repository)
+    const cleanup = runtime.mount()
+
+    store.getState().actions.pauseSimulation()
+    expect(store.getState().transport.status).toBe('paused')
+
+    const pausedAt = Date.now()
+    store.getState().actions.triggerScenario({ type: 'warning', vehicleId: 'vehicle-01' })
+    expect(store.getState().transport.status).toBe('paused')
+    expect(store.getState().domain.vehicles['vehicle-01']?.health).toBe('warning')
+    expect(store.getState().transport.lastBatchAt).toBe(pausedAt)
+
+    const operation = store.getState().domain.operations.find((item) => item.status === 'scheduled')
+    if (!operation) {
+      throw new Error('The scenario must include a scheduled operations item.')
+    }
+    vi.setSystemTime(pausedAt + 1_000)
+    store.getState().actions.updateOperation(operation.id, 'in-progress')
+    expect(store.getState().transport.status).toBe('paused')
+    expect(store.getState().domain.operations.find((item) => item.id === operation.id)?.status).toBe(
+      'in-progress',
+    )
+    expect(store.getState().transport.lastBatchAt).toBe(pausedAt + 1_000)
+
+    const sequenceWhilePaused = store.getState().domain.sequence
+    vi.advanceTimersByTime(2_000)
+    expect(store.getState().domain.sequence).toBe(sequenceWhilePaused)
+    expect(repository.getDiagnostics()).toMatchObject({ running: false, listenerCount: 1 })
+    cleanup()
+  })
 })

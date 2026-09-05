@@ -87,7 +87,7 @@ UI 필터(차량, 알림, 운영 질의)는 Zustand가 아니라 기능의 React
 - 기본 간격: 1000ms (`DEFAULT_INTERVAL_MS`). `setIntervalMs`는 단일 핸들을 멈추고 다시 시작하며, 두 번째 타이머를 추가하지 않는다.
 - `start` / `stop` / unsubscribe는 멱등이다. `subscribe`는 그 리스너를 한 번 삭제하는 함수를 반환한다.
 - `FleetRuntime`은 React 마운트를 참조 카운트한다. StrictMode 이중 마운트는 마지막 cleanup까지 interval 하나와 리스너 하나를 유지한다. `import.meta.hot.dispose`는 `fleetRuntime.dispose()`를 호출한다.
-- 일시 중지: `repository.stop()`; 리스너는 유지; `transport.status='paused'`; 마지막 스냅샷과 `lastBatchAt`은 남는다; `live`가 아니면 UI에서 명령과 운영 변경을 비활성화한다. 재개: `connecting` → `start()` → `live`, 또는 throw 시 `error`.
+- 일시 중지: `repository.stop()`; 리스너는 유지; `transport.status='paused'`; 마지막 스냅샷과 `lastBatchAt`은 남는다; `live`가 아니면 UI에서 명령과 운영 변경을 비활성화한다. `applyBatch`는 paused를 `live`로 덮지 않고 `lastBatchAt`만 갱신한다. 재개: `connecting` → `start()` → `live`, 또는 throw 시 `error`.
 - Tick: 온라인 차량은 `vehicle-updated`(`cause: 'tick'`)와 `analytics-sampled` 하나를 낸다. 오프라인 차량은 그 tick에서 빠진다. 시나리오 전이는 한 배치에 `vehicle-updated`(`cause: 'scenario'`), `vehicle-health-changed`, `alert-raised`를 낸다.
 - 오프라인 규칙: idle, 속도 0, 통신 `offline`, 센서 `unavailable`, 명시적 트리거까지 stale `lastUpdatedAt` / 위치.
 - `src/domain/invariants.ts`와 `fleetReducer.ts`의 상한: 궤적 60, 알림 100, 분석 120, 명령 50. 명령은 별도 pending 맵을 써서 이력 축출이 진행 중 결과를 떨어뜨리지 못하게 한다.
@@ -99,13 +99,13 @@ UI 필터(차량, 알림, 운영 질의)는 Zustand가 아니라 기능의 React
 
 단일 선택 필드: `ui.selectedVehicleId`.
 
-기록자: 지도 레이어 클릭(`map.on('click', 'fleet-vehicle-markers')`), 차량 표(클릭 / Arrow / Enter / Space), Mock 데모 `onSelectTarget`, 실시간 배너 **차량 보기**, 알림 이력 행, 운영 행. 팝업 닫기는 선택을 지운다.
+기록자: 지도 레이어 클릭(`fleet-vehicle-markers`와 heading chevron `fleet-vehicle-headings`), 차량 표(클릭 / Arrow / Enter / Space), Mock 데모 `onSelectTarget`, 실시간 배너 **차량 보기**, 알림 이력 행, 운영 행. 팝업 닫기는 선택을 지운다.
 
 판독자: 선택된 마커 아이콘, 팝업, `VehicleList` 강조, `VehicleDetailPanel`, 선택 궤적 GeoJSON, 운영 폴백(`selectedItemId` 아니면 `selectedVehicleId` 아니면 첫 가시 행).
 
 지도는 항상 `orderedVehicles`(id 정렬된 전체 12대)를 그린다. 목록 필터는 마커를 숨기지 않는다. 필터로 가려진 선택은 마커와 상세를 유지하고 초기화 안내를 보여준다.
 
-소스 `fleet-vehicles`와 `fleet-vehicle-trail`은 한 번 만들고, tick은 `setData`를 쓴다. 초기 카메라 fit은 `styleReady`와 비어 있지 않은 차량 스냅샷 둘 다로 게이트되어, 어느 도착 순서든 동작한다. 명시적 **Fit to fleet** / **View selected vehicle**가 이후 다시 맞춘다. 스타일 실패는 `{ diff: false }`로 스타일을 바꿔, MapLibre의 미완성 스타일 diff 경고를 피하고 `style.load` 후 차량 레이어를 유지한다.
+소스 `fleet-vehicles`와 `fleet-vehicle-trail`은 한 번 만들고, tick은 `setData`를 쓴다. 건강 심볼 레이어는 회전하지 않고, heading chevron만 `headingDegrees`로 회전한다. 초기 카메라 fit은 `styleReady`와 비어 있지 않은 차량 스냅샷 둘 다로 게이트되어, 어느 도착 순서든 동작한다. 명시적 **Fit to fleet** / **View selected vehicle**가 이후 다시 맞춘다. 스타일 실패는 `{ diff: false }`로 스타일을 바꿔, MapLibre의 미완성 스타일 diff 경고를 피하고 `style.load` 후 차량 레이어를 유지한다.
 
 Playwright는 로컬 배경 전용 기본 스타일을 제공하고, 예상하지 않은 외부 요청을 거부하며, 마커 클릭 전에 MapLibre의 렌더된 feature 점을 질의한다. 별도 테스트는 기본 스타일이 503을 반환하게 강제하고, 프로세스 안에서 Carto 타일을 stub하며, 공개 네트워크 없이 폴백 문구, 마커 12개, 팝업, 선택을 검증한다.
 

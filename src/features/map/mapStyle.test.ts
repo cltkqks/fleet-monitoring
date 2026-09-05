@@ -1,11 +1,14 @@
 import {
   CARTO_RASTER_TILE_URL,
   DEFAULT_MAP_STYLE_URL,
+  HEADING_ICON_ID,
+  HEADING_LAYER_ID,
   TRAIL_LAYER_ID,
   VEHICLE_LAYER_ID,
 } from './constants'
 import {
   createFallbackStyle,
+  createHeadingLayerSpec,
   createTrailLayerSpec,
   createVehicleLayerSpec,
   isStyleOrTileError,
@@ -37,8 +40,17 @@ describe('map style and layer specs', () => {
 
   it('keeps vehicle and trail layers on stable ids', () => {
     expect(createVehicleLayerSpec().id).toBe(VEHICLE_LAYER_ID)
+    expect(createHeadingLayerSpec().id).toBe(HEADING_LAYER_ID)
     expect(createTrailLayerSpec().id).toBe(TRAIL_LAYER_ID)
     expect(createFallbackStyle().layers[0]?.type).toBe('background')
+  })
+
+  it('keeps health glyphs axis-aligned and rotates only the heading chevron', () => {
+    expect(createVehicleLayerSpec().layout).not.toHaveProperty('icon-rotate')
+    expect(createHeadingLayerSpec().layout).toMatchObject({
+      'icon-image': HEADING_ICON_ID,
+      'icon-rotate': ['get', 'headingDegrees'],
+    })
   })
 
   it('classifies style and tile network failures', () => {

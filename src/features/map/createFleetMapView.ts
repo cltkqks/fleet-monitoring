@@ -11,12 +11,15 @@ import {
 } from 'maplibre-gl'
 import type { ServiceArea, Vehicle, VehicleId } from '../../domain/fleet'
 import {
+  HEADING_LAYER_ID,
   TRAIL_LAYER_ID,
   TRAIL_SOURCE_ID,
   VEHICLE_LAYER_ID,
+  VEHICLE_POINTER_LAYER_IDS,
   VEHICLE_SOURCE_ID,
 } from './constants'
 import {
+  createHeadingLayerSpec,
   createTrailLayerSpec,
   createTrailSourceSpec,
   createVehicleLayerSpec,
@@ -26,7 +29,7 @@ import {
   type BasemapState,
   type FeatureCollection,
 } from './mapStyle'
-import { createAllStatusIconBitmaps } from './statusIcons'
+import { createAllMapIconBitmaps } from './statusIcons'
 import { buildVehiclePreview } from './statusPresentation'
 import {
   buildTrailFeatureCollection,
@@ -119,7 +122,7 @@ export function createFleetMapView(options: FleetMapViewOptions): FleetMapView {
     if (!map) {
       return
     }
-    for (const icon of createAllStatusIconBitmaps()) {
+    for (const icon of createAllMapIconBitmaps()) {
       if (!map.hasImage(icon.id)) {
         map.addImage(
           icon.id,
@@ -146,6 +149,9 @@ export function createFleetMapView(options: FleetMapViewOptions): FleetMapView {
     }
     if (!map.getLayer(VEHICLE_LAYER_ID)) {
       map.addLayer(createVehicleLayerSpec())
+    }
+    if (!map.getLayer(HEADING_LAYER_ID)) {
+      map.addLayer(createHeadingLayerSpec())
     }
 
     layersReady = true
@@ -255,7 +261,7 @@ export function createFleetMapView(options: FleetMapViewOptions): FleetMapView {
 
     const point = map.project([longitude, latitude])
     const rendered = map
-      .queryRenderedFeatures(point, { layers: [VEHICLE_LAYER_ID] })
+      .queryRenderedFeatures(point, { layers: [...VEHICLE_POINTER_LAYER_IDS] })
       .some((feature) => readVehicleId(feature) === vehicleId)
 
     return rendered ? { x: point.x, y: point.y } : null
@@ -343,18 +349,20 @@ export function createFleetMapView(options: FleetMapViewOptions): FleetMapView {
   }
 
   map.on('error', handleError)
-  map.on('mouseenter', VEHICLE_LAYER_ID, () => {
-    map?.getCanvas().style.setProperty('cursor', 'pointer')
-  })
-  map.on('mouseleave', VEHICLE_LAYER_ID, () => {
-    map?.getCanvas().style.setProperty('cursor', '')
-  })
-  map.on('click', VEHICLE_LAYER_ID, (event: MapLayerMouseEvent) => {
-    const vehicleId = readVehicleId(event.features?.[0])
-    if (vehicleId) {
-      onSelectVehicle(vehicleId)
-    }
-  })
+  for (const layerId of VEHICLE_POINTER_LAYER_IDS) {
+    map.on('mouseenter', layerId, () => {
+      map?.getCanvas().style.setProperty('cursor', 'pointer')
+    })
+    map.on('mouseleave', layerId, () => {
+      map?.getCanvas().style.setProperty('cursor', '')
+    })
+    map.on('click', layerId, (event: MapLayerMouseEvent) => {
+      const vehicleId = readVehicleId(event.features?.[0])
+      if (vehicleId) {
+        onSelectVehicle(vehicleId)
+      }
+    })
+  }
   popup.on('close', () => {
     if (!destroyed && pendingSelectedId !== null) {
       onSelectVehicle(null)
