@@ -65,6 +65,7 @@ describe('FleetMonitor', () => {
     })
 
     expect(screen.getByTestId('fleet-map')).toHaveAttribute('data-vehicle-count', '12')
+    expect(screen.queryByTestId('mock-demo-controls')).not.toBeInTheDocument()
     expect(screen.getByTestId('vehicle-list').querySelectorAll('tbody tr')).toHaveLength(12)
     expect(screen.getByTestId('vehicle-row-vehicle-03')).toHaveAttribute('data-health', 'warning')
     expect(screen.getByTestId('vehicle-row-vehicle-05')).toHaveAttribute('data-health', 'critical')

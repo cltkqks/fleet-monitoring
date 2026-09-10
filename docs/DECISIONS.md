@@ -157,3 +157,16 @@ This file records adopted architecture and scope decisions. Changing an adopted 
   - Verify keyboard row selection, skip link, landmarks/headings, accessible names, visible focus, modal trap/Escape/return, text+symbol status, reduced motion, and representative 4.5:1 contrast. Expose mock repository diagnostics in development only so tests can assert a single listener/timer and bounded history/layers after route changes.
 - Alternatives: A scripted full-screen demo mode disguises mock mechanics as product behavior. A second route-local selection store simplifies individual screens but breaks the operator narrative. Mobile support needs a separate interaction/layout design outside this desktop prototype.
 - Consequences: Public map tiles and the large MapLibre/Recharts bundle remain external/performance risks, while deterministic incidents and a fallback basemap keep the demo usable.
+
+## ADR-014: Injectable fleet app composition
+
+- Status: accepted
+- Date: 2026-09-11
+- Context: ADR-003 and ADR-008 say a later WebSocket adapter should replace `MockFleetRepository` without rewriting views. Construction, scenario triggers, diagnostics, and HMR dispose lived in `fleetStore.ts` at module scope, so swapping the adapter, hiding demo controls, or testing without that singleton still required editing the store module. Pause was a mock-clock concern always wired into transport UI.
+- Decision:
+  - Keep `createFleetStore` and `createFleetRuntime` adapter-agnostic. They do not import `MockFleetRepository` and do not construct process singletons.
+  - Compose with `createFleetApp({ repository, scenarioController?, capabilities? })`. Default mock entry is `createMockFleetApp()` from `src/main.tsx`, provided through `FleetAppProvider`. Tests build their own app or call the store factories directly.
+  - `capabilities.demo` and `capabilities.pauseSimulation` gate `MockDemoControls` and the shell pause/resume control. A non-mock `createFleetApp({ repository })` leaves both off. Pause still uses `transport.status = paused` when the capability is on (ADR-013).
+  - Development diagnostics (`window.__fleetDiagnostics`) are installed from the composed app, not from a store-module side effect.
+- Alternatives: A Vite `import.meta.env.DEV` gate would hide demo controls in production builds but would still hard-code the mock in the store module. A module-level assignable singleton is simpler than React context but keeps tests coupled to one process instance.
+- Consequences: Replacing the live adapter is a `main.tsx` composition change. Feature views keep reading Zustand through `useFleetStore`. The default walkthrough still uses the mock with demo and pause enabled.

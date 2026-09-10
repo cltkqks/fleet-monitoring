@@ -1,13 +1,9 @@
-import { render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { screen } from '@testing-library/react'
 import { App } from './App'
+import { renderWithFleetApp } from '../test/renderWithFleetApp'
 
 function renderRoute(path: string) {
-  return render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>,
-  )
+  return renderWithFleetApp(<App />, { path })
 }
 
 describe('application routes', () => {
@@ -40,6 +36,7 @@ describe('application routes', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Fleet overview' })).toBeInTheDocument()
     expect(screen.getByTestId('fleet-map')).toBeInTheDocument()
+    expect(screen.getByTestId('mock-demo-controls')).toBeInTheDocument()
     expect(screen.queryByText('This screen’s features are not implemented yet.')).not.toBeInTheDocument()
   })
 

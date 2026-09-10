@@ -75,7 +75,7 @@ describe('fleet Zustand store', () => {
       seed: 'acknowledge',
       clock: { now: () => now },
     })
-    const store = createFleetStore(repository, repository)
+    const store = createFleetStore(repository, { scenarioController: repository })
     const runtime = createFleetRuntime(store, repository)
     const cleanup = runtime.mount()
     const alertId = store.getState().domain.alerts[0]?.id
@@ -101,7 +101,7 @@ describe('fleet Zustand store', () => {
       seed: 'acknowledge-bound',
       clock: { now: () => now },
     })
-    const store = createFleetStore(repository, repository)
+    const store = createFleetStore(repository, { scenarioController: repository })
     const runtime = createFleetRuntime(store, repository)
     const cleanup = runtime.mount()
     const oldestAlertId = store.getState().domain.alerts[0]?.id
@@ -159,7 +159,7 @@ describe('fleet Zustand store', () => {
       seed: 'pause-resume',
       clock: { now: () => Date.now() },
     })
-    const store = createFleetStore(repository, repository)
+    const store = createFleetStore(repository, { scenarioController: repository })
     const runtime = createFleetRuntime(store, repository)
     const cleanup = runtime.mount()
     const directoryBefore = selectVehicleDirectory(store.getState())
@@ -193,7 +193,7 @@ describe('fleet Zustand store', () => {
       seed: 'pause-batch',
       clock: { now: () => Date.now() },
     })
-    const store = createFleetStore(repository, repository)
+    const store = createFleetStore(repository, { scenarioController: repository })
     const runtime = createFleetRuntime(store, repository)
     const cleanup = runtime.mount()
 
@@ -223,5 +223,27 @@ describe('fleet Zustand store', () => {
     expect(store.getState().domain.sequence).toBe(sequenceWhilePaused)
     expect(repository.getDiagnostics()).toMatchObject({ running: false, listenerCount: 1 })
     cleanup()
+  })
+
+  it('rejects demo triggers and pause when those capabilities are off', () => {
+    const repository = new MockFleetRepository({
+      seed: 'no-capabilities',
+      clock: { now: () => START_TIME },
+    })
+    const store = createFleetStore(repository, {
+      scenarioController: repository,
+      capabilities: { demo: false, pauseSimulation: false },
+    })
+
+    expect(store.getState().capabilities).toEqual({ demo: false, pauseSimulation: false })
+    expect(() =>
+      store.getState().actions.triggerScenario({ type: 'warning', vehicleId: 'vehicle-01' }),
+    ).toThrow('Demo scenario triggers are not available on this repository.')
+    expect(() => store.getState().actions.pauseSimulation()).toThrow(
+      'Pause is not available on this repository.',
+    )
+    expect(() => store.getState().actions.resumeSimulation()).toThrow(
+      'Pause is not available on this repository.',
+    )
   })
 })

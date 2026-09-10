@@ -14,6 +14,18 @@ interface FleetMapDiagnostics {
   isCameraMoving(): boolean
 }
 
+interface FleetDiagnostics {
+  readonly running: boolean
+  readonly listenerCount: number
+  readonly intervalMs: number
+  readonly pendingCommandCount: number
+  readonly maxTrailLength: number
+  readonly alertCount: number
+  readonly analyticsCount: number
+  readonly commandCount: number
+}
+
 interface Window {
   __fleetMapDiagnostics?: FleetMapDiagnostics
+  __fleetDiagnostics?: FleetDiagnostics
 }

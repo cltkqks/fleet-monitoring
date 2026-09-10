@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
-import { fleetRuntime } from '../store/fleetStore'
+import { useFleetApp } from '../store/fleetStore'
 
 export function FleetRuntime() {
-  useEffect(() => fleetRuntime.mount(), [])
+  const { runtime } = useFleetApp()
+  useEffect(() => runtime.mount(), [runtime])
   return null
 }

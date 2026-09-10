@@ -36,7 +36,7 @@ describe('command outcome flow', () => {
       seed: 'command-flow',
       clock: { now: () => now },
     })
-    const store = createFleetStore(repository, repository)
+    const store = createFleetStore(repository, { scenarioController: repository })
     const runtime = createFleetRuntime(store, repository)
     const cleanup = runtime.mount()
     store.getState().actions.selectVehicle('vehicle-01')

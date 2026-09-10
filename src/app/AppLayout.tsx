@@ -12,6 +12,7 @@ export function AppLayout({ children }: PropsWithChildren) {
   const lastBatchAt = useFleetStore(selectLastBatchAt)
   const pauseSimulation = useFleetStore((state) => state.actions.pauseSimulation)
   const resumeSimulation = useFleetStore((state) => state.actions.resumeSimulation)
+  const pauseSimulationEnabled = useFleetStore((state) => state.capabilities.pauseSimulation)
 
   return (
     <div className={styles.application}>
@@ -23,8 +24,8 @@ export function AppLayout({ children }: PropsWithChildren) {
       <div className={styles.utilityBar}>
         <ConnectionStatus
           lastBatchAt={lastBatchAt}
-          onPauseSimulation={pauseSimulation}
-          onResumeSimulation={resumeSimulation}
+          onPauseSimulation={pauseSimulationEnabled ? pauseSimulation : undefined}
+          onResumeSimulation={pauseSimulationEnabled ? resumeSimulation : undefined}
           status={transportStatus}
         />
         <GlobalNoticeRegion />

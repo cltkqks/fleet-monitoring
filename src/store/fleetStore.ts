@@ -1,3 +1,4 @@
+import { useContext } from 'react'
 import { useStore } from 'zustand'
 import { createStore, type StoreApi } from 'zustand/vanilla'
 import { applyFleetEventBatch } from '../domain/fleetReducer'
@@ -8,7 +9,8 @@ import type {
   FleetScenarioController,
   SendVehicleCommandInput,
 } from '../repositories/FleetRepository'
-import { MockFleetRepository } from '../repositories/MockFleetRepository'
+import type { FleetApp } from './createFleetApp'
+import { FleetAppContext } from './fleetAppContext'
 
 export type FleetTransportStatus = 'stopped' | 'connecting' | 'live' | 'paused' | 'error'
 
@@ -23,10 +25,21 @@ export interface FleetUiState {
   readonly acknowledgedAlertIds: readonly Alert['id'][]
 }
 
+export interface FleetStoreCapabilities {
+  readonly demo: boolean
+  readonly pauseSimulation: boolean
+}
+
+export interface CreateFleetStoreOptions {
+  readonly scenarioController?: FleetScenarioController
+  readonly capabilities?: Partial<FleetStoreCapabilities>
+}
+
 export interface FleetStoreState {
   readonly domain: FleetSnapshot
   readonly transport: FleetTransportState
   readonly ui: FleetUiState
+  readonly capabilities: FleetStoreCapabilities
   readonly actions: {
     selectVehicle(vehicleId: VehicleId | null): void
     acknowledgeAlert(alertId: Alert['id']): void
@@ -45,12 +58,19 @@ export type FleetStore = StoreApi<FleetStoreState>
 
 export function createFleetStore(
   repository: FleetRepository,
-  scenarioController?: FleetScenarioController,
+  options: CreateFleetStoreOptions = {},
 ): FleetStore {
+  const scenarioController = options.scenarioController
+  const capabilities: FleetStoreCapabilities = {
+    demo: options.capabilities?.demo ?? Boolean(scenarioController),
+    pauseSimulation: options.capabilities?.pauseSimulation ?? true,
+  }
+
   return createStore<FleetStoreState>()((set, get) => ({
     domain: repository.getSnapshot(),
     transport: { status: 'stopped' },
     ui: { selectedVehicleId: null, acknowledgedAlertIds: [] },
+    capabilities,
     actions: {
       selectVehicle: (vehicleId) => {
         if (vehicleId !== null && !get().domain.vehicles[vehicleId]) {
@@ -76,12 +96,15 @@ export function createFleetStore(
         })
       },
       triggerScenario: (trigger) => {
-        if (!scenarioController) {
+        if (!capabilities.demo || !scenarioController) {
           throw new Error('Demo scenario triggers are not available on this repository.')
         }
         scenarioController.triggerScenario(trigger)
       },
       pauseSimulation: () => {
+        if (!capabilities.pauseSimulation) {
+          throw new Error('Pause is not available on this repository.')
+        }
         repository.stop()
         set((state) => ({
           transport: {
@@ -91,6 +114,9 @@ export function createFleetStore(
         }))
       },
       resumeSimulation: () => {
+        if (!capabilities.pauseSimulation) {
+          throw new Error('Pause is not available on this repository.')
+        }
         set((state) => ({
           transport: {
             status: 'connecting',
@@ -206,21 +232,15 @@ export function createFleetRuntime(
   }
 }
 
-export const mockFleetRepository = new MockFleetRepository()
-export const fleetStore = createFleetStore(mockFleetRepository, mockFleetRepository)
-export const fleetRuntime = createFleetRuntime(fleetStore, mockFleetRepository)
-
-if (import.meta.env.DEV && typeof window !== 'undefined') {
-  Object.defineProperty(window, '__fleetDiagnostics', {
-    configurable: true,
-    get: () => mockFleetRepository.getDiagnostics(),
-  })
+export function useFleetApp(): FleetApp {
+  const app = useContext(FleetAppContext)
+  if (!app) {
+    throw new Error('useFleetApp must be used inside FleetAppProvider.')
+  }
+  return app
 }
 
 export function useFleetStore<T>(selector: (state: FleetStoreState) => T): T {
-  return useStore(fleetStore, selector)
-}
-
-if (import.meta.hot) {
-  import.meta.hot.dispose(() => fleetRuntime.dispose())
+  const { store } = useFleetApp()
+  return useStore(store, selector)
 }

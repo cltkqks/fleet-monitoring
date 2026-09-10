@@ -103,7 +103,7 @@ Caps: 60 trail positions per vehicle, 100 alerts, 120 analytics samples (each wi
 
 Scenario / seed usage:
 
-- Production runtime uses `new MockFleetRepository()` with the default seed and `Date.now()`.
+- Production runtime uses `createMockFleetApp()` (`new MockFleetRepository()` with the default seed and `Date.now()`), provided from `src/main.tsx`.
 - Tests pass `seed`, `clock`, and `scheduler` (`src/simulation/fleetScenario.test.ts`, `src/repositories/MockFleetRepository.test.ts`).
 - Demo triggers call `FleetScenarioController.triggerScenario` (`normal`, `warning`, `critical-alert`, `offline`, `command-success`, `command-failure`).
 
@@ -159,7 +159,7 @@ Reproduce a snapshot: `createFleetScenario({ seed: 'fleet-monitoring-session-03'
 
 ## Limits and next steps
 
-- No real WebSocket, HTTP API, auth, or command/operations backend. The swap boundary is `FleetRepository` ([ARCHITECTURE.md](./ARCHITECTURE.md)).
+- No real WebSocket, HTTP API, auth, or command/operations backend. The swap boundary is `createFleetApp({ repository })` plus `FleetRepository` ([ARCHITECTURE.md](./ARCHITECTURE.md)).
 - There is no `public/` static-asset directory. App entry is [`index.html`](./index.html) and `src/`.
 - `src/pages/PagePlaceholder.tsx` is unused leftover from the initial shell.
 - Viewports verified: 1440×900, 1280×720, 1024×900. Widths under 1024px are out of scope. At 1024px the main workspace scrolls internally.
@@ -168,7 +168,7 @@ Reproduce a snapshot: `createFleetScenario({ seed: 'fleet-monitoring-session-03'
 - Mock commands need 2 simulation ticks (~2 seconds) to leave `queued`/`sent`.
 - There is no profiler-based frame-time budget.
 
-Possible next steps: replace `MockFleetRepository` with a WebSocket adapter, split map/chart chunks, delete `PagePlaceholder`, add a profiler-based frame-time budget.
+Possible next steps: replace `MockFleetRepository` by passing a different adapter to `createFleetApp`, split map/chart chunks, delete `PagePlaceholder`, add a profiler-based frame-time budget.
 
 ## Demo
 

@@ -47,7 +47,7 @@ describe('alert and analytics cross-feature flow', () => {
       seed: 'alert-flow',
       clock: { now: () => now },
     })
-    const store = createFleetStore(repository, repository)
+    const store = createFleetStore(repository, { scenarioController: repository })
     const runtime = createFleetRuntime(store, repository)
     const cleanup = runtime.mount()
     const historyBefore = store.getState().domain.alerts.length

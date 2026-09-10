@@ -1,6 +1,6 @@
 # Architecture
 
-This document describes the current implementation. It follows ADR-001 through ADR-013 in [`docs/DECISIONS.md`](./docs/DECISIONS.md).
+This document describes the current implementation. It follows ADR-001 through ADR-014 in [`docs/DECISIONS.md`](./docs/DECISIONS.md).
 
 ## Source tree
 
@@ -10,13 +10,14 @@ There is no `public/` directory. The entry point is [`index.html`](./index.html)
 .
 ├── index.html
 ├── src/
-│   ├── main.tsx                 # StrictMode, BrowserRouter, tokens + global CSS
+│   ├── main.tsx                 # createMockFleetApp, FleetAppProvider, StrictMode, Router
 │   ├── vite-env.d.ts            # public map config + development diagnostics types
 │   ├── app/
 │   │   ├── App.tsx              # routes: /, /fleet, /insights, /operations, *
 │   │   ├── AppLayout.tsx        # skip link, Header, utility bar, main, FleetRuntime
 │   │   ├── ErrorBoundary.tsx
-│   │   └── FleetRuntime.tsx     # reference-counted repository mount
+│   │   ├── FleetRuntime.tsx     # reference-counted mount from the provided FleetApp
+│   │   └── createMockFleetApp.ts  # default mock repository + demo/pause capabilities
 │   ├── components/
 │   │   ├── Header.tsx           # Fleet / Insights / Operations
 │   │   ├── ConnectionStatus.tsx
@@ -25,7 +26,7 @@ There is no `public/` directory. The entry point is [`index.html`](./index.html)
 │   ├── domain/                  # shared contracts, reducer, invariants, command/operations rules
 │   ├── simulation/              # seed, PRNG, scenario, command physics
 │   ├── repositories/            # FleetRepository + MockFleetRepository
-│   ├── store/                   # Zustand domain / transport / ui + selectors
+│   ├── store/                   # Zustand factories, createFleetApp, FleetAppProvider, selectors
 │   ├── presentation/formatters.ts  # Asia/Seoul datetime, speed, battery
 │   ├── pages/                   # FleetPage, InsightsPage, OperationsPage, NotFoundPage
 │   ├── features/
@@ -50,14 +51,14 @@ Component responsibilities:
 | Module | Role |
 |---|---|
 | `App` | Route table only |
-| `AppLayout` | Shell landmarks, `FleetRuntime`, connection status with pause/resume, live alert region |
-| `FleetPage` / `FleetMonitor` | Compact KPI + mock demo → map → list/detail/commands |
+| `AppLayout` | Shell landmarks, `FleetRuntime`, connection status with pause/resume when capable, live alert region |
+| `FleetPage` / `FleetMonitor` | Compact KPI + optional mock demo → map → list/detail/commands |
 | `FleetMap` + `createFleetMapView` | MapLibre instance, sources, clicks, popups, camera |
 | `InsightsPage` | `FleetCharts` (time range, selected-vehicle overlay, per-vehicle battery) + `AlertHistory` |
 | `OperationsPage` | `OperationsSchedule` |
-| `mockFleetRepository` / `fleetStore` | Process-wide singleton in `fleetStore.ts` |
+| `createFleetApp` / `createMockFleetApp` | Composition root. Store factories stay adapter-agnostic. `main.tsx` provides one mock app. |
 
-Dependency direction: `pages` → `features` → `store` / `domain` / `presentation`. `store` → `repositories` → `simulation` + `domain`. Features do not import `MockFleetRepository` except through store actions.
+Dependency direction: `pages` → `features` → `store` / `domain` / `presentation`. `store` → `repositories` (types) → `simulation` + `domain`. `createMockFleetApp` is the only production path that constructs `MockFleetRepository`. Feature UI still does not import it.
 
 ## Data flow
 
@@ -76,9 +77,9 @@ flowchart LR
 
 1. `createFleetScenario({ seed, now, random })` creates 12 vehicles, trails, initial alerts, one analytics sample, 12 maintenance rows, and empty commands.
 2. `MockFleetRepository` owns that snapshot, the PRNG, the pending command queue, and the interval.
-3. `createFleetStore(repository, scenarioController)` holds `domain` (snapshot), `transport` (`stopped` \| `connecting` \| `live` \| `paused` \| `error`), and `ui` (`selectedVehicleId`, `acknowledgedAlertIds`).
+3. `createFleetApp({ repository, scenarioController?, capabilities? })` builds the Zustand store and runtime. `createMockFleetApp` passes the mock as the scenario controller and sets `capabilities.demo` / `capabilities.pauseSimulation`. The store holds `domain`, `transport` (`stopped` \| `connecting` \| `live` \| `paused` \| `error`), `ui`, and those capabilities.
 4. `createFleetRuntime` on the first `mount()` sets `transport=connecting`, `subscribe(applyBatch)`, `start()`, then `transport=live`. Each batch is `applyFleetEventBatch` plus cleanup of acknowledgement IDs for evicted alerts.
-5. Views read with `useFleetStore(selector)`. Selection and acknowledgement update `ui` only. Acknowledged alert ids are excluded from the live banner. `sendCommand` / `updateOperation` / `triggerScenario` / pause / resume call the repository, and domain changes come back as batches.
+5. `FleetAppProvider` supplies that app. Views read with `useFleetStore(selector)`. Selection and acknowledgement update `ui` only. Acknowledged alert ids are excluded from the live banner. `sendCommand` / `updateOperation` / `triggerScenario` / pause / resume call the repository, and domain changes come back as batches. `FleetPage` passes `onTriggerScenario` only when `capabilities.demo` is true.
 
 UI filters (vehicle, alert, and operations queries) are feature React state, not Zustand.
 
@@ -86,12 +87,12 @@ UI filters (vehicle, alert, and operations queries) are feature React state, not
 
 - Default interval: 1000ms (`DEFAULT_INTERVAL_MS`). `setIntervalMs` stops and restarts a single handle; it does not add a second timer.
 - `start` / `stop` / unsubscribe are idempotent. `subscribe` returns a function that deletes that listener once.
-- `FleetRuntime` reference-counts React mounts. StrictMode double-mount keeps one interval and one listener until the last cleanup. `import.meta.hot.dispose` calls `fleetRuntime.dispose()`.
-- Pause: `repository.stop()`; listeners stay; `transport.status='paused'`; the last snapshot and `lastBatchAt` remain; commands and operations changes are disabled in the UI unless `live`. `applyBatch` does not overwrite paused with `live`; it only updates `lastBatchAt`. Resume: `connecting` → `start()` → `live`, or `error` on throw. Pause/resume controls sit in `ConnectionStatus` on every route.
+- `FleetRuntime` reads the composed runtime from `FleetAppProvider` and reference-counts React mounts. StrictMode double-mount keeps one interval and one listener until the last cleanup. `import.meta.hot.dispose` in `main.tsx` calls `runtime.dispose()`.
+- Pause is a mock-clock capability (`capabilities.pauseSimulation`). When enabled: `repository.stop()`; listeners stay; `transport.status='paused'`; the last snapshot and `lastBatchAt` remain; commands and operations changes are disabled in the UI unless `live`. `applyBatch` does not overwrite paused with `live`; it only updates `lastBatchAt`. Resume: `connecting` → `start()` → `live`, or `error` on throw. Pause/resume controls sit in `ConnectionStatus` only when the capability is on. A non-mock `createFleetApp({ repository })` leaves demo controls and pause off.
 - Tick: online vehicles emit `vehicle-updated` (`cause: 'tick'`) and one `analytics-sampled`. Offline vehicles are omitted from that tick. Scenario transitions emit `vehicle-updated` (`cause: 'scenario'`), `vehicle-health-changed`, and `alert-raised` in one batch.
 - Offline rules: idle, speed 0, communication `offline`, sensors `unavailable`, stale `lastUpdatedAt` / position until an explicit trigger.
 - Caps in `src/domain/invariants.ts` and `fleetReducer.ts`: trail 60, alerts 100, analytics 120 (each sample includes per-vehicle battery/speed), commands 50. Commands use a separate pending map so history eviction cannot drop an in-flight result.
-- Development-only `window.__fleetDiagnostics` exposes listener count, interval, and history length. Production builds do not define it.
+- Development-only `window.__fleetDiagnostics` is installed by `installFleetAppDiagnostics` from the composed app. Production builds do not define it.
 - Development-only `window.__fleetMapDiagnostics` exposes rendered marker points and camera movement for Playwright. `FleetMap` removes it on unmount.
 - There is no WebSocket reconnect loop. Mock `error` transport is a start/resume exception, not a dropped socket.
 
@@ -141,7 +142,8 @@ Operations transitions are a separate table in `src/domain/operations.ts` (`sche
 | 2-tick command results | Operators see queued/sent | A rushed demo looks idle for about 2 seconds |
 | Deterministic command failure | Offline + forced trigger only; random send failure removed | No random send flakes |
 | Maintenance-only operations | One demo axis | Charge/dispatch types exist on the model but are not seeded |
-| Pause keeps the snapshot | Looks like paused transport, not empty data | Mutations must be disabled explicitly |
+| Pause keeps the snapshot | Looks like paused transport, not empty data | Mutations must be disabled explicitly; pause is a mock capability |
+| `createFleetApp` composition | Swap or hide the mock without editing store factories | `main.tsx` still chooses the default mock app |
 | Minimum 1024px | Honest desktop scope | No mobile layout |
 | Heavy libraries installed late | Early lockfile stayed small | Needed ADRs for timing ([ADR-007](./docs/DECISIONS.md)) |
 
@@ -158,7 +160,7 @@ Keep:
 Replace:
 
 - Swap `MockFleetRepository` for a `FleetRepository` implementation in `src/repositories/FleetRepository.ts`: `getSnapshot`, `subscribe`, `start`, `stop`, `isRunning`, `getIntervalMs` / `setIntervalMs`, `sendCommand`, `updateOperation`.
-- Construction in `src/store/fleetStore.ts` (`mockFleetRepository`, `createFleetStore`, `createFleetRuntime`). `FleetScenarioController` (`triggerScenario`, `advanceOneTick`) is mock-only and does not belong on a real adapter. Hide `MockDemoControls` or no-op its actions.
+- Construction in `src/main.tsx` via `createFleetApp({ repository })` instead of `createMockFleetApp()`. Keep `createFleetStore` / `createFleetRuntime` as-is. `FleetScenarioController` (`triggerScenario`, `advanceOneTick`) is mock-only; omit `scenarioController` and leave `capabilities.demo` / `capabilities.pauseSimulation` false so `MockDemoControls` and pause/resume are not mounted.
 - Clock/scheduler injection stays a test concern. A WebSocket client uses network events instead of `setInterval`.
 - Map style URLs stay public `VITE_*` config. A real backend must not require secrets in those variables.
 
