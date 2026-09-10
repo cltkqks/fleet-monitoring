@@ -1,4 +1,4 @@
-import { FleetMonitor } from '../features/map/FleetMonitor'
+import { FleetMonitor } from '../features/fleet/FleetMonitor'
 import { useFleetStore } from '../store/fleetStore'
 import {
   selectCommands,

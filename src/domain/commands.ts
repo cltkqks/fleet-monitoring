@@ -9,31 +9,39 @@ import type {
 export interface CommandDefinition {
   readonly kind: VehicleCommandKind
   readonly risk: CommandRisk
-  readonly label: string
-  readonly impact: string
 }
 
 export const COMMAND_DEFINITIONS: readonly CommandDefinition[] = [
-  {
-    kind: 'emergency-stop',
-    risk: 'high',
-    label: 'Emergency stop',
-    impact: 'Sets the target vehicle speed to 0 immediately and keeps it stopped on later ticks.',
-  },
-  {
-    kind: 'return-to-base',
-    risk: 'high',
-    label: 'Return to base',
-    impact:
-      'Aborts the current mission, returns to the test-district depot (center of the service area), then holds and recharges before resuming patrol.',
-  },
-  {
-    kind: 'reroute',
-    risk: 'low',
-    label: 'Reroute',
-    impact: 'Switches the current patrol path to another test route. If the vehicle is stopped, it resumes motion.',
-  },
+  { kind: 'emergency-stop', risk: 'high' },
+  { kind: 'return-to-base', risk: 'high' },
+  { kind: 'reroute', risk: 'low' },
 ]
+
+export const COMMAND_KINDS: readonly VehicleCommandKind[] = COMMAND_DEFINITIONS.map(
+  (definition) => definition.kind,
+)
+
+export const COMMAND_RISKS: Record<VehicleCommandKind, CommandRisk> = {
+  'emergency-stop': 'high',
+  'return-to-base': 'high',
+  reroute: 'low',
+}
+
+export interface SendVehicleCommandInput {
+  readonly vehicleId: VehicleId
+  readonly kind: VehicleCommandKind
+}
+
+export type DemoScenarioTrigger =
+  | { readonly type: 'normal'; readonly vehicleId?: VehicleId }
+  | { readonly type: 'warning'; readonly vehicleId?: VehicleId }
+  | { readonly type: 'critical-alert'; readonly vehicleId?: VehicleId }
+  | { readonly type: 'offline'; readonly vehicleId?: VehicleId }
+  | {
+      readonly type: 'command-success' | 'command-failure'
+      readonly vehicleId?: VehicleId
+      readonly commandKind?: VehicleCommandKind
+    }
 
 export const COMMAND_TIMEOUT_TICKS = 3
 

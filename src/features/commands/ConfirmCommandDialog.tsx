@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
-import { getCommandDefinition } from '../../domain/commands'
 import type { Vehicle, VehicleCommandKind } from '../../domain/fleet'
+import { getCommandDefinition } from './commandPresentation'
 import styles from './ConfirmCommandDialog.module.css'
 
 interface ConfirmCommandDialogProps {

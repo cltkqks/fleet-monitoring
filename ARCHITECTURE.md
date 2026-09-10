@@ -30,7 +30,8 @@ There is no `public/` directory. The entry point is [`index.html`](./index.html)
 │   ├── presentation/formatters.ts  # Asia/Seoul datetime, speed, battery
 │   ├── pages/                   # FleetPage, InsightsPage, OperationsPage, NotFoundPage
 │   ├── features/
-│   │   ├── map/                 # MapLibre adapter, layers, legend, FleetMonitor
+│   │   ├── map/                 # MapLibre adapter, layers, legend
+│   │   ├── fleet/               # FleetMonitor dashboard composition
 │   │   ├── vehicles/            # KPIs, filters, table, badges, detail
 │   │   ├── demo/                # MockDemoControls
 │   │   ├── alerts/              # live banners, history, queries

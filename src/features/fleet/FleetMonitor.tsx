@@ -1,9 +1,15 @@
 import { useMemo, useRef, useState } from 'react'
+import type {
+  DemoScenarioTrigger,
+  SendVehicleCommandInput,
+} from '../../domain/commands'
 import type { PositionSample, ServiceArea, Vehicle, VehicleCommand, VehicleId } from '../../domain/fleet'
-import type { DemoScenarioTrigger, SendVehicleCommandInput } from '../../repositories/FleetRepository'
 import type { FleetTransportStatus } from '../../store/fleetStore'
 import type { FleetSummary } from '../../store/selectors'
 import { MockDemoControls } from '../demo/MockDemoControls'
+import { FleetMap, type FleetMapHandle } from '../map/FleetMap'
+import { StatusLegend } from '../map/StatusLegend'
+import type { createFleetMapView } from '../map/createFleetMapView'
 import { FleetSummaryBar } from '../vehicles/FleetSummaryBar'
 import { VehicleDetailPanel } from '../vehicles/VehicleDetailPanel'
 import { VehicleFilters } from '../vehicles/VehicleFilters'
@@ -15,9 +21,6 @@ import {
   sortVehiclesById,
   type VehicleQuery,
 } from '../vehicles/vehicleQuery'
-import { FleetMap, type FleetMapHandle } from './FleetMap'
-import { StatusLegend } from './StatusLegend'
-import type { createFleetMapView } from './createFleetMapView'
 import styles from './FleetMonitor.module.css'
 
 export interface FleetMonitorProps {

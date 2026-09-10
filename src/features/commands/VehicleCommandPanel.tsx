@@ -1,17 +1,17 @@
 import { useCallback, useRef, useState } from 'react'
 import {
-  COMMAND_DEFINITIONS,
   commandsForVehicle,
   hasInFlightCommand,
   isHighRiskCommand,
   latestCommandForVehicle,
+  type SendVehicleCommandInput,
 } from '../../domain/commands'
 import type { Vehicle, VehicleCommand, VehicleCommandKind } from '../../domain/fleet'
-import type { SendVehicleCommandInput } from '../../repositories/FleetRepository'
+import { formatDateTime as formatTimestamp } from '../../presentation/formatters'
 import type { FleetTransportStatus } from '../../store/fleetStore'
-import { formatTimestamp } from '../map/statusPresentation'
 import { ConfirmCommandDialog } from './ConfirmCommandDialog'
 import {
+  COMMAND_DEFINITIONS,
   commandButtonLabel,
   getCommandLabel,
   getCommandStatusLabel,

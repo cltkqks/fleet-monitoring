@@ -1,5 +1,5 @@
 import type { Vehicle, VehicleCommand } from '../../domain/fleet'
-import type { SendVehicleCommandInput } from '../../repositories/FleetRepository'
+import type { SendVehicleCommandInput } from '../../domain/commands'
 import type { FleetTransportStatus } from '../../store/fleetStore'
 import { VehicleCommandPanel } from '../commands/VehicleCommandPanel'
 import {

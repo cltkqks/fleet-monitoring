@@ -29,4 +29,28 @@ export default tseslint.config(
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
     },
   },
+  {
+    files: [
+      'src/features/**/*.{ts,tsx}',
+      'src/pages/**/*.{ts,tsx}',
+      'src/components/**/*.{ts,tsx}',
+      'src/app/**/*.{ts,tsx}',
+      'src/store/**/*.{ts,tsx}',
+    ],
+    ignores: ['**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/simulation/fleetScenario*'],
+              message:
+                'Feature UI must not import fleetScenario directly. Use FleetRepository/store instead (ADR-003/ADR-005).',
+            },
+          ],
+        },
+      ],
+    },
+  },
 )

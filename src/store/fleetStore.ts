@@ -1,13 +1,15 @@
 import { useContext } from 'react'
 import { useStore } from 'zustand'
 import { createStore, type StoreApi } from 'zustand/vanilla'
+import type {
+  DemoScenarioTrigger,
+  SendVehicleCommandInput,
+} from '../domain/commands'
 import { applyFleetEventBatch } from '../domain/fleetReducer'
 import type { Alert, FleetEventBatch, FleetSnapshot, OperationsItem, OperationsStatus, VehicleId } from '../domain/fleet'
 import type {
-  DemoScenarioTrigger,
   FleetRepository,
   FleetScenarioController,
-  SendVehicleCommandInput,
 } from '../repositories/FleetRepository'
 import type { FleetApp } from './createFleetApp'
 import { FleetAppContext } from './fleetAppContext'

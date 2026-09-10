@@ -1,4 +1,3 @@
-import { getCommandDefinition } from '../domain/commands'
 import type {
   Alert,
   PositionSample,
@@ -7,6 +6,12 @@ import type {
   VehicleCommand,
   VehicleCommandKind,
 } from '../domain/fleet'
+
+const COMMAND_KIND_LABELS: Record<VehicleCommandKind, string> = {
+  'emergency-stop': 'Emergency stop',
+  'return-to-base': 'Return to base',
+  reroute: 'Reroute',
+}
 
 export const DEPOT_ARRIVAL_KM = 0.08
 export const RETURN_APPROACH_FRACTION_PER_SECOND = 0.18
@@ -282,7 +287,7 @@ export function commandResultMessage(
   outcome: 'succeeded' | 'failed',
   reason?: 'offline' | 'timeout',
 ): string {
-  const label = getCommandDefinition(kind).label
+  const label = COMMAND_KIND_LABELS[kind]
   if (outcome === 'failed') {
     if (reason === 'offline') {
       return `Communications were down, so the ${label} mock command was not delivered.`
@@ -307,7 +312,7 @@ export function createCommandAlert(
   command: VehicleCommand,
   alertId: Alert['id'],
 ): Alert {
-  const label = getCommandDefinition(command.kind).label
+  const label = COMMAND_KIND_LABELS[command.kind]
   const succeeded = command.status === 'succeeded'
 
   return {

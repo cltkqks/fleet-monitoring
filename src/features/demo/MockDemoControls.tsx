@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
+import type { DemoScenarioTrigger } from '../../domain/commands'
 import type { Vehicle } from '../../domain/fleet'
-import type { DemoScenarioTrigger } from '../../repositories/FleetRepository'
 import type { FleetTransportStatus } from '../../store/fleetStore'
 import { getStatusPresentation } from '../map/statusPresentation'
 import styles from './MockDemoControls.module.css'

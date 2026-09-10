@@ -1,12 +1,16 @@
 import type {
+  DemoScenarioTrigger,
+  SendVehicleCommandInput,
+} from '../domain/commands'
+import type {
   FleetEventBatch,
   FleetSnapshot,
   OperationsItem,
   OperationsStatus,
   VehicleCommand,
-  VehicleCommandKind,
-  VehicleId,
 } from '../domain/fleet'
+
+export type { DemoScenarioTrigger, SendVehicleCommandInput } from '../domain/commands'
 
 export interface Clock {
   now(): number
@@ -26,11 +30,6 @@ export const systemIntervalScheduler: IntervalScheduler = {
   clearInterval: (handle) => globalThis.clearInterval(handle),
 }
 
-export interface SendVehicleCommandInput {
-  readonly vehicleId: VehicleId
-  readonly kind: VehicleCommandKind
-}
-
 export interface FleetRepository {
   getSnapshot(): FleetSnapshot
   subscribe(listener: (batch: FleetEventBatch) => void): () => void
@@ -42,17 +41,6 @@ export interface FleetRepository {
   sendCommand(input: SendVehicleCommandInput): VehicleCommand
   updateOperation(itemId: OperationsItem['id'], status: OperationsStatus): OperationsItem
 }
-
-export type DemoScenarioTrigger =
-  | { readonly type: 'normal'; readonly vehicleId?: VehicleId }
-  | { readonly type: 'warning'; readonly vehicleId?: VehicleId }
-  | { readonly type: 'critical-alert'; readonly vehicleId?: VehicleId }
-  | { readonly type: 'offline'; readonly vehicleId?: VehicleId }
-  | {
-      readonly type: 'command-success' | 'command-failure'
-      readonly vehicleId?: VehicleId
-      readonly commandKind?: VehicleCommandKind
-    }
 
 export interface FleetScenarioController {
   triggerScenario(trigger: DemoScenarioTrigger): VehicleCommand | undefined
