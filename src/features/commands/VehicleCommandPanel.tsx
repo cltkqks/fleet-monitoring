@@ -11,7 +11,7 @@ import { formatDateTime as formatTimestamp } from '../../presentation/formatters
 import type { FleetTransportStatus } from '../../store/fleetStore'
 import { ConfirmCommandDialog } from './ConfirmCommandDialog'
 import {
-  COMMAND_DEFINITIONS,
+  COMMAND_CATALOG,
   commandButtonLabel,
   getCommandLabel,
   getCommandStatusLabel,
@@ -96,18 +96,18 @@ export function VehicleCommandPanel({
         </p>
       ) : null}
       <div className={styles.actions}>
-        {COMMAND_DEFINITIONS.map((definition) => (
+        {COMMAND_CATALOG.map((entry) => (
           <button
-            aria-label={commandButtonLabel(vehicle.displayName, definition.kind)}
-            data-kind={definition.kind}
-            data-risk={definition.risk}
-            data-testid={`command-${definition.kind}`}
+            aria-label={commandButtonLabel(vehicle.displayName, entry.kind)}
+            data-kind={entry.kind}
+            data-risk={entry.risk}
+            data-testid={`command-${entry.kind}`}
             disabled={disabled}
-            key={definition.kind}
-            onClick={(event) => requestCommand(definition.kind, event.currentTarget)}
+            key={entry.kind}
+            onClick={(event) => requestCommand(entry.kind, event.currentTarget)}
             type="button"
           >
-            {definition.label}
+            {entry.label}
             <span className={styles.simulation}>Simulation</span>
           </button>
         ))}

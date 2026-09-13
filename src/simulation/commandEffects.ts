@@ -6,12 +6,7 @@ import type {
   VehicleCommand,
   VehicleCommandKind,
 } from '../domain/fleet'
-
-const COMMAND_KIND_LABELS: Record<VehicleCommandKind, string> = {
-  'emergency-stop': 'Emergency stop',
-  'return-to-base': 'Return to base',
-  reroute: 'Reroute',
-}
+import { getCommandLabel } from '../presentation/commandCatalog'
 
 export const DEPOT_ARRIVAL_KM = 0.08
 export const RETURN_APPROACH_FRACTION_PER_SECOND = 0.18
@@ -287,7 +282,7 @@ export function commandResultMessage(
   outcome: 'succeeded' | 'failed',
   reason?: 'offline' | 'timeout',
 ): string {
-  const label = COMMAND_KIND_LABELS[kind]
+  const label = getCommandLabel(kind)
   if (outcome === 'failed') {
     if (reason === 'offline') {
       return `Communications were down, so the ${label} mock command was not delivered.`
@@ -312,7 +307,7 @@ export function createCommandAlert(
   command: VehicleCommand,
   alertId: Alert['id'],
 ): Alert {
-  const label = COMMAND_KIND_LABELS[command.kind]
+  const label = getCommandLabel(command.kind)
   const succeeded = command.status === 'succeeded'
 
   return {
@@ -322,7 +317,7 @@ export function createCommandAlert(
     code: succeeded ? 'command-applied' : 'command-failed',
     message: succeeded
       ? command.kind === 'emergency-stop'
-        ? `Emergency stop applied to ${vehicle.displayName}. Speed is 0.`
+        ? `${label} applied to ${vehicle.displayName}. Speed is 0.`
         : command.kind === 'return-to-base'
           ? vehicle.commandHold === 'charging'
             ? `${vehicle.displayName} is holding at the depot to recharge.`

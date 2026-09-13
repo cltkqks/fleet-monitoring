@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import type { Vehicle, VehicleCommandKind } from '../../domain/fleet'
-import { getCommandDefinition } from './commandPresentation'
+import { getCommandCatalogEntry } from './commandPresentation'
 import styles from './ConfirmCommandDialog.module.css'
 
 interface ConfirmCommandDialogProps {
@@ -22,7 +22,7 @@ export function ConfirmCommandDialog({
   onCancel,
   onConfirm,
 }: ConfirmCommandDialogProps) {
-  const definition = getCommandDefinition(kind)
+  const entry = getCommandCatalogEntry(kind)
   const titleId = useId()
   const descriptionId = useId()
   const dialogRef = useRef<HTMLDivElement>(null)
@@ -99,11 +99,11 @@ export function ConfirmCommandDialog({
           </div>
           <div>
             <dt>Command</dt>
-            <dd data-testid="command-confirm-kind">{definition.label}</dd>
+            <dd data-testid="command-confirm-kind">{entry.label}</dd>
           </div>
           <div>
             <dt>Impact</dt>
-            <dd data-testid="command-confirm-impact">{definition.impact}</dd>
+            <dd data-testid="command-confirm-impact">{entry.impact}</dd>
           </div>
         </dl>
         <div className={styles.actions}>

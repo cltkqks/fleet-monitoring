@@ -1,4 +1,5 @@
 import type { CommunicationStatus, SensorStatus, VehicleCommandHold } from '../../domain/fleet'
+import { getCommandLabel } from '../../presentation/commandCatalog'
 
 const communicationLabels: Record<CommunicationStatus, string> = {
   online: 'Comms OK',
@@ -15,7 +16,7 @@ const sensorLabels: Record<SensorStatus, string> = {
 
 const commandHoldLabels: Record<VehicleCommandHold, string> = {
   none: 'None',
-  stopped: 'Emergency stop',
+  stopped: getCommandLabel('emergency-stop'),
   returning: 'Returning to depot',
   charging: 'Charging at depot',
 }

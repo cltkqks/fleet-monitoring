@@ -6,20 +6,12 @@ import type {
   VehicleId,
 } from './fleet'
 
-export interface CommandDefinition {
-  readonly kind: VehicleCommandKind
-  readonly risk: CommandRisk
-}
-
-export const COMMAND_DEFINITIONS: readonly CommandDefinition[] = [
-  { kind: 'emergency-stop', risk: 'high' },
-  { kind: 'return-to-base', risk: 'high' },
-  { kind: 'reroute', risk: 'low' },
+/** Canonical command order and risk — domain owns rules, not UI copy. */
+export const COMMAND_KINDS: readonly VehicleCommandKind[] = [
+  'emergency-stop',
+  'return-to-base',
+  'reroute',
 ]
-
-export const COMMAND_KINDS: readonly VehicleCommandKind[] = COMMAND_DEFINITIONS.map(
-  (definition) => definition.kind,
-)
 
 export const COMMAND_RISKS: Record<VehicleCommandKind, CommandRisk> = {
   'emergency-stop': 'high',
@@ -45,16 +37,8 @@ export type DemoScenarioTrigger =
 
 export const COMMAND_TIMEOUT_TICKS = 3
 
-const definitionsByKind = Object.fromEntries(
-  COMMAND_DEFINITIONS.map((definition) => [definition.kind, definition]),
-) as Record<VehicleCommandKind, CommandDefinition>
-
-export function getCommandDefinition(kind: VehicleCommandKind): CommandDefinition {
-  return definitionsByKind[kind]
-}
-
 export function getCommandRisk(kind: VehicleCommandKind): CommandRisk {
-  return getCommandDefinition(kind).risk
+  return COMMAND_RISKS[kind]
 }
 
 export function isHighRiskCommand(kind: VehicleCommandKind): boolean {
