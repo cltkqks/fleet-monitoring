@@ -24,12 +24,16 @@ test.describe('fleet monitoring dashboard', () => {
     expect(moving + idle).toBe(total)
 
     await page.getByTestId('kpi-health-warning').click()
-    await expect(page.getByTestId('vehicle-filter-count')).toContainText('Showing 2 of 12')
+    await expect(page.getByTestId('vehicle-filter-count')).toContainText(
+      'Showing 2 of 12 on list and map',
+    )
     await expect(page.getByTestId('vehicle-list').locator('tbody tr')).toHaveCount(2)
+    await expect(page.getByTestId('fleet-map')).toHaveAttribute('data-vehicle-count', '2')
 
     await page.getByLabel('Vehicle search').fill('Haedam 09')
     await expect(page.getByTestId('vehicle-row-vehicle-09')).toBeVisible()
     await expect(page.getByTestId('vehicle-row-vehicle-03')).toHaveCount(0)
+    await expect(page.getByTestId('fleet-map')).toHaveAttribute('data-vehicle-count', '1')
 
     await page.getByLabel('Vehicle search').fill('no-such-vehicle')
     await expect(page.getByTestId('vehicle-list-empty')).toBeVisible()
@@ -69,7 +73,8 @@ test.describe('fleet monitoring dashboard', () => {
     await page.getByTestId('health-filter-critical').click()
     await expect(page.getByTestId('selected-hidden-notice')).toBeVisible()
     await expect(page.getByTestId('selected-vehicle-panel')).toContainText('vehicle-01')
-    await expect(page.getByTestId('fleet-map')).toHaveAttribute('data-vehicle-count', '12')
+    await expect(page.getByTestId('fleet-map')).toHaveAttribute('data-vehicle-count', '2')
+    await expect(page.getByText(/selected kept on map/i)).toBeVisible()
 
     const overflow = await page.evaluate(() => ({
       document: document.documentElement.scrollHeight,

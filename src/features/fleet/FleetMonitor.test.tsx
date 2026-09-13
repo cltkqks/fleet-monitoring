@@ -125,13 +125,19 @@ describe('FleetMonitor', () => {
     render(<MonitorHarness store={store} />)
 
     fireEvent.click(screen.getByTestId('health-filter-warning'))
-    expect(screen.getByTestId('vehicle-filter-count')).toHaveTextContent('Showing 2 of 12')
+    expect(screen.getByTestId('vehicle-filter-count')).toHaveTextContent(
+      'Showing 2 of 12 on list and map',
+    )
     expect(screen.getByTestId('vehicle-list').querySelectorAll('tbody tr')).toHaveLength(2)
+    expect(screen.getByTestId('fleet-map')).toHaveAttribute('data-vehicle-count', '2')
 
     fireEvent.change(screen.getByLabelText('Vehicle search'), { target: { value: 'Haedam 09' } })
     expect(screen.getByTestId('vehicle-row-vehicle-09')).toBeInTheDocument()
     expect(screen.queryByTestId('vehicle-row-vehicle-03')).not.toBeInTheDocument()
-    expect(screen.getByTestId('vehicle-filter-count')).toHaveTextContent('Showing 1 of 12')
+    expect(screen.getByTestId('vehicle-filter-count')).toHaveTextContent(
+      'Showing 1 of 12 on list and map',
+    )
+    expect(screen.getByTestId('fleet-map')).toHaveAttribute('data-vehicle-count', '1')
 
     fireEvent.change(screen.getByLabelText('Vehicle search'), { target: { value: 'no-such-vehicle' } })
     expect(screen.getByTestId('vehicle-list-empty')).toHaveTextContent('No vehicles match the search and status filters.')
@@ -155,7 +161,11 @@ describe('FleetMonitor', () => {
     expect(store.getState().ui.selectedVehicleId).toBe('vehicle-01')
     expect(screen.getByTestId('selected-vehicle-panel')).toHaveTextContent('vehicle-01')
     expect(screen.getByTestId('selected-hidden-notice')).toHaveTextContent('Haedam 01')
-    expect(screen.getByTestId('fleet-map')).toHaveAttribute('data-vehicle-count', '12')
+    expect(screen.getByTestId('selected-hidden-notice')).toHaveTextContent('marker remains on the map')
+    expect(screen.getByTestId('fleet-map')).toHaveAttribute('data-vehicle-count', '3')
+    expect(
+      screen.getByText(/Haedam autonomous driving test district · showing 2 of 12 · selected kept on map/),
+    ).toBeInTheDocument()
     expect(screen.queryByTestId('vehicle-row-vehicle-01')).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Reset filters to show it in the list' }))

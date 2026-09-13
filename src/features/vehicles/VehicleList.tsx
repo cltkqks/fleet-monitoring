@@ -184,7 +184,7 @@ export function VehicleList({
       {selectedHidden ? (
         <p className={styles.hiddenNotice} data-testid="selected-hidden-notice" role="status">
           Selected {selectedLabel ?? 'vehicle'} is hidden by the current filters. Map selection and
-          detail stay in place.{' '}
+          detail stay in place; the marker remains on the map.{' '}
           <button onClick={onRevealSelected} type="button">
             Reset filters to show it in the list
           </button>

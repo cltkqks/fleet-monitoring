@@ -342,12 +342,12 @@ Demo Panel ─────────┘                             └──�
 
 ### Filter Isolation
 
-Filters applied in the vehicle table, alert history, or operations schedule are component-level React state. Table filters **never hide map markers**; all 12 vehicles remain rendered on the map. If a filter hides the currently selected vehicle in the list, the selection is preserved in the store, the map marker and detail panel remain visible, and an explicit notice with a **Reset filter** button is displayed.
+Filters applied in the vehicle table, alert history, or operations schedule are component-level React state. On `/fleet`, status and text filters apply to **both** the vehicle list and map markers. If a filter hides the currently selected vehicle in the list, the selection is preserved in the store, the detail panel stays open, the selected marker remains on the map (called out in map meta), and an explicit notice with a **Reset filter** button is displayed. Alert history and operations filters remain local to those tables and do not change the fleet map.
 
 ### MapLibre GL Rendering Architecture
 
 1. **GeoJSON Source Architecture**:
-   - The map uses two stable GeoJSON sources initialized once: `fleet-vehicles` (all 12 vehicle points) and `fleet-vehicle-trail` (breadcrumb path for the selected vehicle).
+   - The map uses two stable GeoJSON sources initialized once: `fleet-vehicles` (filtered vehicle points for the current list query, plus a retained selected vehicle when filters hide it) and `fleet-vehicle-trail` (breadcrumb path for the selected vehicle).
    - Ticks invoke `map.getSource(...).setData(...)` with fresh FeatureCollections. This prevents DOM thrashing and marker flicker caused by recreating HTML `Marker` instances.
 2. **Layer Separation**:
    - `fleet-vehicle-markers`: Renders axis-aligned geometric shapes representing vehicle health (`circle` for normal, `triangle` for warning, `diamond` for critical, `ring` for offline).
@@ -432,7 +432,7 @@ The table below summarizes the key architectural decisions and trade-offs docume
 | **Dependency Boundary** | Pinned dependencies; pinned TypeScript 6.0.3 for `typescript-eslint` compatibility; CSS Modules. | Deferring MapLibre/Zustand required placeholder routes during initial scaffolding. | [ADR-007](./docs/DECISIONS.md#adr-007-initial-scaffold-dependency-boundary) |
 | **Bounded Telemetry & Lifecycle** | Caps: trail (60), alerts (100), analytics (120), commands (50). Ref-counted runtime mount. | Old telemetry is evicted; long historical views require back-end retention. | [ADR-008](./docs/DECISIONS.md#adr-008-deterministic-fleet-domain-repository-and-store-boundary) |
 | **Keyless MapLibre Integration** | OpenFreeMap vector basemap with Carto raster fallback; GeoJSON `setData` updates; dual layers. | Public tile outages possible; initial load requires network access. | [ADR-009](./docs/DECISIONS.md#adr-009-keyless-maplibre-live-fleet-map) |
-| **Dashboard Selection Store** | Single `ui.selectedVehicleId`. Table filtering preserves map markers and keeps active selection. | Requires displaying an explicit warning notice when a filter hides the selected row. | [ADR-010](./docs/DECISIONS.md#adr-010-fleet-operations-dashboard-on-a-shared-selection-store) |
+| **Dashboard Selection Store** | Single `ui.selectedVehicleId`. List and map share the same filter query; a hidden selection keeps its marker and detail panel. | Requires displaying an explicit notice when a filter hides the selected row. | [ADR-010](./docs/DECISIONS.md#adr-010-fleet-operations-dashboard-on-a-shared-selection-store) |
 | **Alert Center & Analytics** | Shared alerts collection; live banner for post-mount alerts; Recharts analytics on retained data. | Production bundle size increases; UI acknowledgements live only in client state. | [ADR-011](./docs/DECISIONS.md#adr-011-live-alert-center-and-mock-backed-fleet-analytics) |
 | **Commands & Maintenance** | Accessible modal for high-risk commands; 2-tick async command resolution; maintenance schedule. | Commands take ~2 seconds to resolve; maintenance is the sole operations domain. | [ADR-012](./docs/DECISIONS.md#adr-012-mock-command-workflow-and-maintenance-operations) |
 | **Desktop Quality Boundary** | Min desktop width 1024px; inner scrolling; keyboard accessibility; paused transport state. | Mobile/tablet layouts are explicitly excluded from the product scope. | [ADR-013](./docs/DECISIONS.md#adr-013-integrated-operator-workflow-and-desktop-quality-boundary) |

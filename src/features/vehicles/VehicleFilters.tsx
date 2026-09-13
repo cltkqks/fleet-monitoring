@@ -73,7 +73,7 @@ export function VehicleFilters({
         ))}
       </div>
       <p aria-live="polite" className={styles.count} data-testid="vehicle-filter-count">
-        Showing {visibleCount} of {totalCount}
+        Showing {visibleCount} of {totalCount} on list and map
       </p>
     </div>
   )

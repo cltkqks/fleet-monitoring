@@ -65,6 +65,19 @@ export function isSelectedVehicleHidden(
   return !visibleVehicles.some((vehicle) => vehicle.id === selectedVehicleId)
 }
 
+/** Map markers follow the list filter, but keep a selected vehicle that the filter hides. */
+export function vehiclesForMap(
+  visibleVehicles: readonly Vehicle[],
+  selectedVehicle: Vehicle | undefined,
+  selectedHidden: boolean,
+): readonly Vehicle[] {
+  if (!selectedHidden || !selectedVehicle) {
+    return visibleVehicles
+  }
+
+  return sortVehiclesById([...visibleVehicles, selectedVehicle])
+}
+
 export function isVehicleStale(vehicle: Vehicle): boolean {
   return vehicle.health === 'offline' || vehicle.telemetry.communication === 'offline'
 }

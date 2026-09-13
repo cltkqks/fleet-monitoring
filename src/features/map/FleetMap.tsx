@@ -19,6 +19,10 @@ export interface FleetMapProps {
   readonly serviceArea: ServiceArea
   readonly transportStatus: FleetTransportStatus
   readonly onSelectVehicle: (vehicleId: VehicleId | null) => void
+  /** Fleet size before list/map filters; used for “N of total” map copy. */
+  readonly fleetTotal?: number
+  /** True when the selected vehicle is drawn even though filters hide it from the list. */
+  readonly selectedRetainedOutsideFilter?: boolean
   readonly createView?: typeof createFleetMapView
 }
 
@@ -30,6 +34,8 @@ export const FleetMap = forwardRef<FleetMapHandle, FleetMapProps>(function Fleet
     serviceArea,
     transportStatus,
     onSelectVehicle,
+    fleetTotal,
+    selectedRetainedOutsideFilter = false,
     createView = createFleetMapView,
   },
   ref,
@@ -112,6 +118,12 @@ export const FleetMap = forwardRef<FleetMapHandle, FleetMapProps>(function Fleet
   const isLoading = !mapReady || transportStatus === 'connecting'
   const isEmpty = mapReady && vehicles.length === 0
   const hasInvalidCoordinates = vehicleLayer.skippedVehicleIds.length > 0
+  const markerCount = vehicleLayer.collection.features.length
+  const matchingCount = selectedRetainedOutsideFilter
+    ? Math.max(0, markerCount - 1)
+    : markerCount
+  const totalCount = fleetTotal ?? markerCount
+  const filterActive = matchingCount !== totalCount || selectedRetainedOutsideFilter
   const transportMessage =
     transportStatus === 'paused'
       ? 'Live updates are paused. Showing last received positions.'
@@ -119,16 +131,22 @@ export const FleetMap = forwardRef<FleetMapHandle, FleetMapProps>(function Fleet
         ? 'Live connection error. Showing last received positions.'
         : null
 
+  const mapMeta = [
+    serviceArea.name,
+    filterActive ? `showing ${matchingCount} of ${totalCount}` : `showing ${markerCount}`,
+    selectedRetainedOutsideFilter ? 'selected kept on map' : null,
+    hasInvalidCoordinates
+      ? `skipped invalid coordinates ${vehicleLayer.skippedVehicleIds.length}`
+      : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
   return (
     <section aria-labelledby={headingId} className={styles.mapSection}>
       <div className={styles.mapHeader}>
         <h2 id={headingId}>Live map</h2>
-        <p className={styles.mapMeta}>
-          {serviceArea.name} · showing {vehicleLayer.collection.features.length}
-          {hasInvalidCoordinates
-            ? ` · skipped invalid coordinates ${vehicleLayer.skippedVehicleIds.length}`
-            : ''}
-        </p>
+        <p className={styles.mapMeta}>{mapMeta}</p>
       </div>
       <div className={styles.mapFrame}>
         <div

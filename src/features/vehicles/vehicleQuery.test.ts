@@ -6,6 +6,7 @@ import {
   isVehicleStale,
   sortVehiclesById,
   vehicleMatchesQuery,
+  vehiclesForMap,
 } from './vehicleQuery'
 
 const vehicles = [
@@ -50,6 +51,18 @@ describe('vehicleQuery', () => {
     expect(isSelectedVehicleHidden(visible, 'vehicle-05')).toBe(true)
     expect(isSelectedVehicleHidden(visible, 'vehicle-03')).toBe(false)
     expect(isSelectedVehicleHidden(visible, null)).toBe(false)
+  })
+
+  it('builds map markers from the list filter and retains a hidden selection', () => {
+    const visible = filterVehicles(vehicles, { health: 'warning', query: '' })
+    expect(vehiclesForMap(visible, vehicles[0], false).map((vehicle) => vehicle.id)).toEqual([
+      'vehicle-03',
+      'vehicle-09',
+    ])
+    expect(
+      vehiclesForMap(visible, vehicles[0], true).map((vehicle) => vehicle.id),
+    ).toEqual(['vehicle-01', 'vehicle-03', 'vehicle-09'])
+    expect(vehiclesForMap(visible, undefined, true)).toEqual(visible)
   })
 
   it('treats offline health and communication as stale', () => {

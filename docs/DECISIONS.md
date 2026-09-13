@@ -108,12 +108,11 @@ This file records adopted architecture and scope decisions. Changing an adopted 
 - Decision:
   - KPI counts are driven by `selectFleetSummary`. Health (`normal`, `warning`, `critical`, `offline`) and motion (`moving` / Moving, `idle` / Idle) are independent, and each family equals the vehicle total.
   - Accessible table columns are vehicle identity, health, speed, battery, and last update. Rows are memoized and sorted by a stable vehicle id so ticks cannot reshuffle the list.
-  - Status and text filters live in `FleetMonitor` view state, not Zustand. The map keeps drawing the full fleet. KPI health buttons and filter chips share the same query.
-  - `ui.selectedVehicleId` is the only selection. If the current query hides the selected vehicle, keep the id, keep map highlight and the detail panel, omit the row, and show an explicit notice with a reset action. Do not clear selection automatically.
+  - Status and text filters live in `FleetMonitor` view state, not Zustand. The same query filters the vehicle list and map markers. KPI health buttons and filter chips share that query. If filters hide the selected vehicle, keep the id, keep the detail panel, omit the list row, retain the selected marker on the map, and show an explicit notice with a reset action. Do not clear selection automatically.
   - Encode warning, critical, and offline with badge symbol, text, and a static left treatment. Do not blink critical rows.
   - Feature UI still reads the store only and does not import `fleetScenario`.
-- Alternatives: Filtering the map with the list hides the selected marker. Clearing selection on filter change drops operator context. Putting filter state in Zustand couples a view concern into the shared UI slice.
-- Consequences: At 1280x720 the list and detail sit in an inner scroll region so the 100dvh shell does not clip.
+- Alternatives: Leaving the map unfiltered makes KPI chips look broken. Hiding the selected marker when filters change drops operator context. Putting filter state in Zustand couples a view concern into the shared UI slice.
+- Consequences: At 1280x720 the list and detail sit in an inner scroll region so the 100dvh shell does not clip. Map “showing N of total” copy stays aligned with the list filter count; a retained selected marker is called out separately.
 
 ## ADR-011: Live alert center and mock-backed fleet analytics
 

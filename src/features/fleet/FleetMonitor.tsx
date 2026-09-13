@@ -19,6 +19,7 @@ import {
   filterVehicles,
   isSelectedVehicleHidden,
   sortVehiclesById,
+  vehiclesForMap,
   type VehicleQuery,
 } from '../vehicles/vehicleQuery'
 import styles from './FleetMonitor.module.css'
@@ -63,6 +64,10 @@ export function FleetMonitor({
     [orderedVehicles, query],
   )
   const selectedHidden = isSelectedVehicleHidden(visibleVehicles, selectedVehicleId)
+  const mapVehicles = useMemo(
+    () => vehiclesForMap(visibleVehicles, selectedVehicle, selectedHidden),
+    [visibleVehicles, selectedVehicle, selectedHidden],
+  )
   const demoTarget = orderedVehicles.find((vehicle) => vehicle.id === 'vehicle-01') ?? orderedVehicles[0]
 
   const resetQuery = () => {
@@ -96,13 +101,15 @@ export function FleetMonitor({
       <div className={styles.mapColumn}>
         <FleetMap
           createView={createView}
+          fleetTotal={orderedVehicles.length}
           onSelectVehicle={onSelectVehicle}
           ref={mapRef}
+          selectedRetainedOutsideFilter={selectedHidden}
           selectedVehicleId={selectedVehicleId}
           serviceArea={serviceArea}
           trail={trail}
           transportStatus={transportStatus}
-          vehicles={orderedVehicles}
+          vehicles={mapVehicles}
         />
         <div className={styles.toolbar}>
           <StatusLegend />
