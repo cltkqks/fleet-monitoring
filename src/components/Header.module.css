@@ -11,7 +11,7 @@
   align-items: center;
   justify-content: space-between;
   inline-size: min(100% - (var(--space-4) * 2), var(--content-max-width));
-  min-block-size: 4.5rem;
+  min-block-size: 3.25rem;
   margin-inline: auto;
 }
 
@@ -51,7 +51,7 @@
 .navigationLink {
   display: inline-flex;
   align-items: center;
-  min-block-size: 2.75rem;
+  min-block-size: 2.25rem;
   padding-inline: var(--space-3);
   border-radius: var(--radius-sm);
   color: var(--color-text-muted);
@@ -83,6 +83,6 @@
 
 @media (max-height: 48rem) {
   .content {
-    min-block-size: 3.25rem;
+    min-block-size: 2.75rem;
   }
 }

@@ -17,7 +17,10 @@ describe('LiveAlertBanner', () => {
     )
 
     expect(screen.getByTestId('live-alert-banner')).toHaveAttribute('data-live-count', '0')
+    expect(screen.getByTestId('live-alert-banner')).toHaveAttribute('data-idle', 'true')
     expect(screen.getByText(/No new live alerts/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Alert history' })).toBeInTheDocument()
+    expect(screen.queryByText(/Review history on the insights screen/)).not.toBeInTheDocument()
 
     const next = [
       ...initial,
@@ -40,6 +43,7 @@ describe('LiveAlertBanner', () => {
     })
 
     expect(screen.getByTestId('live-alert-banner')).toHaveAttribute('data-live-count', '1')
+    expect(screen.getByTestId('live-alert-banner')).toHaveAttribute('data-idle', 'false')
     expect(screen.getByTestId('live-alert-item-alert-0002')).toBeInTheDocument()
     expect(screen.getByText('Critical')).toBeInTheDocument()
     expect(screen.getAllByTestId(/live-alert-item-/)).toHaveLength(1)
@@ -140,5 +144,20 @@ describe('LiveAlertBanner', () => {
     )
     expect(screen.getByTestId(`live-alert-item-${fresh.at(-1)?.id}`)).toBeInTheDocument()
     expect(screen.getByText(`+${MAX_LIVE_ALERTS - 1}`)).toBeInTheDocument()
+  })
+
+  it('hides the alert-history link on the insights route while idle', () => {
+    render(
+      <MemoryRouter initialEntries={['/insights']}>
+        <LiveAlertBanner
+          alerts={[makeAlert('alert-initial-01', { priority: 'info', code: 'status-info' })]}
+          onSelectVehicle={vi.fn()}
+          vehicles={vehicles}
+        />
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByTestId('live-alert-banner')).toHaveAttribute('data-idle', 'true')
+    expect(screen.queryByRole('link', { name: 'Alert history' })).not.toBeInTheDocument()
   })
 })

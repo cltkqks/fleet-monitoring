@@ -33,11 +33,11 @@ export function MockDemoControls({
 
   return (
     <section aria-labelledby="mock-demo-heading" className={styles.panel} data-testid="mock-demo-controls">
-      <div className={styles.header}>
-        <div>
-          <p className={styles.eyebrow}>Demo only · Mock</p>
-          <h2 id="mock-demo-heading">60–90 second demo flow</h2>
-        </div>
+      <div className={styles.meta}>
+        <p className={styles.eyebrow}>Demo only · Mock</p>
+        <h2 className={styles.heading} id="mock-demo-heading">
+          60–90 second demo flow
+        </h2>
         <span className={styles.mockBadge}>Not a live service</span>
       </div>
       <p className={styles.target} data-testid="demo-target-status">

@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import type { Alert, VehicleId, VehicleIdentity } from '../../domain/fleet'
 import { formatTimestamp } from '../map/statusPresentation'
 import { AlertPriorityBadge } from './AlertPriorityBadge'
@@ -25,10 +25,13 @@ export function LiveAlertBanner({
   onSelectVehicle,
   onAcknowledge,
 }: LiveAlertBannerProps) {
+  const { pathname } = useLocation()
   const { liveAlerts, dismiss, dismissAll } = useAnnouncedAlerts(alerts, acknowledgedAlertIds)
   const featured = liveAlerts.at(-1)
   const extraCount = Math.max(0, liveAlerts.length - 1)
   const livePriority = highestAlertPriority(liveAlerts)
+  const onInsights = pathname.startsWith('/insights')
+  const showHistoryLink = !onInsights
 
   const dismissFeatured = () => {
     if (!featured) {
@@ -51,6 +54,7 @@ export function LiveAlertBanner({
       aria-label="Global alerts"
       aria-live={livePriority === 'critical' ? 'assertive' : 'polite'}
       className={styles.region}
+      data-idle={featured ? 'false' : 'true'}
       data-live-count={String(liveAlerts.length)}
       data-testid="live-alert-banner"
     >
@@ -90,14 +94,13 @@ export function LiveAlertBanner({
           ) : null}
         </div>
       ) : (
-        <div className={styles.idle} data-priority="info">
-          <AlertPriorityBadge priority="info" />
-          <p>No new live alerts. Review history on the insights screen.</p>
-        </div>
+        <p className={styles.idleStatus}>No new live alerts.</p>
       )}
-      <Link className={styles.historyLink} to="/insights">
-        Alert history
-      </Link>
+      {showHistoryLink ? (
+        <Link className={styles.historyLink} to="/insights">
+          Alert history
+        </Link>
+      ) : null}
     </section>
   )
 }

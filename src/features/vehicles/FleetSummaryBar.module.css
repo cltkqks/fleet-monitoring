@@ -1,10 +1,10 @@
 .summary {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-1);
   min-inline-size: 0;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-sm);
   background: var(--color-surface);
   position: relative;
 }
@@ -19,7 +19,7 @@
 .header h2 {
   margin: 0;
   color: var(--color-text-strong);
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-sm);
 }
 
 .transport {
@@ -58,8 +58,8 @@
 .kpiButton {
   display: grid;
   gap: 0.125rem;
-  min-block-size: 2.75rem;
-  padding: var(--space-2);
+  min-block-size: 2.5rem;
+  padding: var(--space-1) var(--space-2);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-sm);
   background: var(--color-surface-muted);
@@ -107,7 +107,7 @@
 .motion strong,
 .kpiButton strong {
   color: var(--color-text-strong);
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-lg);
   line-height: var(--line-height-tight);
 }
 
