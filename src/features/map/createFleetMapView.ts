@@ -30,7 +30,7 @@ import {
   type FeatureCollection,
 } from './mapStyle'
 import { createAllMapIconBitmaps } from './statusIcons'
-import { buildVehiclePreview } from './statusPresentation'
+import { buildVehiclePreview } from '../../presentation/statusCatalog'
 import {
   buildTrailFeatureCollection,
   buildVehicleFeatureCollection,

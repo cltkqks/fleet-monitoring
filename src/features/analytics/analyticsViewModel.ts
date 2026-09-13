@@ -5,7 +5,7 @@ import type {
   VehicleId,
   VehicleIdentity,
 } from '../../domain/fleet'
-import { getStatusPresentation } from '../map/statusPresentation'
+import { getStatusCatalogEntry } from '../../presentation/statusCatalog'
 
 export const CHART_WINDOW_MS = 120_000
 export const MAX_CHART_SAMPLES = 60
@@ -122,7 +122,7 @@ export function buildAnalyticsChartModel(
   const selectedVehicleLabel = selectedVehicleId ? vehicleLabel(selectedVehicleId, vehicles) : undefined
 
   const healthBars: HealthBarPoint[] = HEALTH_BAR_ORDER.map((health) => {
-    const presentation = getStatusPresentation(health)
+    const presentation = getStatusCatalogEntry(health)
     return {
       key: health,
       label: presentation.label,

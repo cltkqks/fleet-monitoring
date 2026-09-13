@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import type { DemoScenarioTrigger } from '../../domain/commands'
 import type { Vehicle } from '../../domain/fleet'
 import type { FleetTransportStatus } from '../../store/fleetStore'
-import { getStatusPresentation } from '../map/statusPresentation'
+import { getStatusCatalogEntry } from '../../presentation/statusCatalog'
 import styles from './MockDemoControls.module.css'
 
 interface MockDemoControlsProps {
@@ -28,7 +28,7 @@ export function MockDemoControls({
     onTriggerScenario({ type, vehicleId: target.id })
   }
 
-  const targetStatus = target ? getStatusPresentation(target.health) : undefined
+  const targetStatus = target ? getStatusCatalogEntry(target.health) : undefined
   const paused = transportStatus === 'paused'
 
   return (

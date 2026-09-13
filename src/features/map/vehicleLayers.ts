@@ -1,7 +1,7 @@
 import type { PositionSample, Vehicle, VehicleId } from '../../domain/fleet'
 import { lngLatTuple } from './coordinates'
 import { type FeatureCollection } from './mapStyle'
-import { statusIconIdFor } from './statusPresentation'
+import { statusIconIdFor } from './statusIconIds'
 
 export interface VehicleFeatureProperties {
   readonly id: VehicleId

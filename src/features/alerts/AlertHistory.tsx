@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import type { Alert, VehicleIdentity } from '../../domain/fleet'
-import { formatTimestamp } from '../map/statusPresentation'
+import { formatDateTime as formatTimestamp } from '../../presentation/formatters'
 import { AlertHistoryFilters } from './AlertHistoryFilters'
 import { AlertPriorityBadge } from './AlertPriorityBadge'
 import { compareAlertsNewestFirst, getAlertCategoryLabel, getAlertVehicleName } from './alertPresentation'

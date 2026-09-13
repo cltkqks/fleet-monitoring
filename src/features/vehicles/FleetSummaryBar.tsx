@@ -1,7 +1,7 @@
 import type { FleetSummary } from '../../store/selectors'
 import type { FleetTransportStatus } from '../../store/fleetStore'
 import { getTransportPresentation } from '../../components/transportPresentation'
-import { getMotionLabel, getStatusPresentation } from '../map/statusPresentation'
+import { getMotionLabel, getStatusCatalogEntry } from '../../presentation/statusCatalog'
 import type { HealthFilter } from './vehicleQuery'
 import { HEALTH_FILTER_ORDER } from './vehicleQuery'
 import styles from './FleetSummaryBar.module.css'
@@ -44,7 +44,7 @@ export function FleetSummaryBar({
           <strong data-testid="kpi-total">{summary.total}</strong>
         </li>
         {HEALTH_FILTERS.map((health) => {
-          const presentation = getStatusPresentation(health)
+          const presentation = getStatusCatalogEntry(health)
           const pressed = healthFilter === health
           return (
             <li key={health}>

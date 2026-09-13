@@ -1,7 +1,7 @@
 import { memo, useEffect, useRef, type KeyboardEvent, type RefObject } from 'react'
 import type { Vehicle, VehicleId } from '../../domain/fleet'
 import type { FleetTransportStatus } from '../../store/fleetStore'
-import { buildVehiclePreview } from '../map/statusPresentation'
+import { buildVehiclePreview } from '../../presentation/statusCatalog'
 import { VehicleStatusBadge } from './VehicleStatusBadge'
 import { isVehicleStale } from './vehicleQuery'
 import styles from './VehicleList.module.css'

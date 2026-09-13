@@ -1,20 +1,20 @@
-import { HEALTH_STATUSES } from './constants'
+import type { HealthStatus } from '../domain/fleet'
+import { makeVehicle } from '../test/vehicleFactory'
 import {
   buildVehiclePreview,
-  getStatusPresentation,
-  statusIconIdFor,
-} from './statusPresentation'
-import { makeVehicle } from '../../test/vehicleFactory'
+  getStatusCatalogEntry,
+} from './statusCatalog'
 
-describe('status presentation', () => {
+const HEALTH_STATUSES: readonly HealthStatus[] = ['normal', 'warning', 'critical', 'offline']
+
+describe('status catalog', () => {
   it('distinguishes all four health states by color, shape, symbol, and label', () => {
-    const shapes = HEALTH_STATUSES.map((health) => getStatusPresentation(health))
+    const entries = HEALTH_STATUSES.map((health) => getStatusCatalogEntry(health))
 
-    expect(shapes.map((item) => item.label)).toEqual(['Normal', 'Warning', 'Critical', 'Offline'])
-    expect(shapes.map((item) => item.shape)).toEqual(['circle', 'triangle', 'diamond', 'ring'])
-    expect(new Set(shapes.map((item) => item.color)).size).toBe(4)
-    expect(new Set(shapes.map((item) => item.symbol)).size).toBe(4)
-    expect(statusIconIdFor('warning', true)).toBe('fleet-status-warning-selected')
+    expect(entries.map((item) => item.label)).toEqual(['Normal', 'Warning', 'Critical', 'Offline'])
+    expect(entries.map((item) => item.shape)).toEqual(['circle', 'triangle', 'diamond', 'ring'])
+    expect(new Set(entries.map((item) => item.color)).size).toBe(4)
+    expect(new Set(entries.map((item) => item.symbol)).size).toBe(4)
   })
 
   it('builds accessible vehicle preview fields from domain records', () => {

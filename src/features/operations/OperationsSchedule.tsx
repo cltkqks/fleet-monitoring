@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { OPERATION_TRANSITIONS } from '../../domain/operations'
 import type { OperationsItem, OperationsStatus, VehicleId, VehicleIdentity } from '../../domain/fleet'
 import type { FleetTransportStatus } from '../../store/fleetStore'
-import { formatTimestamp } from '../map/statusPresentation'
+import { formatDateTime as formatTimestamp } from '../../presentation/formatters'
 import { OperationsFilters } from './OperationsFilters'
 import {
   formatOperationWindow,

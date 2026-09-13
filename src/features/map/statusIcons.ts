@@ -1,14 +1,13 @@
 import type { HealthStatus } from '../../domain/fleet'
+import { getStatusCatalogEntry, type MarkerShape } from '../../presentation/statusCatalog'
 import {
   HEADING_ICON_ID,
   HEADING_ICON_SIZE,
   HEALTH_STATUSES,
   STATUS_ICON_SIZE,
   type MapIconId,
-  type StatusIconId,
-  STATUS_ICON_IDS,
 } from './constants'
-import { getStatusPresentation, type MarkerShape } from './statusPresentation'
+import { statusIconIdFor } from './statusIconIds'
 
 type Rgba = readonly [number, number, number, number]
 
@@ -91,7 +90,7 @@ export function createStatusIconBitmap(
   selected = false,
 ): StatusIconBitmap {
   const size = STATUS_ICON_SIZE
-  const presentation = getStatusPresentation(health)
+  const presentation = getStatusCatalogEntry(health)
   const fill = parseHex(presentation.color)
   const data = new Uint8ClampedArray(size * size * 4)
 
@@ -102,7 +101,7 @@ export function createStatusIconBitmap(
   fillWhere(data, size, WHITE, shapePredicate(presentation.shape, size * (selected ? 0.36 : 0.4)))
   fillWhere(data, size, fill, shapePredicate(presentation.shape, size * (selected ? 0.28 : 0.32)))
 
-  const id = selected ? presentation.selectedIconId : presentation.iconId
+  const id = statusIconIdFor(health, selected)
   return { id, width: size, height: size, data: new Uint8Array(data.buffer.slice(0)) }
 }
 
@@ -136,8 +135,4 @@ export function createAllStatusIconBitmaps(): readonly StatusIconBitmap[] {
 
 export function createAllMapIconBitmaps(): readonly StatusIconBitmap[] {
   return [...createAllStatusIconBitmaps(), createHeadingIconBitmap()]
-}
-
-export function iconIdForStatus(health: HealthStatus, selected: boolean): StatusIconId {
-  return selected ? STATUS_ICON_IDS[`${health}-selected`] : STATUS_ICON_IDS[health]
 }

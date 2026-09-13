@@ -18,10 +18,10 @@ import type { AnalyticsSample, VehicleId, VehicleIdentity } from '../../domain/f
 import {
   formatBatteryPercent,
   formatClock,
+  formatDateTime as formatTimestamp,
   formatSpeedKph,
 } from '../../presentation/formatters'
 import type { FleetTransportStatus } from '../../store/fleetStore'
-import { formatTimestamp } from '../map/statusPresentation'
 import {
   buildAnalyticsChartModel,
   DEFAULT_CHART_WINDOW_ID,

@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
 import type { Alert, VehicleId, VehicleIdentity } from '../../domain/fleet'
-import { formatTimestamp } from '../map/statusPresentation'
+import { formatDateTime as formatTimestamp } from '../../presentation/formatters'
 import { AlertPriorityBadge } from './AlertPriorityBadge'
 import {
   getAlertCategoryLabel,

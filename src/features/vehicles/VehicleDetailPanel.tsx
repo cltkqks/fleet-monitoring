@@ -2,12 +2,8 @@ import type { Vehicle, VehicleCommand } from '../../domain/fleet'
 import type { SendVehicleCommandInput } from '../../domain/commands'
 import type { FleetTransportStatus } from '../../store/fleetStore'
 import { VehicleCommandPanel } from '../commands/VehicleCommandPanel'
-import {
-  buildVehiclePreview,
-  formatSpeedKph,
-  formatTimestamp,
-  getMotionLabel,
-} from '../map/statusPresentation'
+import { formatDateTime as formatTimestamp, formatSpeedKph } from '../../presentation/formatters'
+import { buildVehiclePreview, getMotionLabel } from '../../presentation/statusCatalog'
 import { VehicleStatusBadge } from './VehicleStatusBadge'
 import {
   formatCoordinates,

@@ -1,5 +1,5 @@
 import type { FormEvent, RefObject } from 'react'
-import { getStatusPresentation } from '../map/statusPresentation'
+import { getStatusCatalogEntry } from '../../presentation/statusCatalog'
 import type { HealthFilter, VehicleQuery } from './vehicleQuery'
 import { HEALTH_FILTER_ORDER, isQueryActive } from './vehicleQuery'
 import styles from './VehicleFilters.module.css'
@@ -14,10 +14,10 @@ interface VehicleFiltersProps {
 
 const FILTER_LABELS: Record<HealthFilter, string> = {
   all: 'All',
-  normal: getStatusPresentation('normal').label,
-  warning: getStatusPresentation('warning').label,
-  critical: getStatusPresentation('critical').label,
-  offline: getStatusPresentation('offline').label,
+  normal: getStatusCatalogEntry('normal').label,
+  warning: getStatusCatalogEntry('warning').label,
+  critical: getStatusCatalogEntry('critical').label,
+  offline: getStatusCatalogEntry('offline').label,
 }
 
 export function VehicleFilters({

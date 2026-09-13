@@ -1,5 +1,5 @@
 import type { HealthStatus } from '../../domain/fleet'
-import { getStatusPresentation } from '../map/statusPresentation'
+import { getStatusCatalogEntry } from '../../presentation/statusCatalog'
 import styles from './VehicleStatusBadge.module.css'
 
 interface VehicleStatusBadgeProps {
@@ -7,7 +7,7 @@ interface VehicleStatusBadgeProps {
 }
 
 export function VehicleStatusBadge({ health }: VehicleStatusBadgeProps) {
-  const status = getStatusPresentation(health)
+  const status = getStatusCatalogEntry(health)
 
   return (
     <span className={styles.badge} data-health={health}>
