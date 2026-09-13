@@ -103,15 +103,16 @@ The application contains no `public/` directory. The browser entry point is [`in
 │   │   ├── fleetStore.ts        # Zustand store, runtime factory, and hooks
 │   │   └── selectors.ts         # Memoized and narrow domain/ui selectors
 │   │
-│   ├── presentation/            # Cross-cutting formatting utilities
-│   │   └── formatters.ts        # Asia/Seoul datetime, speed, battery, distance formatters
+│   ├── presentation/            # Shared cross-feature copy and formatters (not feature UI)
+│   │   ├── formatters.ts        # Asia/Seoul datetime, speed, battery formatters
+│   │   ├── commandCatalog.ts    # Command labels and impact copy
+│   │   └── statusCatalog.ts     # Health/motion labels, colors, vehicle previews
 │   │
 │   ├── pages/                   # Top-level route components
 │   │   ├── FleetPage.tsx        # Live monitor (/fleet, default redirect)
 │   │   ├── InsightsPage.tsx     # Historical alerts and analytics charts (/insights)
 │   │   ├── OperationsPage.tsx   # Maintenance schedule table (/operations)
-│   │   ├── NotFoundPage.tsx     # 404 fallback page
-│   │   └── PagePlaceholder.tsx  # Unused scaffold leftover
+│   │   └── NotFoundPage.tsx     # 404 fallback page
 │   │
 │   ├── features/                # Modular domain UI features
 │   │   ├── map/                 # MapLibre GL adapter, layers, icons, fallback basemap

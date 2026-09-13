@@ -161,14 +161,13 @@ Reproduce a snapshot: `createFleetScenario({ seed: 'fleet-monitoring-session-03'
 
 - No real WebSocket, HTTP API, auth, or command/operations backend. The swap boundary is `createFleetApp({ repository })` plus `FleetRepository` ([ARCHITECTURE.md](./ARCHITECTURE.md)).
 - There is no `public/` static-asset directory. App entry is [`index.html`](./index.html) and `src/`.
-- `src/pages/PagePlaceholder.tsx` is unused leftover from the initial shell.
 - Viewports verified: 1440×900, 1280×720, 1024×900. Widths under 1024px are out of scope. At 1024px the main workspace scrolls internally.
 - Map tiles depend on a public host. A long session without tiles is less convincing, but markers still interact on the fallback. The public OpenFreeMap style can emit an upstream `highway-shield` filter warning. Deterministic Playwright coverage does not depend on that provider.
 - The production JS chunk exceeds 500kB (MapLibre + Recharts). There is no code splitting.
 - Mock commands need 2 simulation ticks (~2 seconds) to leave `queued`/`sent`.
 - There is no profiler-based frame-time budget.
 
-Possible next steps: replace `MockFleetRepository` by passing a different adapter to `createFleetApp`, split map/chart chunks, delete `PagePlaceholder`, add a profiler-based frame-time budget.
+Possible next steps: replace `MockFleetRepository` by passing a different adapter to `createFleetApp`, split map/chart chunks, add a profiler-based frame-time budget.
 
 ## Demo
 
