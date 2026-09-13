@@ -109,6 +109,7 @@ This file records adopted architecture and scope decisions. Changing an adopted 
   - KPI counts are driven by `selectFleetSummary`. Health (`normal`, `warning`, `critical`, `offline`) and motion (`moving` / Moving, `idle` / Idle) are independent, and each family equals the vehicle total.
   - Accessible table columns are vehicle identity, health, speed, battery, and last update. Rows are memoized and sorted by a stable vehicle id so ticks cannot reshuffle the list.
   - Status and text filters live in `FleetMonitor` view state, not Zustand. The same query filters the vehicle list and map markers. KPI health buttons and filter chips share that query. If filters hide the selected vehicle, keep the id, keep the detail panel, omit the list row, retain the selected marker on the map, and show an explicit notice with a reset action. Do not clear selection automatically.
+  - When `/fleet` first has vehicles and `ui.selectedVehicleId` is still null, seed one triage default once (critical, then warning, then offline, then normal; stable id within a tier). Do not re-seed after the operator clears selection.
   - Encode warning, critical, and offline with badge symbol, text, and a static left treatment. Do not blink critical rows.
   - Feature UI still reads the store only and does not import `fleetScenario`.
 - Alternatives: Leaving the map unfiltered makes KPI chips look broken. Hiding the selected marker when filters change drops operator context. Putting filter state in Zustand couples a view concern into the shared UI slice.

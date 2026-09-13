@@ -91,6 +91,26 @@ describe('FleetMonitor', () => {
     expect(screen.getByTestId('selected-vehicle-panel')).toHaveTextContent('vehicle-06')
   })
 
+  it('seeds the most urgent vehicle once when Fleet opens with no selection', async () => {
+    const repository = new MockFleetRepository({
+      seed: 'map-selection',
+      clock: { now: () => START },
+    })
+    const store = createFleetStore(repository)
+    render(<MonitorHarness store={store} />)
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    expect(store.getState().ui.selectedVehicleId).toBe('vehicle-05')
+    expect(screen.getByTestId('selected-vehicle-panel')).toHaveTextContent('vehicle-05')
+    expect(screen.getByTestId('selected-vehicle-panel')).toHaveTextContent(/Critical/)
+
+    fireEvent.keyDown(screen.getByTestId('vehicle-list'), { key: 'Escape' })
+    expect(store.getState().ui.selectedVehicleId).toBeNull()
+    expect(screen.getByText(/Select a map marker or list row/)).toBeInTheDocument()
+  })
+
   it('keeps KPI totals identical to the domain selector', async () => {
     const repository = new MockFleetRepository({
       seed: 'map-selection',
@@ -123,6 +143,10 @@ describe('FleetMonitor', () => {
     })
     const store = createFleetStore(repository)
     render(<MonitorHarness store={store} />)
+    await act(async () => {
+      await Promise.resolve()
+    })
+    fireEvent.keyDown(screen.getByTestId('vehicle-list'), { key: 'Escape' })
 
     fireEvent.click(screen.getByTestId('health-filter-warning'))
     expect(screen.getByTestId('vehicle-filter-count')).toHaveTextContent(

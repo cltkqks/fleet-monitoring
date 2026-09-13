@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type {
   DemoScenarioTrigger,
   SendVehicleCommandInput,
@@ -18,6 +18,7 @@ import {
   DEFAULT_VEHICLE_QUERY,
   filterVehicles,
   isSelectedVehicleHidden,
+  pickDefaultVehicleId,
   sortVehiclesById,
   vehiclesForMap,
   type VehicleQuery,
@@ -56,6 +57,7 @@ export function FleetMonitor({
   const mapRef = useRef<FleetMapHandle>(null)
   const searchInputRef = useRef<HTMLInputElement>(null)
   const tableRef = useRef<HTMLTableElement>(null)
+  const defaultSelectionSeededRef = useRef(false)
   const [query, setQuery] = useState<VehicleQuery>(DEFAULT_VEHICLE_QUERY)
 
   const orderedVehicles = useMemo(() => sortVehiclesById(vehicles), [vehicles])
@@ -69,6 +71,18 @@ export function FleetMonitor({
     [visibleVehicles, selectedVehicle, selectedHidden],
   )
   const demoTarget = orderedVehicles.find((vehicle) => vehicle.id === 'vehicle-01') ?? orderedVehicles[0]
+
+  useEffect(() => {
+    if (defaultSelectionSeededRef.current || selectedVehicleId !== null || orderedVehicles.length === 0) {
+      return
+    }
+    const defaultId = pickDefaultVehicleId(orderedVehicles)
+    if (!defaultId) {
+      return
+    }
+    defaultSelectionSeededRef.current = true
+    onSelectVehicle(defaultId)
+  }, [orderedVehicles, onSelectVehicle, selectedVehicleId])
 
   const resetQuery = () => {
     setQuery(DEFAULT_VEHICLE_QUERY)

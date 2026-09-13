@@ -4,6 +4,7 @@ import {
   isQueryActive,
   isSelectedVehicleHidden,
   isVehicleStale,
+  pickDefaultVehicleId,
   sortVehiclesById,
   vehicleMatchesQuery,
   vehiclesForMap,
@@ -63,6 +64,18 @@ describe('vehicleQuery', () => {
       vehiclesForMap(visible, vehicles[0], true).map((vehicle) => vehicle.id),
     ).toEqual(['vehicle-01', 'vehicle-03', 'vehicle-09'])
     expect(vehiclesForMap(visible, undefined, true)).toEqual(visible)
+  })
+
+  it('picks the most urgent vehicle as the default Fleet selection', () => {
+    expect(pickDefaultVehicleId(vehicles)).toBe('vehicle-05')
+    expect(
+      pickDefaultVehicleId([
+        makeVehicle('vehicle-02', { health: 'normal' }),
+        makeVehicle('vehicle-04', { health: 'warning' }),
+        makeVehicle('vehicle-08', { health: 'offline' }),
+      ]),
+    ).toBe('vehicle-04')
+    expect(pickDefaultVehicleId([])).toBeNull()
   })
 
   it('treats offline health and communication as stale', () => {

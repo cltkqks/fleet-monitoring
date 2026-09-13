@@ -65,6 +65,31 @@ export function isSelectedVehicleHidden(
   return !visibleVehicles.some((vehicle) => vehicle.id === selectedVehicleId)
 }
 
+const DEFAULT_SELECTION_HEALTH_ORDER: Record<HealthStatus, number> = {
+  critical: 0,
+  warning: 1,
+  offline: 2,
+  normal: 3,
+}
+
+/** Prefer the most urgent vehicle for an empty Fleet selection (critical → warning → offline → normal). */
+export function pickDefaultVehicleId(vehicles: readonly Vehicle[]): VehicleId | null {
+  if (vehicles.length === 0) {
+    return null
+  }
+
+  const ranked = [...vehicles].sort((left, right) => {
+    const healthDiff =
+      DEFAULT_SELECTION_HEALTH_ORDER[left.health] - DEFAULT_SELECTION_HEALTH_ORDER[right.health]
+    if (healthDiff !== 0) {
+      return healthDiff
+    }
+    return left.id.localeCompare(right.id)
+  })
+
+  return ranked[0]?.id ?? null
+}
+
 /** Map markers follow the list filter, but keep a selected vehicle that the filter hides. */
 export function vehiclesForMap(
   visibleVehicles: readonly Vehicle[],

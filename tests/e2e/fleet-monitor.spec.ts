@@ -23,6 +23,11 @@ test.describe('fleet monitoring dashboard', () => {
     expect(normal + warning + critical + offline).toBe(total)
     expect(moving + idle).toBe(total)
 
+    await expect(page.getByTestId('selected-vehicle-panel')).toContainText('vehicle-05')
+    await expect(page.getByTestId('selected-vehicle-panel')).toContainText('Critical')
+    await page.getByTestId('vehicle-list').press('Escape')
+    await expect(page.getByText(/Select a map marker or list row/)).toBeVisible()
+
     await page.getByTestId('kpi-health-warning').click()
     await expect(page.getByTestId('vehicle-filter-count')).toContainText(
       'Showing 2 of 12 on list and map',
