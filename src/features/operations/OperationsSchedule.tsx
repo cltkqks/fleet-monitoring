@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { Tag } from 'antd'
 import { useNavigate } from 'react-router-dom'
 import { OPERATION_TRANSITIONS } from '../../domain/operations'
 import type { OperationsItem, OperationsStatus, VehicleId, VehicleIdentity } from '../../domain/fleet'
@@ -18,6 +19,17 @@ import {
   type OperationsQuery,
 } from './operationsQuery'
 import styles from './OperationsSchedule.module.css'
+
+const STATUS_COLORS: Record<OperationsStatus, string> = {
+  scheduled: 'blue',
+  'in-progress': 'gold',
+  blocked: 'red',
+  completed: 'green',
+}
+
+function OperationStatusTag({ status }: { readonly status: OperationsStatus }) {
+  return <Tag color={STATUS_COLORS[status]}>{getOperationStatusLabel(status)}</Tag>
+}
 
 interface OperationsScheduleProps {
   readonly items: readonly OperationsItem[]
@@ -210,19 +222,19 @@ export function OperationsSchedule({
                       onClick={() => selectItem(item)}
                       tabIndex={selected || (index === 0 && !selectedItem) ? 0 : -1}
                     >
-                      <td>
+                      <td data-label="Window">
                         <time dateTime={new Date(item.scheduledFor).toISOString()}>
                           {formatOperationWindow(item.scheduledFor, item.endsAt)}
                         </time>
                       </td>
-                      <td>
+                      <td data-label="Vehicle">
                         <span className={styles.identity}>
                           <strong>{getOperationVehicleName(item.vehicleId, vehicles)}</strong>
                           <span>{item.vehicleId}</span>
                         </span>
                       </td>
-                      <td>{item.title}</td>
-                      <td>{getOperationStatusLabel(item.status)}</td>
+                      <td data-label="Work">{item.title}</td>
+                      <td data-label="Status"><OperationStatusTag status={item.status} /></td>
                     </tr>
                   )
                 })}
@@ -262,7 +274,7 @@ export function OperationsSchedule({
               <div>
                 <dt>Status</dt>
                 <dd data-testid="operations-detail-status">
-                  {getOperationStatusLabel(selectedItem.status)}
+                  <OperationStatusTag status={selectedItem.status} />
                 </dd>
               </div>
               <div>

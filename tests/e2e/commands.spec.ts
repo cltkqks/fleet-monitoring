@@ -36,6 +36,8 @@ test.describe('vehicle command workflow', () => {
       timeout: 5_000,
     })
     await expect(page.getByTestId('command-history')).toBeVisible()
+    await page.getByText('More telemetry').click()
+    await expect(page.getByTestId('selected-speed')).toBeVisible()
     await expect(page.getByTestId('selected-speed')).toContainText('0.0 km/h')
     await expect(page.getByTestId('live-alert-banner')).toContainText('Command')
 

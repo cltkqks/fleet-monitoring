@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { FleetSummary } from '../../store/selectors'
 import type { FleetTransportStatus } from '../../store/fleetStore'
 import { getTransportPresentation } from '../../components/transportPresentation'
@@ -23,6 +24,7 @@ export function FleetSummaryBar({
   className,
   onHealthFilterChange,
 }: FleetSummaryBarProps) {
+  const [showAllMetrics, setShowAllMetrics] = useState(false)
   const toggleHealth = (health: Exclude<HealthFilter, 'all'>) => {
     onHealthFilterChange(healthFilter === health ? 'all' : health)
   }
@@ -38,7 +40,7 @@ export function FleetSummaryBar({
           {getTransportPresentation(transportStatus).label}
         </p>
       </div>
-      <ul className={styles.metrics} data-testid="fleet-summary">
+      <ul className={styles.metrics} data-expanded={showAllMetrics} data-testid="fleet-summary">
         <li className={styles.total}>
           <span className={styles.label}>Total</span>
           <strong data-testid="kpi-total">{summary.total}</strong>
@@ -74,6 +76,14 @@ export function FleetSummaryBar({
           <strong data-testid="kpi-motion-idle">{summary.motion.idle}</strong>
         </li>
       </ul>
+      <button
+        aria-expanded={showAllMetrics}
+        className={styles.moreMetrics}
+        onClick={() => setShowAllMetrics((current) => !current)}
+        type="button"
+      >
+        {showAllMetrics ? 'Show fewer metrics' : 'Show all metrics'}
+      </button>
     </section>
   )
 }

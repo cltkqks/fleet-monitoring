@@ -80,6 +80,11 @@
   box-shadow: inset 4px 0 0 var(--color-status-warning-text);
 }
 
+.table :global(.ant-tag),
+.detail :global(.ant-tag) {
+  margin-inline-end: 0;
+}
+
 .identity {
   display: grid;
   gap: 0.125rem;
@@ -165,4 +170,49 @@
   .schedule {
     grid-template-columns: 1fr;
   }
+}
+
+@media (max-width: 48rem) {
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+  }
+
+  .table thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2);
+    margin-block-end: var(--space-2);
+    padding: var(--space-3);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-sm);
+  }
+
+  .table td {
+    padding: 0;
+    border: 0;
+  }
+
+  .table td::before {
+    display: block;
+    color: var(--color-text-muted);
+    content: attr(data-label);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .table td:nth-child(2) { grid-column: 1; grid-row: 1; }
+  .table td:nth-child(4) { grid-column: 2; grid-row: 1; }
+  .table td:nth-child(3),
+  .table td:nth-child(1) { grid-column: 1 / -1; }
 }

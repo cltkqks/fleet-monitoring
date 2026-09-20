@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Segmented } from 'antd'
 import type {
   DemoScenarioTrigger,
   SendVehicleCommandInput,
@@ -57,8 +58,11 @@ export function FleetMonitor({
   const mapRef = useRef<FleetMapHandle>(null)
   const searchInputRef = useRef<HTMLInputElement>(null)
   const tableRef = useRef<HTMLTableElement>(null)
+  const detailRef = useRef<HTMLDivElement>(null)
+  const revealSelectedRef = useRef(false)
   const defaultSelectionSeededRef = useRef(false)
   const [query, setQuery] = useState<VehicleQuery>(DEFAULT_VEHICLE_QUERY)
+  const [mobileView, setMobileView] = useState<'map' | 'vehicles'>('map')
 
   const orderedVehicles = useMemo(() => sortVehiclesById(vehicles), [vehicles])
   const visibleVehicles = useMemo(
@@ -71,6 +75,26 @@ export function FleetMonitor({
     [visibleVehicles, selectedVehicle, selectedHidden],
   )
   const demoTarget = orderedVehicles.find((vehicle) => vehicle.id === 'vehicle-01') ?? orderedVehicles[0]
+
+  useEffect(() => {
+    if (!revealSelectedRef.current || mobileView !== 'vehicles') {
+      return
+    }
+    revealSelectedRef.current = false
+    requestAnimationFrame(() => {
+      const detail = detailRef.current
+      const scrollContainer = detail?.closest('main')
+      if (!detail || !scrollContainer) {
+        return
+      }
+      const top = detail.getBoundingClientRect().top - scrollContainer.getBoundingClientRect().top
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      scrollContainer.scrollTo({
+        top: scrollContainer.scrollTop + top - 8,
+        behavior: reducedMotion ? 'instant' : 'smooth',
+      })
+    })
+  }, [mobileView, selectedVehicleId])
 
   useEffect(() => {
     if (defaultSelectionSeededRef.current || selectedVehicleId !== null || orderedVehicles.length === 0) {
@@ -94,8 +118,16 @@ export function FleetMonitor({
     tableRef.current?.focus()
   }
 
+  const selectAndReveal = (vehicleId: VehicleId | null) => {
+    onSelectVehicle(vehicleId)
+    if (vehicleId && window.matchMedia('(max-width: 48rem)').matches) {
+      revealSelectedRef.current = true
+      setMobileView('vehicles')
+    }
+  }
+
   return (
-    <div className={styles.workspace} data-fleet-workspace="true">
+    <div className={styles.workspace} data-fleet-workspace="true" data-mobile-view={mobileView}>
       <div className={styles.overview} data-fleet-overview="true">
         <FleetSummaryBar
           healthFilter={query.health}
@@ -105,18 +137,27 @@ export function FleetMonitor({
         />
         {onTriggerScenario ? (
           <MockDemoControls
-            onSelectTarget={(vehicle) => onSelectVehicle(vehicle.id)}
+            onSelectTarget={(vehicle) => selectAndReveal(vehicle.id)}
             onTriggerScenario={onTriggerScenario}
             target={demoTarget}
             transportStatus={transportStatus}
           />
         ) : null}
       </div>
+      <div className={styles.mobileViewPicker}>
+        <Segmented
+          aria-label="Fleet view"
+          block
+          onChange={(value) => setMobileView(value as 'map' | 'vehicles')}
+          options={[{ label: 'Map', value: 'map' }, { label: 'Vehicles', value: 'vehicles' }]}
+          value={mobileView}
+        />
+      </div>
       <div className={styles.mapColumn}>
         <FleetMap
           createView={createView}
           fleetTotal={orderedVehicles.length}
-          onSelectVehicle={onSelectVehicle}
+          onSelectVehicle={selectAndReveal}
           ref={mapRef}
           selectedRetainedOutsideFilter={selectedHidden}
           selectedVehicleId={selectedVehicleId}
@@ -151,7 +192,7 @@ export function FleetMonitor({
         />
         <VehicleList
           onRevealSelected={resetQuery}
-          onSelectVehicle={onSelectVehicle}
+          onSelectVehicle={selectAndReveal}
           selectedHidden={selectedHidden}
           selectedLabel={selectedVehicle?.displayName}
           selectedVehicleId={selectedVehicleId}
@@ -159,13 +200,15 @@ export function FleetMonitor({
           transportStatus={transportStatus}
           vehicles={visibleVehicles}
         />
-        <VehicleDetailPanel
-          commands={commands}
-          onClearSelection={clearSelection}
-          onSendCommand={onSendCommand}
-          transportStatus={transportStatus}
-          vehicle={selectedVehicle}
-        />
+        <div className={styles.detailSlot} ref={detailRef}>
+          <VehicleDetailPanel
+            commands={commands}
+            onClearSelection={clearSelection}
+            onSendCommand={onSendCommand}
+            transportStatus={transportStatus}
+            vehicle={selectedVehicle}
+          />
+        </div>
       </aside>
     </div>
   )

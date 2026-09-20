@@ -37,22 +37,22 @@ const VehicleRow = memo(function VehicleRow({
       onClick={() => onSelect(vehicle.id)}
       tabIndex={tabStop ? 0 : -1}
     >
-      <th scope="row">
+      <th data-label="Vehicle" scope="row">
         <span className={styles.identity}>
           <strong>{vehicle.displayName}</strong>
           <span>{vehicle.id}</span>
         </span>
       </th>
-      <td>
+      <td data-label="Status">
         <VehicleStatusBadge health={vehicle.health} />
         <span className={styles.srOnly}>
           {preview.healthLabel}
           {stale ? ', updates stopped' : ''}
         </span>
       </td>
-      <td>{preview.speedLabel}</td>
-      <td>{preview.batteryLabel}</td>
-      <td>
+      <td data-label="Speed">{preview.speedLabel}</td>
+      <td data-label="Battery">{preview.batteryLabel}</td>
+      <td data-label="Last update">
         <time dateTime={new Date(vehicle.lastUpdatedAt).toISOString()}>
           {preview.lastUpdatedLabel}
         </time>

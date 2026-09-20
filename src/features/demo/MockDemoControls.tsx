@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { DemoScenarioTrigger } from '../../domain/commands'
 import type { Vehicle } from '../../domain/fleet'
@@ -18,6 +19,7 @@ export function MockDemoControls({
   onSelectTarget,
   onTriggerScenario,
 }: MockDemoControlsProps) {
+  const [expanded, setExpanded] = useState(false)
   const runStep = (
     type: Extract<DemoScenarioTrigger['type'], 'normal' | 'warning' | 'critical-alert' | 'offline'>,
   ) => {
@@ -39,12 +41,21 @@ export function MockDemoControls({
           60–90 second demo flow
         </h2>
         <span className={styles.mockBadge}>Not a live service</span>
+        <button
+          aria-controls="mock-demo-steps"
+          aria-expanded={expanded}
+          className={styles.mobileToggle}
+          onClick={() => setExpanded((current) => !current)}
+          type="button"
+        >
+          {expanded ? 'Hide demo controls' : 'Show demo controls'}
+        </button>
       </div>
       <p className={styles.target} data-testid="demo-target-status">
         Fixed target: <strong>{target ? `${target.displayName} (${target.id})` : 'None'}</strong>
         {targetStatus ? ` · currently ${targetStatus.symbol} ${targetStatus.label}` : ''}
       </p>
-      <div aria-label="Mock demo steps" className={styles.steps} role="group">
+      <div aria-label="Mock demo steps" className={styles.steps} data-expanded={expanded} id="mock-demo-steps" role="group">
         <button
           data-testid="demo-prepare-normal"
           disabled={!target || paused}

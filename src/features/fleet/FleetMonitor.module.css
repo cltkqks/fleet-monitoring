@@ -28,6 +28,10 @@
   min-block-size: 0;
 }
 
+.mobileViewPicker {
+  display: none;
+}
+
 .toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -64,7 +68,7 @@
 
 .dashboard {
   display: grid;
-  grid-template-rows: auto minmax(4rem, 1fr) minmax(10rem, auto);
+  grid-template-rows: auto minmax(6rem, 1fr) auto;
   grid-area: dashboard;
   gap: var(--space-2);
   min-block-size: 0;
@@ -73,6 +77,10 @@
 
 .dashboard > * {
   min-block-size: 0;
+}
+
+.detailSlot {
+  min-inline-size: 0;
 }
 
 @media (max-width: 64rem) {
@@ -106,19 +114,54 @@
   .controls button {
     min-block-size: 2rem;
   }
+
+  .dashboard {
+    overflow: auto;
+  }
 }
 
 @media (max-width: 48rem) {
   .workspace {
-    grid-template-rows: auto 22rem auto;
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      "overview"
+      "picker"
+      "content";
+  }
+
+  .mobileViewPicker {
+    display: block;
+    grid-area: picker;
+  }
+
+  .mapColumn,
+  .dashboard {
+    grid-area: content;
+  }
+
+  .workspace[data-mobile-view='map'] .dashboard,
+  .workspace[data-mobile-view='vehicles'] .mapColumn {
+    display: none;
+  }
+
+  .mapColumn {
+    min-block-size: 22rem;
   }
 
   .dashboard {
     grid-template-columns: 1fr;
-    grid-template-rows: auto minmax(18rem, auto) auto;
+    grid-template-rows: auto auto auto;
   }
 
   .dashboard > :first-child {
     grid-column: auto;
+  }
+
+  .dashboard > :nth-child(2) {
+    grid-row: 3;
+  }
+
+  .dashboard > :nth-child(3) {
+    grid-row: 2;
   }
 }

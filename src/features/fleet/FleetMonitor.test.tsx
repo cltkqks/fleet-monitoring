@@ -136,6 +136,28 @@ describe('FleetMonitor', () => {
     expect(screen.getByTestId('kpi-total')).toHaveTextContent(String(summary.total))
   })
 
+  it('keeps the selected vehicle when switching between map and vehicles views', () => {
+    const repository = new MockFleetRepository({ seed: 'mobile-view', clock: { now: () => START } })
+    const store = createFleetStore(repository)
+    const { container } = render(<MonitorHarness store={store} />)
+    const workspace = container.querySelector('[data-fleet-workspace]')
+
+    expect(workspace).toHaveAttribute('data-mobile-view', 'map')
+    fireEvent.click(screen.getByText('Vehicles', { exact: true }))
+    expect(workspace).toHaveAttribute('data-mobile-view', 'vehicles')
+    fireEvent.click(screen.getByTestId('vehicle-row-vehicle-01'))
+    expect(store.getState().ui.selectedVehicleId).toBe('vehicle-01')
+
+    fireEvent.click(screen.getByText('Map', { exact: true }))
+    expect(workspace).toHaveAttribute('data-mobile-view', 'map')
+    expect(store.getState().ui.selectedVehicleId).toBe('vehicle-01')
+
+    fireEvent.click(screen.getByText('Vehicles', { exact: true }))
+    expect(workspace).toHaveAttribute('data-mobile-view', 'vehicles')
+    expect(screen.getByTestId('vehicle-row-vehicle-01')).toHaveAttribute('data-selected', 'true')
+    expect(screen.getByTestId('selected-vehicle-panel')).toHaveTextContent('vehicle-01')
+  })
+
   it('combines search and status filters, reports counts, and resets focus to search', async () => {
     const repository = new MockFleetRepository({
       seed: 'map-selection',

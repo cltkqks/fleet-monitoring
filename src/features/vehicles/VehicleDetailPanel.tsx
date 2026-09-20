@@ -52,77 +52,84 @@ export function VehicleDetailPanel({
           Clear selection
         </button>
       </div>
-      {onSendCommand ? (
-        <VehicleCommandPanel
-          commands={commands}
-          onSendCommand={onSendCommand}
-          transportStatus={transportStatus}
-          vehicle={vehicle}
-        />
-      ) : null}
-      <dl className={styles.details} data-testid="selected-vehicle-panel">
-        <div>
-          <dt>ID</dt>
-          <dd>{preview.id}</dd>
-        </div>
-        <div>
-          <dt>Status</dt>
-          <dd>
-            <VehicleStatusBadge health={vehicle.health} />
-          </dd>
-        </div>
-        <div>
-          <dt>Motion</dt>
-          <dd>{getMotionLabel(vehicle.motion)}</dd>
-        </div>
-        {vehicle.commandHold !== 'none' ? (
+      <div className={styles.content} data-testid="selected-vehicle-panel">
+        <dl className={styles.keyFacts}>
           <div>
-            <dt>Hold</dt>
-            <dd data-testid="selected-hold">{getCommandHoldLabel(vehicle.commandHold)}</dd>
+            <dt>Status</dt>
+            <dd>
+              <VehicleStatusBadge health={vehicle.health} />
+            </dd>
           </div>
+          <div>
+            <dt>Battery</dt>
+            <dd>{preview.batteryLabel}</dd>
+          </div>
+          <div className={styles.lastUpdate}>
+            <dt>Last update</dt>
+            <dd data-testid="selected-last-updated">
+              {formatTimestamp(vehicle.lastUpdatedAt)}
+              {stale ? ' · updates stopped' : ''}
+            </dd>
+          </div>
+        </dl>
+        {onSendCommand ? (
+          <VehicleCommandPanel
+            commands={commands}
+            onSendCommand={onSendCommand}
+            transportStatus={transportStatus}
+            vehicle={vehicle}
+          />
         ) : null}
-        <div>
-          <dt>Battery</dt>
-          <dd>{preview.batteryLabel}</dd>
-        </div>
-        <div>
-          <dt>Speed</dt>
-          <dd data-testid="selected-speed">
-            {stale ? `${formatSpeedKph(0)} · comms lost` : preview.speedLabel}
-          </dd>
-        </div>
-        <div>
-          <dt>Comms</dt>
-          <dd>{getCommunicationLabel(vehicle.telemetry.communication)}</dd>
-        </div>
-        <div>
-          <dt>LiDAR</dt>
-          <dd>{getSensorLabel(vehicle.sensors.lidar)}</dd>
-        </div>
-        <div>
-          <dt>Cameras</dt>
-          <dd>{getSensorLabel(vehicle.sensors.cameras)}</dd>
-        </div>
-        <div>
-          <dt>Positioning</dt>
-          <dd>{getSensorLabel(vehicle.sensors.positioning)}</dd>
-        </div>
-        <div>
-          <dt>Position</dt>
-          <dd>{formatCoordinates(vehicle.position.latitude, vehicle.position.longitude)}</dd>
-        </div>
-        <div>
-          <dt>Heading</dt>
-          <dd>{formatHeading(vehicle.position.headingDegrees)}</dd>
-        </div>
-        <div>
-          <dt>Last update</dt>
-          <dd data-testid="selected-last-updated">
-            {formatTimestamp(vehicle.lastUpdatedAt)}
-            {stale ? ' · updates stopped' : ''}
-          </dd>
-        </div>
-      </dl>
+        <details className={styles.telemetry}>
+          <summary>More telemetry</summary>
+          <dl className={styles.details}>
+            <div>
+              <dt>ID</dt>
+              <dd>{preview.id}</dd>
+            </div>
+            <div>
+              <dt>Motion</dt>
+              <dd>{getMotionLabel(vehicle.motion)}</dd>
+            </div>
+            {vehicle.commandHold !== 'none' ? (
+              <div>
+                <dt>Hold</dt>
+                <dd data-testid="selected-hold">{getCommandHoldLabel(vehicle.commandHold)}</dd>
+              </div>
+            ) : null}
+            <div>
+              <dt>Speed</dt>
+              <dd data-testid="selected-speed">
+                {stale ? `${formatSpeedKph(0)} · comms lost` : preview.speedLabel}
+              </dd>
+            </div>
+            <div>
+              <dt>Comms</dt>
+              <dd>{getCommunicationLabel(vehicle.telemetry.communication)}</dd>
+            </div>
+            <div>
+              <dt>LiDAR</dt>
+              <dd>{getSensorLabel(vehicle.sensors.lidar)}</dd>
+            </div>
+            <div>
+              <dt>Cameras</dt>
+              <dd>{getSensorLabel(vehicle.sensors.cameras)}</dd>
+            </div>
+            <div>
+              <dt>Positioning</dt>
+              <dd>{getSensorLabel(vehicle.sensors.positioning)}</dd>
+            </div>
+            <div>
+              <dt>Position</dt>
+              <dd>{formatCoordinates(vehicle.position.latitude, vehicle.position.longitude)}</dd>
+            </div>
+            <div>
+              <dt>Heading</dt>
+              <dd>{formatHeading(vehicle.position.headingDegrees)}</dd>
+            </div>
+          </dl>
+        </details>
+      </div>
     </section>
   )
 }

@@ -48,8 +48,11 @@ test.describe('fleet monitoring dashboard', () => {
 
     await page.getByTestId('vehicle-row-vehicle-05').scrollIntoViewIfNeeded()
     await page.getByTestId('vehicle-row-vehicle-05').click()
-    await expect(page.getByTestId('selected-vehicle-panel')).toContainText('vehicle-05')
-    await expect(page.getByTestId('selected-vehicle-panel')).toContainText('LiDAR')
+    const panel = page.getByTestId('selected-vehicle-panel')
+    await expect(panel).toContainText('vehicle-05')
+    await expect(panel.getByText('LiDAR', { exact: true })).toBeHidden()
+    await panel.getByText('More telemetry').click()
+    await expect(panel.getByText('LiDAR', { exact: true })).toBeVisible()
     await expect(page.getByTestId('vehicle-row-vehicle-05')).toHaveAttribute('data-health', 'critical')
     await expect(page.locator('.maplibregl-popup')).toContainText('Haedam 05')
 

@@ -82,12 +82,12 @@ export function AlertHistory({
                     data-vehicle-id={alert.vehicleId}
                     key={alert.id}
                   >
-                    <td>
+                    <td data-label="Occurred">
                       <time dateTime={new Date(alert.occurredAt).toISOString()}>
                         {formatTimestamp(alert.occurredAt)}
                       </time>
                     </td>
-                    <td>
+                    <td data-label="Vehicle">
                       <button
                         className={styles.vehicleButton}
                         onClick={() => onSelectAlert(alert)}
@@ -97,22 +97,24 @@ export function AlertHistory({
                         <span>{alert.vehicleId}</span>
                       </button>
                     </td>
-                    <td>{getAlertCategoryLabel(alert.code)}</td>
-                    <td>
+                    <td data-label="Category">{getAlertCategoryLabel(alert.code)}</td>
+                    <td data-label="Priority">
                       <AlertPriorityBadge priority={alert.priority} />
                     </td>
-                    <td>{alert.message}</td>
-                    <td>
-                      <span data-testid={`alert-status-${alert.id}`}>
-                        {acknowledged ? 'Acknowledged' : 'New'}
-                      </span>
-                      <button
-                        disabled={acknowledged}
-                        onClick={() => onAcknowledge(alert.id)}
-                        type="button"
-                      >
-                        Acknowledge
-                      </button>
+                    <td data-label="Message">{alert.message}</td>
+                    <td data-label="Status">
+                      <div className={styles.statusActions}>
+                        <span data-testid={`alert-status-${alert.id}`}>
+                          {acknowledged ? 'Acknowledged' : 'New'}
+                        </span>
+                        <button
+                          disabled={acknowledged}
+                          onClick={() => onAcknowledge(alert.id)}
+                          type="button"
+                        >
+                          Acknowledge
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 )

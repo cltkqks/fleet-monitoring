@@ -78,4 +78,30 @@ describe('AlertHistory', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Acknowledge' })[0])
     expect(onAcknowledge).toHaveBeenCalled()
   })
+
+  it('keeps category and acknowledgement filters in the advanced section', () => {
+    render(
+      <AlertHistory
+        acknowledgedAlertIds={['alert-warning']}
+        alerts={alerts}
+        onAcknowledge={vi.fn()}
+        onSelectAlert={vi.fn()}
+        vehicles={vehicles}
+      />,
+    )
+
+    fireEvent.click(screen.getByText('More filters'))
+    fireEvent.click(screen.getByTestId('alert-status-filter-new'))
+    expect(screen.getByText('More filters · active')).toBeInTheDocument()
+    expect(screen.getByTestId('alert-filter-count')).toHaveTextContent('Showing 2 of 3')
+    expect(screen.queryByTestId('alert-history-row-alert-warning')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByTestId('alert-category-filter-health-critical'))
+    expect(screen.getByTestId('alert-filter-count')).toHaveTextContent('Showing 1 of 3')
+    expect(screen.getByTestId('alert-history-row-alert-critical')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByTestId('alert-status-filter-acknowledged'))
+    expect(screen.getByTestId('alert-filter-count')).toHaveTextContent('Showing 0 of 3')
+    expect(screen.getByTestId('alert-history-empty')).toBeInTheDocument()
+  })
 })

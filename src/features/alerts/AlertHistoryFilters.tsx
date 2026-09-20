@@ -1,4 +1,5 @@
 import type { FormEvent, RefObject } from 'react'
+import { Collapse } from 'antd'
 import {
   ALERT_CATEGORY_LABELS,
   ALERT_CATEGORY_ORDER,
@@ -96,34 +97,49 @@ export function AlertHistoryFilters({
           </button>
         ))}
       </div>
-      <div aria-label="Category filter" className={styles.chipGroup} role="group">
-        {CATEGORY_FILTERS.map((category) => (
-          <button
-            aria-pressed={query.category === category}
-            data-category={category}
-            data-testid={`alert-category-filter-${category}`}
-            key={category}
-            onClick={() => onQueryChange({ ...query, category })}
-            type="button"
-          >
-            {CATEGORY_LABELS[category]}
-          </button>
-        ))}
-      </div>
-      <div aria-label="Acknowledgement filter" className={styles.chipGroup} role="group">
-        {STATUS_FILTERS.map((status) => (
-          <button
-            aria-pressed={query.status === status}
-            data-status={status}
-            data-testid={`alert-status-filter-${status}`}
-            key={status}
-            onClick={() => onQueryChange({ ...query, status })}
-            type="button"
-          >
-            {STATUS_LABELS[status]}
-          </button>
-        ))}
-      </div>
+      <Collapse
+        className={styles.moreFilters}
+        ghost
+        items={[{
+          key: 'more',
+          label: query.category === 'all' && query.status === 'all'
+            ? 'More filters'
+            : 'More filters · active',
+          children: (
+            <div className={styles.advancedGroups}>
+              <div aria-label="Category filter" className={styles.chipGroup} role="group">
+                {CATEGORY_FILTERS.map((category) => (
+                  <button
+                    aria-pressed={query.category === category}
+                    data-category={category}
+                    data-testid={`alert-category-filter-${category}`}
+                    key={category}
+                    onClick={() => onQueryChange({ ...query, category })}
+                    type="button"
+                  >
+                    {CATEGORY_LABELS[category]}
+                  </button>
+                ))}
+              </div>
+              <div aria-label="Acknowledgement filter" className={styles.chipGroup} role="group">
+                {STATUS_FILTERS.map((status) => (
+                  <button
+                    aria-pressed={query.status === status}
+                    data-status={status}
+                    data-testid={`alert-status-filter-${status}`}
+                    key={status}
+                    onClick={() => onQueryChange({ ...query, status })}
+                    type="button"
+                  >
+                    {STATUS_LABELS[status]}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ),
+        }]}
+        size="small"
+      />
       <p aria-live="polite" className={styles.count} data-testid="alert-filter-count">
         Showing {visibleCount} of {totalCount}
       </p>

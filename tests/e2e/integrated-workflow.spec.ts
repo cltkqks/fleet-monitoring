@@ -87,6 +87,8 @@ test.describe('integrated fleet workflow and quality', () => {
     await expect(page.getByTestId('command-status')).toHaveAttribute('data-status', 'succeeded', {
       timeout: 5_000,
     })
+    await page.getByText('More telemetry').click()
+    await expect(page.getByTestId('selected-speed')).toBeVisible()
     await expect(page.getByTestId('selected-speed')).toContainText('0.0 km/h')
     const finalDiagnostics = await readDiagnostics(page)
     expect(finalDiagnostics.listenerCount).toBe(1)
@@ -126,11 +128,13 @@ test.describe('integrated fleet workflow and quality', () => {
     expect(focusStyle.outlineWidth).toBeGreaterThanOrEqual(3)
 
     for (let index = 0; index < 30; index += 1) {
-      if (await page.getByTestId('vehicle-row-vehicle-01').evaluate((element) => element === document.activeElement)) {
+      if (await page.locator('[data-testid^="vehicle-row-"][tabindex="0"]').evaluate((element) => element === document.activeElement)) {
         break
       }
       await page.keyboard.press('Tab')
     }
+    await expect(page.locator('[data-testid^="vehicle-row-"][tabindex="0"]')).toBeFocused()
+    await page.keyboard.press('Home')
     await expect(page.getByTestId('vehicle-row-vehicle-01')).toBeFocused()
     await page.keyboard.press('Enter')
     await expect(page.getByTestId('selected-vehicle-panel')).toContainText('vehicle-01')
