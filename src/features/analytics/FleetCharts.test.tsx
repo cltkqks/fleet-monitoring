@@ -16,8 +16,8 @@ describe('FleetCharts', () => {
         samples={[sample]}
         transportStatus="live"
         vehicles={[
-          { id: 'vehicle-01', displayName: 'Haedam 01' },
-          { id: 'vehicle-05', displayName: 'Haedam 05' },
+          { id: 'vehicle-01', displayName: 'Pro 01' },
+          { id: 'vehicle-05', displayName: 'Pro 05' },
         ]}
       />,
     )
@@ -40,13 +40,13 @@ describe('FleetCharts', () => {
         selectedVehicleId="vehicle-01"
         transportStatus="live"
         vehicles={[
-          { id: 'vehicle-01', displayName: 'Haedam 01' },
-          { id: 'vehicle-05', displayName: 'Haedam 05' },
+          { id: 'vehicle-01', displayName: 'Pro 01' },
+          { id: 'vehicle-05', displayName: 'Pro 05' },
         ]}
       />,
     )
 
-    expect(screen.getByText('Average battery and speed vs Haedam 01')).toBeInTheDocument()
+    expect(screen.getByText('Average battery and speed vs Pro 01')).toBeInTheDocument()
     fireEvent.click(screen.getByTestId('chart-window-30s'))
     expect(screen.getByTestId('fleet-charts')).toHaveAttribute('data-window', '30s')
     fireEvent.change(screen.getByTestId('chart-vehicle-select'), { target: { value: 'vehicle-05' } })

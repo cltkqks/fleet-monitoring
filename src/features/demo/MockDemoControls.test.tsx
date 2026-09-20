@@ -5,7 +5,7 @@ import { MockDemoControls } from './MockDemoControls'
 
 describe('MockDemoControls', () => {
   it('targets one vehicle with explicit Mock steps and disables them while paused', () => {
-    const target = makeVehicle('vehicle-01', { displayName: 'Haedam 01' })
+    const target = makeVehicle('vehicle-01', { displayName: 'Pro 01' })
     const onSelectTarget = vi.fn()
     const onTriggerScenario = vi.fn()
     const { rerender } = render(
@@ -21,7 +21,7 @@ describe('MockDemoControls', () => {
 
     expect(screen.getByText('Demo only · Mock')).toBeInTheDocument()
     expect(screen.getByText('Not a live service')).toBeInTheDocument()
-    expect(screen.getByTestId('demo-target-status')).toHaveTextContent('Haedam 01 (vehicle-01)')
+    expect(screen.getByTestId('demo-target-status')).toHaveTextContent('Pro 01 (vehicle-01)')
     fireEvent.click(screen.getByTestId('demo-prepare-normal'))
     fireEvent.click(screen.getByTestId('demo-trigger-warning'))
     fireEvent.click(screen.getByTestId('demo-trigger-critical'))

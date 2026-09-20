@@ -52,7 +52,7 @@ describe('analyticsViewModel', () => {
   })
 
   it('windows samples and overlays a selected vehicle series', () => {
-    const vehicle = makeVehicle('vehicle-01', { displayName: 'Haedam 01' })
+    const vehicle = makeVehicle('vehicle-01', { displayName: 'Pro 01' })
     const samples = [
       makeAnalyticsSample('analytics-0001', {
         recordedAt: START,
@@ -78,7 +78,7 @@ describe('analyticsViewModel', () => {
     })
     expect(shortWindow.points).toHaveLength(2)
     expect(shortWindow.points[0]?.recordedAt).toBe(START + 20_000)
-    expect(shortWindow.selectedVehicleLabel).toBe('Haedam 01')
+    expect(shortWindow.selectedVehicleLabel).toBe('Pro 01')
     expect(shortWindow.points.at(-1)?.selectedBatteryPercent).toBe(55)
     expect(shortWindow.vehicleBars[0]).toMatchObject({
       vehicleId: 'vehicle-01',

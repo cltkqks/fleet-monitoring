@@ -23,7 +23,7 @@ describe('deterministic fleet scenario', () => {
       new Set(['normal', 'warning', 'critical', 'offline']),
     )
     expect(vehicles.every((vehicle) => vehicle.id.startsWith('vehicle-'))).toBe(true)
-    expect(vehicles.every((vehicle) => vehicle.displayName.startsWith('Haedam '))).toBe(true)
+    expect(vehicles.every((vehicle) => vehicle.displayName.startsWith('Pro '))).toBe(true)
     expect(new Set(snapshot.alerts.map((alert) => alert.priority))).toEqual(
       new Set(['info', 'warning', 'critical']),
     )

@@ -97,7 +97,7 @@ The only source: [`src/simulation/fleetScenario.ts`](./src/simulation/fleetScena
 
 Service area `haedam-test-district` / `Haedam autonomous driving test district`, bounds south 37.37, north 37.45, west 127.06, east 127.16.
 
-Initial health by index (vehicle-01 … vehicle-12): normal, normal, warning, normal, critical, normal, offline, normal, warning, normal, offline, normal (7 / 2 / 1 / 2). Display names are `Haedam 01` … `Haedam 12`. Offline vehicles are idle, speed 0, sensors `unavailable`, and do not emit later `vehicle-updated` ticks.
+Initial health by index (vehicle-01 … vehicle-12): normal, normal, warning, normal, critical, normal, offline, normal, warning, normal, offline, normal (7 / 2 / 1 / 2). Display names are `Pro 01` … `Pro 12`. Offline vehicles are idle, speed 0, sensors `unavailable`, and do not emit later `vehicle-updated` ticks.
 
 Caps: 60 trail positions per vehicle, 100 alerts, 120 analytics samples (each with a per-vehicle battery/speed snapshot), 50 commands, 5 live banners, 60 chart samples inside the default 120-second display window.
 
@@ -112,7 +112,7 @@ Types live in [`src/domain/fleet.ts`](./src/domain/fleet.ts). Example shapes (li
 ```ts
 {
   id: 'vehicle-01',
-  displayName: 'Haedam 01',
+  displayName: 'Pro 01',
   health: 'normal',
   motion: 'moving',
   position: { latitude: 37.382, longitude: 127.075, headingDegrees: 0, sampledAt: 0 },
@@ -131,7 +131,7 @@ Types live in [`src/domain/fleet.ts`](./src/domain/fleet.ts). Example shapes (li
     { id: 'event-1', type: 'vehicle-updated', cause: 'tick', occurredAt: 0, vehicle: { /* Vehicle */ } },
     { id: 'event-2', type: 'alert-raised', occurredAt: 0, alert: {
       id: 'alert-1', vehicleId: 'vehicle-01', priority: 'critical',
-      code: 'health-critical', message: 'Haedam 01 has a fault that needs immediate review.', occurredAt: 0
+      code: 'health-critical', message: 'Pro 01 has a fault that needs immediate review.', occurredAt: 0
     } },
     { id: 'event-3', type: 'analytics-sampled', occurredAt: 0, sample: {
       id: 'analytics-1', recordedAt: 0, vehicleCount: 12, onlineVehicleCount: 10,
@@ -173,7 +173,7 @@ Possible next steps: replace `MockFleetRepository` by passing a different adapte
 
 1. `npm run dev` → `http://localhost:5173/fleet` at width ≥1024px. Open a network for tiles if you can.
 2. Point to **Fleet status** (12 vehicles, four health counts) and the map.
-3. **Demo only · Mock**: **1 Prepare normal** → **2 Switch to warning** → **3 Critical + alert**. Check Haedam 01's KPI, marker, row, detail, and live banner.
+3. **Demo only · Mock**: **1 Prepare normal** → **2 Switch to warning** → **3 Critical + alert**. Check Pro 01's KPI, marker, row, detail, and live banner.
 4. **4 Open alerts & charts**. The latest alert and health bar share `vehicle-01` / Critical.
 5. Navigation **Operations**. Shared selection is still `vehicle-01`. Return to **Fleet**.
 6. **Emergency stop** → dialog **Execute** → wait about 2 seconds → Succeeded, `0.0 km/h`, live `Command applied`.

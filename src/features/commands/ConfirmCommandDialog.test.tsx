@@ -16,12 +16,12 @@ describe('ConfirmCommandDialog', () => {
         kind="emergency-stop"
         onCancel={onCancel}
         onConfirm={onConfirm}
-        vehicle={makeVehicle('vehicle-01', { displayName: 'Haedam 01' })}
+        vehicle={makeVehicle('vehicle-01', { displayName: 'Pro 01' })}
       />,
     )
 
     expect(screen.getByTestId('command-confirm-dialog')).toBeInTheDocument()
-    expect(screen.getByTestId('command-confirm-vehicle')).toHaveTextContent('Haedam 01')
+    expect(screen.getByTestId('command-confirm-vehicle')).toHaveTextContent('Pro 01')
     expect(screen.getByTestId('command-confirm-kind')).toHaveTextContent('Emergency stop')
     expect(screen.getByTestId('command-confirm-impact')).toHaveTextContent(/speed/)
     expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus()

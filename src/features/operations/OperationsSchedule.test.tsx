@@ -4,8 +4,8 @@ import { makeOperation, makeVehicle } from '../../test/vehicleFactory'
 import { OperationsSchedule } from './OperationsSchedule'
 
 const vehicles = [
-  makeVehicle('vehicle-01', { displayName: 'Haedam 01' }),
-  makeVehicle('vehicle-07', { displayName: 'Haedam 07', health: 'offline' }),
+  makeVehicle('vehicle-01', { displayName: 'Pro 01' }),
+  makeVehicle('vehicle-07', { displayName: 'Pro 07', health: 'offline' }),
 ]
 
 const items = [

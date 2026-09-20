@@ -153,7 +153,7 @@ function createVehicle(
 
   return {
     id: `vehicle-${vehicleNumber}`,
-    displayName: `Haedam ${vehicleNumber}`,
+    displayName: `Pro ${vehicleNumber}`,
     health,
     motion: speedKph > 1 ? 'moving' : 'idle',
     position: {

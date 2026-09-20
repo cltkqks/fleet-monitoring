@@ -19,7 +19,7 @@ describe('status catalog', () => {
 
   it('builds accessible vehicle preview fields from domain records', () => {
     const vehicle = makeVehicle('vehicle-05', {
-      displayName: 'Haedam 05',
+      displayName: 'Pro 05',
       health: 'critical',
       lastUpdatedAt: Date.UTC(2026, 7, 30, 10, 0, 0),
       telemetry: {
@@ -31,7 +31,7 @@ describe('status catalog', () => {
     })
     const preview = buildVehiclePreview(vehicle)
 
-    expect(preview.accessibleLabel).toContain('Haedam 05')
+    expect(preview.accessibleLabel).toContain('Pro 05')
     expect(preview.accessibleLabel).toContain('Critical')
     expect(preview.speedLabel).toBe('12.4 km/h')
     expect(preview.batteryLabel).toBe('41%')

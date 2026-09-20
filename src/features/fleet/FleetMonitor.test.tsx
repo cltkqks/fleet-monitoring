@@ -177,7 +177,7 @@ describe('FleetMonitor', () => {
     expect(screen.getByTestId('vehicle-list').querySelectorAll('tbody tr')).toHaveLength(2)
     expect(screen.getByTestId('fleet-map')).toHaveAttribute('data-vehicle-count', '2')
 
-    fireEvent.change(screen.getByLabelText('Vehicle search'), { target: { value: 'Haedam 09' } })
+    fireEvent.change(screen.getByLabelText('Vehicle search'), { target: { value: 'Pro 09' } })
     expect(screen.getByTestId('vehicle-row-vehicle-09')).toBeInTheDocument()
     expect(screen.queryByTestId('vehicle-row-vehicle-03')).not.toBeInTheDocument()
     expect(screen.getByTestId('vehicle-filter-count')).toHaveTextContent(
@@ -206,7 +206,7 @@ describe('FleetMonitor', () => {
 
     expect(store.getState().ui.selectedVehicleId).toBe('vehicle-01')
     expect(screen.getByTestId('selected-vehicle-panel')).toHaveTextContent('vehicle-01')
-    expect(screen.getByTestId('selected-hidden-notice')).toHaveTextContent('Haedam 01')
+    expect(screen.getByTestId('selected-hidden-notice')).toHaveTextContent('Pro 01')
     expect(screen.getByTestId('selected-hidden-notice')).toHaveTextContent('marker remains on the map')
     expect(screen.getByTestId('fleet-map')).toHaveAttribute('data-vehicle-count', '3')
     expect(

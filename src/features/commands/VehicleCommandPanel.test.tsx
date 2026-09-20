@@ -9,7 +9,7 @@ describe('VehicleCommandPanel', () => {
       <VehicleCommandPanel
         commands={[]}
         onSendCommand={onSendCommand}
-        vehicle={makeVehicle('vehicle-01', { displayName: 'Haedam 01' })}
+        vehicle={makeVehicle('vehicle-01', { displayName: 'Pro 01' })}
       />,
     )
 

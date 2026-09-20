@@ -30,7 +30,7 @@ test.describe('fleet live map', () => {
       await clickVehicleMarker(page, 'vehicle-02')
       await expect(page.getByTestId('selected-vehicle-panel')).toContainText('vehicle-02')
       await expect(page.getByTestId('vehicle-row-vehicle-02')).toHaveAttribute('data-selected', 'true')
-      await expect(page.locator('.maplibregl-popup')).toContainText('Haedam 02')
+      await expect(page.locator('.maplibregl-popup')).toContainText('Pro 02')
 
       await page.getByTestId('vehicle-row-vehicle-05').scrollIntoViewIfNeeded()
       await page.getByTestId('vehicle-row-vehicle-05').click()
@@ -72,7 +72,7 @@ test.describe('fleet live map', () => {
 
     await clickVehicleMarker(page, 'vehicle-02')
     await expect(page.getByTestId('selected-vehicle-panel')).toContainText('vehicle-02')
-    await expect(page.locator('.maplibregl-popup')).toContainText('Haedam 02')
+    await expect(page.locator('.maplibregl-popup')).toContainText('Pro 02')
     expectNoPageIssues(issues)
   })
 })

@@ -2,8 +2,8 @@ import { makeOperation, makeVehicle } from '../../test/vehicleFactory'
 import { filterOperations, isOperationsQueryActive } from './operationsQuery'
 
 const vehicles = [
-  makeVehicle('vehicle-01', { displayName: 'Haedam 01' }),
-  makeVehicle('vehicle-07', { displayName: 'Haedam 07', health: 'offline' }),
+  makeVehicle('vehicle-01', { displayName: 'Pro 01' }),
+  makeVehicle('vehicle-07', { displayName: 'Pro 07', health: 'offline' }),
 ]
 
 const items = [
@@ -16,10 +16,10 @@ describe('operationsQuery', () => {
     const blocked = filterOperations(items, vehicles, { status: 'blocked', query: '' })
     expect(blocked.map((item) => item.id)).toEqual(['operation-07'])
 
-    const named = filterOperations(items, vehicles, { status: 'all', query: 'Haedam 01' })
+    const named = filterOperations(items, vehicles, { status: 'all', query: 'Pro 01' })
     expect(named.map((item) => item.id)).toEqual(['operation-01'])
 
-    expect(filterOperations(items, vehicles, { status: 'completed', query: 'Haedam 01' })).toEqual([])
+    expect(filterOperations(items, vehicles, { status: 'completed', query: 'Pro 01' })).toEqual([])
     expect(isOperationsQueryActive({ status: 'all', query: '  ' })).toBe(false)
     expect(isOperationsQueryActive({ status: 'blocked', query: '' })).toBe(true)
   })

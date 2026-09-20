@@ -87,7 +87,7 @@ function vehicleLabel(
 }
 
 function shortVehicleLabel(displayName: string, vehicleId: VehicleId): string {
-  const stripped = displayName.replace(/^Haedam\s+/u, '')
+  const stripped = displayName.replace(/^Pro\s+/u, '')
   return stripped === displayName ? vehicleId.replace('vehicle-', '') : stripped
 }
 

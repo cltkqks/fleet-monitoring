@@ -13,21 +13,21 @@ const alerts = [
     vehicleId: 'vehicle-01',
     priority: 'info',
     code: 'status-info',
-    message: 'Haedam 01 started a test-district patrol.',
+    message: 'Pro 01 started a test-district patrol.',
     occurredAt: 1,
   }),
   makeAlert('alert-warning', {
     vehicleId: 'vehicle-03',
     priority: 'warning',
     code: 'health-warning',
-    message: 'Haedam 03 sensor signal is degraded.',
+    message: 'Pro 03 sensor signal is degraded.',
     occurredAt: 2,
   }),
   makeAlert('alert-critical', {
     vehicleId: 'vehicle-05',
     priority: 'critical',
     code: 'health-critical',
-    message: 'Haedam 05 has a fault that needs immediate review.',
+    message: 'Pro 05 has a fault that needs immediate review.',
     occurredAt: 3,
   }),
 ]
@@ -73,7 +73,7 @@ describe('AlertHistory', () => {
       />,
     )
 
-    fireEvent.click(screen.getByRole('button', { name: /Haedam 05/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Pro 05/ }))
     expect(onSelectAlert).toHaveBeenCalledWith(alerts[2])
     fireEvent.click(screen.getAllByRole('button', { name: 'Acknowledge' })[0])
     expect(onAcknowledge).toHaveBeenCalled()

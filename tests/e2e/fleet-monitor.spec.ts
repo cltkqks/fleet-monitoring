@@ -35,7 +35,7 @@ test.describe('fleet monitoring dashboard', () => {
     await expect(page.getByTestId('vehicle-list').locator('tbody tr')).toHaveCount(2)
     await expect(page.getByTestId('fleet-map')).toHaveAttribute('data-vehicle-count', '2')
 
-    await page.getByLabel('Vehicle search').fill('Haedam 09')
+    await page.getByLabel('Vehicle search').fill('Pro 09')
     await expect(page.getByTestId('vehicle-row-vehicle-09')).toBeVisible()
     await expect(page.getByTestId('vehicle-row-vehicle-03')).toHaveCount(0)
     await expect(page.getByTestId('fleet-map')).toHaveAttribute('data-vehicle-count', '1')
@@ -54,7 +54,7 @@ test.describe('fleet monitoring dashboard', () => {
     await panel.getByText('More telemetry').click()
     await expect(panel.getByText('LiDAR', { exact: true })).toBeVisible()
     await expect(page.getByTestId('vehicle-row-vehicle-05')).toHaveAttribute('data-health', 'critical')
-    await expect(page.locator('.maplibregl-popup')).toContainText('Haedam 05')
+    await expect(page.locator('.maplibregl-popup')).toContainText('Pro 05')
 
     await page.getByTestId('vehicle-list').press('ArrowDown')
     await expect(page.getByTestId('selected-vehicle-panel')).toContainText('vehicle-06')

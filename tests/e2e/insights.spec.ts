@@ -52,7 +52,7 @@ test.describe('alert history and fleet analytics', () => {
     await expect(latestRow).toHaveAttribute('data-priority', 'critical')
     await expect(page.getByTestId('fleet-charts')).toHaveAttribute('data-latest-critical', /[1-9]/)
     await expect(page.getByTestId('fleet-charts')).toHaveAttribute('data-selected-vehicle', 'vehicle-01')
-    await expect(page.getByText('Average battery and speed vs Haedam 01')).toBeVisible()
+    await expect(page.getByText('Average battery and speed vs Pro 01')).toBeVisible()
 
     const acknowledgeButton = latestRow.getByRole('button', { name: 'Acknowledge' })
     await acknowledgeButton.click()

@@ -28,7 +28,7 @@ describe('LiveAlertBanner', () => {
         vehicleId: 'vehicle-05',
         priority: 'critical',
         code: 'health-critical',
-        message: 'Haedam 05 reported a critical fault.',
+        message: 'Pro 05 reported a critical fault.',
         occurredAt: Date.UTC(2026, 7, 30, 10, 0, 1),
       }),
     ]

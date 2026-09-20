@@ -2,9 +2,9 @@ import { makeAlert, makeVehicle } from '../../test/vehicleFactory'
 import { alertMatchesQuery, filterAlerts, isAlertQueryActive } from './alertQuery'
 
 const vehicles = [
-  makeVehicle('vehicle-01', { displayName: 'Haedam 01' }),
-  makeVehicle('vehicle-03', { displayName: 'Haedam 03', health: 'warning' }),
-  makeVehicle('vehicle-05', { displayName: 'Haedam 05', health: 'critical' }),
+  makeVehicle('vehicle-01', { displayName: 'Pro 01' }),
+  makeVehicle('vehicle-03', { displayName: 'Pro 03', health: 'warning' }),
+  makeVehicle('vehicle-05', { displayName: 'Pro 05', health: 'critical' }),
 ]
 
 const alerts = [
@@ -12,19 +12,19 @@ const alerts = [
     vehicleId: 'vehicle-01',
     priority: 'info',
     code: 'status-info',
-    message: 'Haedam 01 started a test-district patrol.',
+    message: 'Pro 01 started a test-district patrol.',
   }),
   makeAlert('alert-warning', {
     vehicleId: 'vehicle-03',
     priority: 'warning',
     code: 'health-warning',
-    message: 'Haedam 03 sensor signal is degraded.',
+    message: 'Pro 03 sensor signal is degraded.',
   }),
   makeAlert('alert-critical', {
     vehicleId: 'vehicle-05',
     priority: 'critical',
     code: 'health-critical',
-    message: 'Haedam 05 has a fault that needs immediate review.',
+    message: 'Pro 05 has a fault that needs immediate review.',
   }),
 ]
 
@@ -33,7 +33,7 @@ describe('alertQuery', () => {
     const warningNamed = filterAlerts(
       alerts,
       vehicles,
-      { priority: 'warning', category: 'all', status: 'all', query: 'Haedam 03' },
+      { priority: 'warning', category: 'all', status: 'all', query: 'Pro 03' },
       [],
     )
     expect(warningNamed.map((alert) => alert.id)).toEqual(['alert-warning'])
@@ -59,7 +59,7 @@ describe('alertQuery', () => {
     const none = filterAlerts(
       alerts,
       vehicles,
-      { priority: 'critical', category: 'all', status: 'all', query: 'Haedam 03' },
+      { priority: 'critical', category: 'all', status: 'all', query: 'Pro 03' },
       [],
     )
     expect(none).toEqual([])

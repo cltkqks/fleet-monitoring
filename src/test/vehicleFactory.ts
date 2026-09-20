@@ -40,7 +40,7 @@ export function makeVehicle(id: VehicleId, overrides: VehicleOverrides = {}): Ve
 
   return {
     id,
-    displayName: overrides.displayName ?? id.replace('vehicle-', 'Haedam '),
+    displayName: overrides.displayName ?? id.replace('vehicle-', 'Pro '),
     health,
     motion: overrides.motion ?? (isOffline ? 'idle' : 'moving'),
     position: {

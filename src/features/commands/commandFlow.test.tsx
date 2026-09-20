@@ -42,7 +42,7 @@ describe('command outcome flow', () => {
     store.getState().actions.selectVehicle('vehicle-01')
     render(<CommandHarness store={store} />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Haedam 01 Emergency stop (simulation)' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Pro 01 Emergency stop (simulation)' }))
     expect(screen.getByRole('dialog', { name: 'Confirm high-risk mock command' })).toBeInTheDocument()
     expect(screen.getByTestId('command-status-empty')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Execute' }))
